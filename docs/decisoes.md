@@ -24,19 +24,47 @@ As perguntas de regra de negócio ficam nas specs ("Perguntas em aberto"). Aqui 
 |---|---|---|
 | A-01 | ~~npm workspaces ou pnpm? (spec 000)~~ Resolvida: npm workspaces (D-14) | npm workspaces |
 
-## Versões fixadas (preencher na spec 000)
-| Componente | Versão | Licença | Data da verificação |
-|---|---|---|---|
-| Node.js (LTS) | | MIT | |
-| PostgreSQL (imagem Docker) | | PostgreSQL | |
-| Fastify | | MIT | |
-| Drizzle ORM / Kit | | Apache-2.0 | |
-| React | | MIT | |
-| Vite | | MIT | |
-| Tailwind CSS | | MIT | |
-| Apache ECharts | | Apache-2.0 | |
-| Vitest / Playwright | | MIT / Apache-2.0 | |
+## Versões fixadas (spec 000 — verificadas em 2026-10-30)
+Node.js LTS ativa é a 24 (Krypton). Imagens Docker: `node:24-alpine`, `postgres:18-alpine`.
+
+| Componente | Versão | Licença |
+|---|---|---|
+| Node.js (runtime/imagem) | 24 (`node:24-alpine`; local 24.19.0) | MIT |
+| PostgreSQL (imagem Docker) | 18 (`postgres:18-alpine`) | PostgreSQL |
+| TypeScript | 5.9.3 | Apache-2.0 |
+| Fastify | 5.12.7 | MIT |
+| @fastify/static | 10.1.8 | MIT |
+| Drizzle ORM | 0.45.4 | Apache-2.0 |
+| Drizzle Kit | 0.31.11 | Apache-2.0 |
+| pg (node-postgres) | 8.23.1 | MIT |
+| Zod | 4.6.7 | MIT |
+| React / React DOM | 19.3.1 | MIT |
+| Vite | 8.3.5 | MIT |
+| @vitejs/plugin-react | 5.2.0 | MIT |
+| Tailwind CSS / @tailwindcss/vite | 4.3.3 | MIT |
+| tsx | 4.23.15 | MIT |
+| Vitest | 5.0.5 | MIT |
+| @playwright/test | 1.56.x | Apache-2.0 |
+| @testcontainers/postgresql | 12.2.1 | MIT |
+| concurrently | 9.x | MIT |
+
+Notas de segurança (npm audit em 2026-10-30):
+- Fixados `@fastify/static` 10.1.8 (compatível com Fastify 5) e `drizzle-orm` 0.45.4 para eliminar vulnerabilidades **altas**.
+- `@testcontainers/postgresql` 12.2.1 elimina a moderada do `uuid` (via dockerode).
+- **Risco residual aceito:** `esbuild@0.18.20` (moderado, GHSA-67mh-4wv8-2f99) entra via `@esbuild-kit`, dependência **interna do drizzle-kit** (última versão, 0.31.11). É ferramenta só de desenvolvimento e o advisory afeta apenas o *dev server* do esbuild, que o drizzle-kit não usa. Reavaliar quando o drizzle-kit atualizar essa cadeia.
 
 ## Dependências adicionadas
 | Pacote | Licença | Spec | Para quê |
 |---|---|---|---|
+| fastify, @fastify/static | MIT | 000 | API HTTP e servir o frontend compilado |
+| drizzle-orm, drizzle-kit | Apache-2.0 | 000 | ORM e migrações |
+| pg, @types/pg | MIT | 000 | Driver PostgreSQL (escolhido no lugar do `postgres`/porsager, que é Unlicense, fora da P1) |
+| zod | MIT | 000 | Validação de variáveis de ambiente e contratos |
+| react, react-dom | MIT | 000 | Frontend |
+| vite, @vitejs/plugin-react | MIT | 000 | Build e dev server do web |
+| tailwindcss, @tailwindcss/vite | MIT | 000 | Estilo |
+| typescript, tsx | Apache-2.0 / MIT | 000 | Linguagem e execução de TS em dev/migração |
+| vitest | MIT | 000 | Testes unitários e de integração |
+| @playwright/test | Apache-2.0 | 000 | Teste e2e |
+| @testcontainers/postgresql | MIT | 000 | Postgres descartável nos testes de integração |
+| concurrently | MIT | 000 | Rodar api e web juntas em `npm run dev` |

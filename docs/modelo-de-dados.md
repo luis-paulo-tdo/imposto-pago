@@ -4,6 +4,15 @@ Convenções: chaves `uuid`; dinheiro em `integer` de centavos (`*_cents`, sempr
 `created_at`, `updated_at` (`timestamptz`) em todas as tabelas; `deleted_at` nos lançamentos.
 `household_id` existe desde já para facilitar uma futura versão multi-família (SaaS) sem migração dolorosa.
 
+## schema_health (técnica — spec 000)
+Tabela **não** de domínio, criada na fundação para dar um alvo verificável ao pipeline de migração
+(CA-000-05 / decisão R3 do plano 000). Mantém sempre uma única linha.
+
+| coluna | tipo | |
+|---|---|---|
+| id | smallint PK | sempre 1 |
+| applied_at | timestamptz | default now() |
+
 ## households
 | coluna | tipo | |
 |---|---|---|

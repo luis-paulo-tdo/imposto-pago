@@ -85,6 +85,12 @@ imposto-pago/
 - Docker Desktop iniciando com o Windows; contêineres com `restart: unless-stopped`.
 - Com o PC desligado ou suspenso, o app fica indisponível (consequência aceita em D-10).
 
+## Testes
+- **Unitários** (`packages/shared`) e **integração da API** (`apps/api`) rodam no Vitest (`npm test`).
+- Os testes de integração sobem um **Postgres descartável via Testcontainers** (precisa do Docker no ar);
+  não dependem do `docker-compose.yml` de produção, que mantém o banco fechado.
+- **e2e** do frontend com Playwright (`npm run test:e2e`), servindo o build com o preview do Vite.
+
 ## Desenvolvimento no Windows
 - Node.js e Git instalados no Windows; Postgres de desenvolvimento roda no Docker.
 - `.gitattributes`: LF para código e scripts usados nos contêineres, CRLF para `.ps1`.

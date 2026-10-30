@@ -10,8 +10,8 @@ Aplicação web de uso doméstico (um casal) para registrar **tudo o que pagamos
 Roda **apenas na rede local**, no computador Windows da casa, via Docker Desktop.
 Sem login: cada pessoa só escolhe "quem está usando".
 
-**Estado atual:** só planejamento (specs + docs). Nenhum código, `package.json`, `docker-compose.yml`
-ou pasta `apps/` existe ainda — serão criados na spec 000. A seção "Comandos" abaixo é alvo, não realidade.
+**Estado atual:** spec 000 (Fundação) implementada — monorepo npm workspaces (`apps/api`, `apps/web`,
+`packages/shared`), Docker e testes funcionando. Ainda sem telas de negócio (começam na spec 001).
 
 ## Desenvolvimento orientado a specs (SDD) — obrigatório
 Este projeto segue **Spec-Driven Development**. Leia `specs/README.md` antes de qualquer tarefa.
@@ -70,9 +70,11 @@ um único contêiner `app` serve API e frontend compilado. Detalhes e versões e
 - Fins de linha controlados por `.gitattributes` (LF no código, CRLF nos `.ps1`).
 
 ## Comandos
-(Preencher na spec 000 e manter atualizado.)
-- Subir tudo: `docker compose up -d`
-- Desenvolvimento: `npm run dev`
-- Testes: `npm test`
-- Migrações: `npm run db:migrate`
-- Backup: `powershell -File scripts\backup.ps1`
+Pré-requisitos: copiar `.env.example` para `.env`; Docker Desktop no ar. `npm install` na raiz.
+- Subir tudo (prod local): `docker compose up -d` → http://localhost:8080 (banco não exposto fora do Docker)
+- Desenvolvimento: `npm run dev` (sobe `postgres` no Docker + api em :8080 + web via Vite)
+- Build: `npm run build` (shared → web → api)
+- Testes (unit + integração): `npm test` — os testes de API usam Testcontainers (exigem Docker no ar)
+- Testes e2e: `npm run test:e2e` — na 1ª vez, `npx playwright install chromium`
+- Migrações: `npm run db:migrate` · gerar nova: `npm run db:generate -w @imposto-pago/api`
+- Backup: `powershell -File scripts\backup.ps1` *(chega na spec 006)*
