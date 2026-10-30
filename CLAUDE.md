@@ -16,7 +16,10 @@ ou pasta `apps/` existe ainda — serão criados na spec 000. A seção "Comando
 ## Desenvolvimento orientado a specs (SDD) — obrigatório
 Este projeto segue **Spec-Driven Development**. Leia `specs/README.md` antes de qualquer tarefa.
 
-Fluxo de cada funcionalidade: `spec.md` → aprovação → `plan.md` → aprovação → `tasks.md` → implementação → fechamento.
+Fluxo de cada funcionalidade: `spec-negocio.md` + `spec.md` → aprovação → `plan.md` → aprovação → `tasks.md` → implementação → fechamento.
+
+Cada spec tem também um `spec-negocio.md` (D-13): explica o problema e o valor em linguagem para leigo.
+É material de apoio; a `spec.md` continua sendo a fonte da verdade do comportamento.
 
 Regras:
 1. **Sem spec aprovada, sem código.** Se o pedido não tem spec, proponha criar uma (`/spec-nova`).
