@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.env
+backups
+coverage
+playwright-report
+test-results
+*.log
+specs
+docs
+scripts

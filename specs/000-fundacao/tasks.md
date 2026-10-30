@@ -3,8 +3,8 @@
 Regras: tarefas pequenas (até ~1 hora), em ordem de execução, cada uma termina com testes passando.
 Marque `[x]` ao concluir. Cite os critérios cobertos.
 
-- [ ] **T1.** Esqueleto do monorepo npm workspaces: `package.json` raiz (workspaces `apps/*`, `packages/*`), `tsconfig.base.json` strict, `.dockerignore`. Confirmar `.gitattributes` aplicando LF/CRLF (`git check-attr`). — cobre: CA-000-07
-- [ ] **T2.** `packages/shared`: pacote em TS com build, uma função trivial (ex.: `formatBRL`/helper de centavos) e seu teste Vitest. `npm test` roda e passa no workspace. — cobre: CA-000-04
+- [x] **T1.** Esqueleto do monorepo npm workspaces: `package.json` raiz (workspaces `apps/*`, `packages/*`), `tsconfig.base.json` strict, `.dockerignore`. Confirmar `.gitattributes` aplicando LF/CRLF (`git check-attr`). — cobre: CA-000-07
+- [x] **T2.** `packages/shared`: pacote em TS com build, uma função trivial (ex.: `formatBRL`/helper de centavos) e seu teste Vitest. `npm test` roda e passa no workspace. — cobre: CA-000-04
 - [ ] **T3.** `apps/api` base: Fastify + `app.ts`/`server.ts`, carregamento de env com Zod (`DATABASE_URL`, `APP_PORT`, `TZ`), importando `packages/shared` para provar o encadeamento dos workspaces. — cobre: CA-000-04
 - [ ] **T4.** Banco com Drizzle: `db/client.ts` (driver `pg`), `drizzle.config.ts`, `db/schema.ts` com a tabela técnica `schema_health`, e `db/migrate.ts`. Gerar a migração inicial em `drizzle/`. — cobre: CA-000-05
 - [ ] **T5.** Script `npm run db:migrate` + teste de integração que roda a migração **duas vezes** e confirma idempotência (sem erro, `schema_health` com 1 linha). — cobre: CA-000-05
