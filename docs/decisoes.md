@@ -16,12 +16,13 @@
 | D-11 | **Spec-Driven Development** com specs versionadas em `specs/` e comandos `/spec-*` | Nortear o desenvolvimento e manter o contexto do Claude Code sempre atualizado | 2026-10-30 |
 | D-12 | Scripts de operação em PowerShell | Nativo no Windows, sem instalar nada a mais | 2026-10-30 |
 | D-13 | Cada spec tem um `spec-negocio.md` (o problema e o valor, para leigo), além do `spec.md` técnico | Explicar o porquê de cada funcionalidade em linguagem acessível; a `spec.md` segue como fonte da verdade do comportamento | 2026-10-30 |
+| D-14 | Monorepo com **npm workspaces** (não pnpm) | Já vem com o Node.js, sem ferramenta extra no Windows; suficiente para o tamanho do projeto. Resolve A-01 e a Q1 da spec 000 | 2026-10-30 |
 
 ## Em aberto
 As perguntas de regra de negócio ficam nas specs ("Perguntas em aberto"). Aqui só as transversais:
 | # | Pergunta | Proposta |
 |---|---|---|
-| A-01 | npm workspaces ou pnpm? (spec 000) | npm workspaces |
+| A-01 | ~~npm workspaces ou pnpm? (spec 000)~~ Resolvida: npm workspaces (D-14) | npm workspaces |
 
 ## Versões fixadas (preencher na spec 000)
 | Componente | Versão | Licença | Data da verificação |

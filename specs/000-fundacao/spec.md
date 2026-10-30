@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Rascunho |
+| Status | Aprovada |
 | Depende de | — |
 | Última atualização | 2026-10-30 |
 
@@ -35,7 +35,7 @@ Projeto vazio, mas completo de ponta a ponta: banco, API, frontend, testes e Doc
 - Qualquer tela de negócio. Acesso por outros aparelhos (spec 006). Backup (spec 006).
 
 ## Perguntas em aberto
-- [ ] **Q1.** npm workspaces (proposto) ou pnpm (MIT, mais rápido)?
+- [x] **Q1.** npm workspaces (proposto) ou pnpm (MIT, mais rápido)? → **npm workspaces** (D-14).
 
 ## Notas de implementação
 
@@ -43,3 +43,4 @@ Projeto vazio, mas completo de ponta a ponta: banco, API, frontend, testes e Doc
 | Data | Mudança |
 |---|---|
 | 2026-10-30 | Criada no planejamento |
+| 2026-10-30 | Q1 resolvida (npm workspaces); Status → Aprovada |
