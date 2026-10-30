@@ -1,0 +1,75 @@
+# Imposto Pago — instruções para o Claude Code
+
+## O que é
+Aplicação web de uso doméstico (um casal) para registrar **tudo o que pagamos** e ver, por período,
+**quanto disso foi imposto**:
+- **Impostos embutidos** em compras (notas, cupons, recibos): o usuário digita o valor da compra e o
+  valor de tributos informado na nota (Lei 12.741/2012).
+- **Impostos diretos** pagos por guia ou retidos: IRPF, IRPJ, DARF, DAS, IPVA, IPTU, IRRF etc.
+
+Roda **apenas na rede local**, no computador Windows da casa, via Docker Desktop.
+Sem login: cada pessoa só escolhe "quem está usando".
+
+**Estado atual:** só planejamento (specs + docs). Nenhum código, `package.json`, `docker-compose.yml`
+ou pasta `apps/` existe ainda — serão criados na spec 000. A seção "Comandos" abaixo é alvo, não realidade.
+
+## Desenvolvimento orientado a specs (SDD) — obrigatório
+Este projeto segue **Spec-Driven Development**. Leia `specs/README.md` antes de qualquer tarefa.
+
+Fluxo de cada funcionalidade: `spec.md` → aprovação → `plan.md` → aprovação → `tasks.md` → implementação → fechamento.
+
+Regras:
+1. **Sem spec aprovada, sem código.** Se o pedido não tem spec, proponha criar uma (`/spec-nova`).
+2. **A spec é a fonte da verdade.** Mudou o comportamento? Atualize a spec **antes** do código.
+3. **Não decida regra de negócio sozinho.** Registre em "Perguntas em aberto" da spec e pergunte.
+4. **Rastreabilidade:** cada critério de aceite tem um ID (`CA-002-03`); o teste que o cobre cita o ID no nome.
+5. **Contexto vivo:** ao fechar uma spec, atualize `docs/` (modelo de dados, arquitetura, decisões),
+   `docs/roadmap.md` e a seção "Comandos" abaixo. O próximo trabalho deve começar com contexto correto.
+6. Uma spec em implementação por vez.
+
+Comandos do projeto (em `.claude/commands/`):
+`/spec-status`, `/spec-nova`, `/spec-planejar`, `/spec-tarefas`, `/spec-implementar`, `/spec-fechar`.
+
+## Leitura de contexto
+- `specs/constitution.md` — princípios inegociáveis (licenças, versões, dinheiro, datas, idioma)
+- `specs/NNN-*/` — specs de cada funcionalidade
+- `docs/escopo.md` — visão do produto e limites da v0.1
+- `docs/arquitetura.md` — stack, pastas, API, rede local no Windows
+- `docs/modelo-de-dados.md` — esquema do banco (fonte única)
+- `docs/decisoes.md` — decisões tomadas e versões fixadas
+- `docs/roadmap.md` — ordem das specs e status
+
+## Invariantes ao escrever código
+Derivados de `specs/constitution.md`; valem para toda mudança e raramente aparecem no pedido:
+- **Dinheiro em centavos inteiros** (`*_cents`, nunca ponto flutuante). Valores ≥ 0.
+- **Nulo ≠ zero.** "Não informado" (tributo nulo) é contado à parte nos totais do painel, nunca como 0.
+- **Datas:** banco em `date`/`timestamptz` (UTC); tela em `dd/mm/aaaa`, fuso `America/Sao_Paulo`.
+  Relatórios em **regime de caixa** (compra pela data da compra, tributo pela data de pagamento).
+- **Exclusão lógica** (`deleted_at`), sempre com confirmação. Nunca `DELETE` físico de lançamentos.
+- **`household_id` em todas as tabelas** desde já (futuro multi-família), mas sem outros recursos "para o futuro".
+- **Só licenças permissivas** (MIT, Apache-2.0, BSD, ISC, 0BSD, PostgreSQL). Toda dependência nova vai em `docs/decisoes.md`.
+- **100% local/offline:** nada de CDN, telemetria ou chamada externa; tudo empacotado no build.
+- **O app registra, não estima:** nunca busca nem calcula imposto sozinho — só soma o que o usuário digitou.
+- **TypeScript strict.** UI em pt-BR; código, tabelas e variáveis em inglês. Telas usáveis em 360 px e desktop.
+
+## Stack e layout (monorepo npm workspaces)
+Fastify + Zod + Drizzle ORM (PostgreSQL) na API; React + Vite + Tailwind/shadcn + TanStack Query no web;
+um único contêiner `app` serve API e frontend compilado. Detalhes e versões em `docs/arquitetura.md` / `docs/decisoes.md`.
+- `apps/api/` — Fastify: `routes/`, `services/` (regras de negócio isoladas), `db/` (schema + migrações), seed.
+- `apps/web/` — React: `pages/`, `components/`, `lib/`.
+- `packages/shared/` — esquemas Zod, enums, formatação BRL e **cálculos do painel** (com testes unitários).
+- `scripts/` — `backup.ps1`, `restore.ps1`, `liberar-rede.ps1` (PowerShell).
+
+## Ambiente
+- Windows 10/11, Docker Desktop (backend WSL 2), Node.js LTS nativo no Windows, Git for Windows.
+- Scripts de operação em **PowerShell** (`scripts/*.ps1`).
+- Comandos de terminal que você sugerir devem funcionar no PowerShell.
+- Fins de linha controlados por `.gitattributes` (LF no código, CRLF nos `.ps1`).
+
+## Comandos
+(Preencher na spec 000 e manter atualizado.)
+- Subir tudo: `docker compose up -d`
+- Desenvolvimento: `npm run dev`
+- Testes: `npm test`
+- Migrações: `npm run db:migrate`
+- Backup: `powershell -File scripts\backup.ps1`

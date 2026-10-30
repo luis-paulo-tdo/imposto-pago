@@ -1,0 +1,51 @@
+# Spec 003 — Lançamento de tributos diretos
+
+| Campo | Valor |
+|---|---|
+| Status | Rascunho |
+| Depende de | 001 |
+| Última atualização | 2026-10-30 |
+
+## Contexto
+Parte relevante dos impostos não aparece em notas: IRPF, IRRF retido no salário, INSS, IPVA, IPTU,
+DARF de ganho de capital, DAS/IRPJ de empresa etc.
+
+## Objetivo
+Registrar manualmente cada pagamento ou retenção de tributo, separando principal de multa e juros.
+
+## Histórias de usuário
+- **H1.** Quero lançar um DARF, DAS, IPVA ou IPTU pago, com valor e data.
+- **H2.** Quero lançar o IRRF e o INSS retidos no meu salário (do holerite ou informe de rendimentos).
+- **H3.** Quero separar multa e juros, para que não inflem o "imposto" de verdade.
+- **H4.** Quero listar, filtrar, corrigir e excluir esses lançamentos.
+
+## Regras de negócio
+- **R1.** Campos e tipos conforme `docs/escopo.md` §2 e `docs/modelo-de-dados.md`.
+- **R2.** A esfera é sugerida pelo tipo e pode ser alterada.
+- **R3.** Total = principal + multa + juros (calculado, nunca digitado).
+- **R4.** A data usada nos relatórios é a data de pagamento; a competência é informativa (mm/aaaa).
+- **R5.** Tipo "IRRF" ou "INSS" sugere a forma "retido na fonte".
+- **R6.** Parcelas (ex.: IPVA em 3x) são lançamentos separados; a descrição ajuda a identificar.
+- **R7.** DAS é tratado como tributo federal único na v0.1 (D-06).
+
+## Critérios de aceite
+- **CA-003-01** — Dado o tipo "IPVA", então a esfera é preenchida como "estadual".
+- **CA-003-02** — Dado principal R$ 1.000,00, multa R$ 20,00 e juros R$ 5,00, quando salvo, então o total é R$ 1.025,00.
+- **CA-003-03** — Dado multa e juros vazios, quando salvo, então são gravados como R$ 0,00.
+- **CA-003-04** — Dado o tipo "IRRF", então a forma é sugerida como "retido na fonte".
+- **CA-003-05** — Dado competência 09/2026 e pagamento em 15/10/2026, então o lançamento entra nos relatórios de outubro/2026.
+- **CA-003-06** — Dado a lista, quando filtro por período, pessoa, tipo ou esfera, então vejo só os lançamentos correspondentes.
+- **CA-003-07** — Edição e exclusão seguem o mesmo comportamento das compras (CA-002-09 e CA-002-10).
+
+## Fora de escopo
+- Geração de guias, cálculo de imposto devido, lembretes de vencimento, integração com a Receita.
+
+## Perguntas em aberto
+- [ ] **Q1.** Restituição de IR (dinheiro que volta) deve ser lançada como valor negativo para abater? Proposta: fora da v0.1.
+
+## Notas de implementação
+
+## Histórico
+| Data | Mudança |
+|---|---|
+| 2026-10-30 | Criada no planejamento |

@@ -1,0 +1,8 @@
+# Normaliza fins de linha: código com LF (roda nos contêineres), scripts PowerShell com CRLF
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary

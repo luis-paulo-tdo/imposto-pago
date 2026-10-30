@@ -1,0 +1,31 @@
+# Roadmap
+
+O roadmap é a **ordem** das specs. O detalhe de cada uma está em `specs/NNN-*/spec.md`.
+Atualizado pelo `/spec-fechar` ao concluir cada spec.
+
+## v0.1 — protótipo doméstico
+| Ordem | Spec | Depende de | Status |
+|---|---|---|---|
+| 1 | [000 — Fundação](../specs/000-fundacao/spec.md) | — | Rascunho |
+| 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Rascunho |
+| 3 | [001 — Pessoas da casa](../specs/001-pessoas-da-casa/spec.md) | 000 | Rascunho |
+| 4 | [002 — Compras](../specs/002-compras/spec.md) | 001 | Rascunho |
+| 5 | [003 — Tributos diretos](../specs/003-tributos-diretos/spec.md) | 001 | Rascunho |
+| 6 | [004 — Painel](../specs/004-painel/spec.md) | 002, 003 | Rascunho |
+| 7 | [005 — Categorias e exportação](../specs/005-categorias-e-exportacao/spec.md) | 002, 003 | Rascunho |
+
+A spec 006 vem cedo de propósito: com acesso pela rede e backup prontos, a esposa testa desde as primeiras telas
+e nenhum dado lançado se perde.
+
+**v0.1 pronta quando:** as sete specs estiverem Concluídas e o casal usar o app por uma semana sem bloqueios.
+
+## Backlog (sem spec ainda)
+- Leitura de QR Code da NFC-e pela câmera (exige HTTPS na rede local)
+- Importação de XML de NF-e/NFC-e (campo `vTotTrib`)
+- Itens individuais de cada nota
+- Leitura de fotos de recibos (OCR/IA, com custo)
+- Login e senha (se o app sair do uso doméstico)
+- Acesso fora de casa via VPN (WireGuard/Headscale)
+- Campos de IBS/CBS/IS da Reforma Tributária
+- Restituição de IR como abatimento
+- Multi-família e preparação para SaaS

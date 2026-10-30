@@ -1,0 +1,45 @@
+# Como usamos specs neste projeto
+
+Cada funcionalidade vive numa pasta `specs/NNN-nome/` com até três arquivos:
+
+| Arquivo | Responde | Quem escreve | Quem aprova |
+|---|---|---|---|
+| `spec.md` | **O quê e por quê** — histórias, regras, critérios de aceite | Luis + Claude | Luis |
+| `plan.md` | **Como** — arquivos, migrações, rotas, telas, testes, riscos | Claude | Luis |
+| `tasks.md` | **Em que ordem** — checklist de tarefas pequenas e testáveis | Claude | Luis |
+
+Princípios globais ficam em `constitution.md` e valem para todas as specs.
+
+## Ciclo de vida (campo "Status" no topo da spec)
+```
+Rascunho ──► Aprovada ──► Planejada ──► Em implementação ──► Concluída
+    ▲                                         │
+    └──────── mudança de comportamento ◄──────┘   (volta para Rascunho só na parte alterada)
+```
+
+## Passo a passo
+1. **`/spec-nova <descrição>`** — cria `spec.md` a partir do template. Perguntas em aberto ficam listadas.
+2. Luis revisa, responde as perguntas e muda o status para **Aprovada**.
+3. **`/spec-planejar NNN`** — gera `plan.md`. Luis aprova → **Planejada**.
+4. **`/spec-tarefas NNN`** — gera `tasks.md`; cada tarefa cita os critérios de aceite que cobre.
+5. **`/spec-implementar NNN`** — executa as tarefas em ordem, marcando `[x]`, com testes. Status **Em implementação**.
+6. **`/spec-fechar NNN`** — confere todos os critérios, preenche "Notas de implementação",
+   atualiza `docs/` e o roadmap. Status **Concluída**.
+
+## Regras de escrita
+- Critérios de aceite no formato **Dado / Quando / Então**, numerados `CA-NNN-XX`.
+- Valores de exemplo concretos (R$, datas) sempre que houver cálculo.
+- "Fora de escopo" explícito: evita que a implementação cresça sozinha.
+- Spec descreve comportamento, não implementação. Nomes de tabelas e rotas vão no `plan.md`.
+- Specs concluídas não são apagadas; uma mudança futura gera nova spec ou uma seção "Histórico".
+
+## Índice
+| Spec | Status |
+|---|---|
+| [000 — Fundação](000-fundacao/spec.md) | Rascunho |
+| [001 — Pessoas da casa](001-pessoas-da-casa/spec.md) | Rascunho |
+| [002 — Compras](002-compras/spec.md) | Rascunho |
+| [003 — Tributos diretos](003-tributos-diretos/spec.md) | Rascunho |
+| [004 — Painel](004-painel/spec.md) | Rascunho |
+| [005 — Categorias e exportação](005-categorias-e-exportacao/spec.md) | Rascunho |
+| [006 — Operação no Windows](006-operacao-no-windows/spec.md) | Rascunho |
