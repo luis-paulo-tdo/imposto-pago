@@ -6,7 +6,7 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 ## v0.1 — protótipo doméstico
 | Ordem | Spec | Depende de | Status |
 |---|---|---|---|
-| 1 | [000 — Fundação](../specs/000-fundacao/spec.md) | — | Aprovada |
+| 1 | [000 — Fundação](../specs/000-fundacao/spec.md) | — | Planejada |
 | 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Rascunho |
 | 3 | [001 — Pessoas da casa](../specs/001-pessoas-da-casa/spec.md) | 000 | Rascunho |
 | 4 | [002 — Compras](../specs/002-compras/spec.md) | 001 | Rascunho |

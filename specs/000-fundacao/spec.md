@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovada |
+| Status | Planejada |
 | Depende de | — |
 | Última atualização | 2026-10-30 |
 
@@ -44,3 +44,4 @@ Projeto vazio, mas completo de ponta a ponta: banco, API, frontend, testes e Doc
 |---|---|
 | 2026-10-30 | Criada no planejamento |
 | 2026-10-30 | Q1 resolvida (npm workspaces); Status → Aprovada |
+| 2026-10-30 | Plano aprovado (R3: tabela técnica schema_health); Status → Planejada |
