@@ -39,7 +39,7 @@ Rascunho ──► Aprovada ──► Planejada ──► Em implementação ─
 ## Índice
 | Spec | Status |
 |---|---|
-| [000 — Fundação](000-fundacao/spec.md) | Em implementação |
+| [000 — Fundação](000-fundacao/spec.md) | Concluída |
 | [001 — Pessoas da casa](001-pessoas-da-casa/spec.md) | Rascunho |
 | [002 — Compras](002-compras/spec.md) | Rascunho |
 | [003 — Tributos diretos](003-tributos-diretos/spec.md) | Rascunho |

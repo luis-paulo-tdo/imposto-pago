@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em implementação |
+| Status | Concluída |
 | Depende de | — |
 | Última atualização | 2026-10-30 |
 
@@ -38,6 +38,30 @@ Projeto vazio, mas completo de ponta a ponta: banco, API, frontend, testes e Doc
 - [x] **Q1.** npm workspaces (proposto) ou pnpm (MIT, mais rápido)? → **npm workspaces** (D-14).
 
 ## Notas de implementação
+Monorepo npm workspaces: `packages/shared` (ex.: `formatBRL`), `apps/api` (Fastify + Drizzle + `pg`),
+`apps/web` (React + Vite + Tailwind v4). TypeScript strict em todos. Um contêiner `app` (build
+multi-stage) serve a API e o frontend compilado (`@fastify/static` com fallback SPA); `postgres` fica
+só na rede interna do Docker. `GET /api/health` faz `SELECT 1`. Migrações com Drizzle; a migração
+inicial cria a tabela técnica `schema_health` (R3).
+
+Diferenças em relação ao plano:
+- **Versões mais novas que a estável proposta**, verificadas na data: Vitest 5, `@fastify/static` 10
+  (compatível com Fastify 5), Node 24 LTS, Postgres 18. Mantido `pg` (MIT) em vez do driver `postgres`
+  (Unlicense, fora da P1), como já previa o plano.
+- **Testes de integração com Testcontainers** (Postgres descartável), não com o compose de produção —
+  mantém o banco fechado e torna `npm test` autossuficiente (exige Docker no ar).
+- **Dois ajustes de infra** descobertos na verificação: volume do Postgres 18 em `/var/lib/postgresql`
+  (nova convenção 18+); healthcheck do `app` via `node fetch` (busybox wget do Alpine não aceita as
+  flags do GNU wget).
+
+Limitações conhecidas:
+- Acesso pela rede local, backup e firewall são escopo da **spec 006** (não entram aqui).
+- Risco residual aceito: `esbuild@0.18.20` (moderado, dev-only) via `@esbuild-kit` interno do
+  `drizzle-kit`; detalhe em `docs/decisoes.md`.
+- O e2e valida o frontend em pt-BR via preview do Vite; a verificação do stack completo em `:8080` foi
+  manual (`docker compose up -d` + `curl`).
+
+Onde está: `apps/`, `packages/`, `Dockerfile`, `docker-compose.yml`, `apps/api/drizzle/`.
 
 ## Histórico
 | Data | Mudança |
@@ -46,3 +70,4 @@ Projeto vazio, mas completo de ponta a ponta: banco, API, frontend, testes e Doc
 | 2026-10-30 | Q1 resolvida (npm workspaces); Status → Aprovada |
 | 2026-10-30 | Plano aprovado (R3: tabela técnica schema_health); Status → Planejada |
 | 2026-10-30 | tasks.md aprovado (13 tarefas); Status → Em implementação |
+| 2026-10-30 | Implementada e verificada (7/7 critérios); Status → Concluída |
