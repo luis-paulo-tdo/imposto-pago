@@ -48,9 +48,12 @@ Convenções comuns:
 1. Parâmetro obrigatório `-Arquivo` (posicional); valida que existe.
 2. Mostra arquivo, data e tamanho e pede para digitar **RESTAURAR**. Qualquer outra resposta cancela sem mudar nada.
    `-Confirmar` pula a pergunta (uso do teste automatizado).
-3. `docker compose stop app` (encerra conexões), copia o arquivo para o contêiner, roda
-   `pg_restore --clean --if-exists --no-owner -U ... -d ...` e depois `docker compose start app`.
-4. Se o `pg_restore` falhar, ainda tenta subir o `app` e sai com erro.
+3. `docker compose stop app` (encerra conexões; só se estiver rodando), copia o arquivo para o contêiner, converte
+   com `pg_restore --no-owner -f restore.sql` e aplica com `psql --single-transaction`: primeiro apaga os schemas
+   do app e recria o `public`, depois executa o SQL do backup. Assim o banco volta **exatamente** ao estado do
+   arquivo (tabelas criadas depois do backup também somem — com `pg_restore --clean` elas ficariam e quebrariam
+   as migrações no boot) e, se algo falhar, a transação desfaz tudo. Depois `docker compose start app`.
+4. Se a restauração falhar, o banco fica como estava; ainda tenta subir o `app` e sai com erro.
 5. **Decidido na aprovação:** antes de restaurar, faz automaticamente um backup do estado atual
    (`BACKUP_DIRantes-de-restaurar_AAAA-MM-DD_HHmmss.dump`), para que uma restauração errada também tenha volta.
    Custo baixo: o banco de uso doméstico tem poucos MB e o dump leva segundos. Segue a mesma retenção de
@@ -132,7 +135,7 @@ Os scripts falam com Docker, firewall e Agendador do Windows, então parte é ve
   Público). O README orienta conferir e, se existirem, restringi-las; o script não mexe em regras que não criou.
 - **R4 — Docker Desktop só sobe após login:** coerente com CA-006-03 ("quando faço login"). Sem login, o app
   fica fora do ar — consequência de D-10.
-- **R5 — Restauração sobre banco em uso:** parar o `app` antes evita conexões abertas durante o `pg_restore --clean`.
+- **R5 — Restauração sobre banco em uso:** parar o `app` antes evita conexões abertas durante a restauração.
 - **R6 — Acentos nos scripts:** UTF-8 com BOM obrigatório (PowerShell 5.1).
 - **Fora desta spec (anotado):** `npm run dev` não sobe o `postgres` e o `DATABASE_URL` aponta para o host
   `postgres`, que só existe dentro do Docker. É do ambiente de desenvolvimento, não da operação; sugerido corrigir
