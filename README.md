@@ -32,6 +32,11 @@ Copy-Item .env.example .env
 notepad .env
 ```
 - Troque `POSTGRES_PASSWORD` **e** a mesma senha dentro de `DATABASE_URL`.
+  **Faça isso antes do primeiro `docker compose up -d`:** o Postgres só usa essa senha quando o banco
+  é criado pela primeira vez. Trocar depois, só no `.env`, faz o app deixar de conectar. Se o banco
+  ainda não tem dados reais, troque a senha nas duas linhas e recrie o banco com
+  `docker compose down -v` seguido de `docker compose up -d` (**`-v` apaga todos os dados**).
+  Se já houver dados, faça um backup antes e peça ajuda para trocar a senha dentro do banco.
 - `BACKUP_DIR`: pasta onde os backups diários ficam. O padrão é uma pasta do **OneDrive**
   (ex.: `C:\Users\<seu-usuário>\OneDrive\Backups\imposto-pago`), para que exista uma cópia fora do PC.
 - `BACKUP_KEEP_DAYS`: por quantos dias os backups são mantidos (padrão 30).

@@ -27,7 +27,7 @@ $ruleName = "ImpostoPago-TCP-$port"
 $description = 'Acesso ao Imposto Pago pelos aparelhos da rede de casa (somente rede Privada).'
 $existing = Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue
 if ($existing) {
-    Set-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Description $description -Direction Inbound `
+    Set-NetFirewallRule -Name $ruleName -NewDisplayName $ruleName -Description $description -Direction Inbound `
         -Protocol TCP -LocalPort $port -Profile Private -Action Allow -Enabled True
     Write-Host "Regra de firewall atualizada: $ruleName (TCP $port, só rede Privada)." -ForegroundColor Green
 }
