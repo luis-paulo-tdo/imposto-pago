@@ -64,7 +64,7 @@ try {
     Write-Host 'Restaurando...'
     Invoke-Compose -Context $ctx -Arguments @(
         'exec', '-T', 'postgres', 'psql', '-q', '-v', 'ON_ERROR_STOP=1', '--single-transaction',
-        '-U', $dbUser, '-d', $dbName, '-c', $dropSchemas, '-f', $sqlInContainer
+        '-U', $dbUser, '-d', $dbName, '-c', 'SET client_min_messages TO warning', '-c', $dropSchemas, '-f', $sqlInContainer
     ) | Out-Null
 }
 catch {
