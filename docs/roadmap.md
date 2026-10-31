@@ -20,6 +20,7 @@ e nenhum dado lançado se perde.
 **v0.1 pronta quando:** as sete specs estiverem Concluídas e os usuários usarem o app por uma semana sem bloqueios.
 
 ## Backlog (sem spec ainda)
+- Ambiente de dev: `npm run dev` não sobe o `postgres` e o `DATABASE_URL` do `.env` aponta para o host `postgres` (só existe no Docker) — anotado na spec 006
 - Leitura de QR Code da NFC-e pela câmera (exige HTTPS na rede local)
 - Importação de XML de NF-e/NFC-e (campo `vTotTrib`)
 - Itens individuais de cada nota
