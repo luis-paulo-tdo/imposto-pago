@@ -17,8 +17,16 @@ function run(command: string, args: string[], input?: string): RunResult {
   return { code: res.status ?? -1, stdout: res.stdout, stderr: res.stderr };
 }
 
-/** Executa um script de `scripts\` no Windows PowerShell, sempre contra o projeto de teste. */
-export function runScript(name: string, args: string[] = [], input?: string): RunResult {
+/**
+ * Executa um script de `scripts\` no Windows PowerShell, sempre com o `.env` de teste.
+ * `project: false` para scripts que não falam com o Compose (não aceitam `-ProjectName`).
+ */
+export function runScript(
+  name: string,
+  args: string[] = [],
+  input?: string,
+  { project = true }: { project?: boolean } = {},
+): RunResult {
   const ctx = inject("ops");
   return run(
     "powershell",
@@ -30,8 +38,7 @@ export function runScript(name: string, args: string[] = [], input?: string): Ru
       resolve(scriptsDir, name),
       "-EnvFile",
       ctx.envFile,
-      "-ProjectName",
-      ctx.projectName,
+      ...(project ? ["-ProjectName", ctx.projectName] : []),
       ...args,
     ],
     input,
