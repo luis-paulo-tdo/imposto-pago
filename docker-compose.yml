@@ -1,3 +1,5 @@
+name: imposto-pago
+
 services:
   postgres:
     image: postgres:18-alpine
