@@ -9,7 +9,7 @@ no salário, o IPVA do carro, o IPTU da casa, o DARF do ganho na bolsa, o DAS da
 valores, muitas vezes os maiores do ano, ficam de fora de qualquer conta.
 
 ## Para quem
-O casal, nos momentos em que paga uma guia (IPVA, IPTU, DARF, DAS) ou recebe o salário já com
+Os usuários, nos momentos em que paga uma guia (IPVA, IPTU, DARF, DAS) ou recebe o salário já com
 descontos (IRRF e INSS no holerite).
 
 ## Como é hoje, sem o app

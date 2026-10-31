@@ -1,7 +1,7 @@
 # Constituição do projeto
 
 Princípios que valem para **todas** as specs. Uma spec não pode contrariá-los;
-mudar um princípio exige registro em `docs/decisoes.md` e aprovação explícita do Luis.
+mudar um princípio exige registro em `docs/decisoes.md` e aprovação explícita do usuário.
 
 ## P1 — Licenças permissivas
 Somente dependências MIT, Apache-2.0, BSD-2/3, ISC, 0BSD ou PostgreSQL License.

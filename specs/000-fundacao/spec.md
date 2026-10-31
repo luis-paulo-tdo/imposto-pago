@@ -14,8 +14,8 @@ e que siga a constituição (licenças, versões estáveis, offline).
 Projeto vazio, mas completo de ponta a ponta: banco, API, frontend, testes e Docker funcionando no Windows.
 
 ## Histórias de usuário
-- **H1.** Como Luis, quero subir o app com um único comando para não depender de configuração manual.
-- **H2.** Como Luis, quero saber que versões e licenças estão em uso para evitar surpresas no futuro SaaS.
+- **H1.** Como usuário, quero subir o app com um único comando para não depender de configuração manual.
+- **H2.** Como usuário, quero saber que versões e licenças estão em uso para evitar surpresas no futuro SaaS.
 
 ## Regras de negócio
 - **R1.** Versões estáveis vigentes verificadas na data da implementação e registradas em `docs/decisoes.md`.

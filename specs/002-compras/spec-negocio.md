@@ -9,7 +9,7 @@ compra foi imposto. Esse número passa batido e ninguém soma. No fim do mês, a
 de quanto pagou de imposto só comprando as coisas do dia a dia.
 
 ## Para quem
-O casal, nas compras comuns: mercado, farmácia, combustível, restaurante, contas de consumo.
+Os usuários, nas compras comuns: mercado, farmácia, combustível, restaurante, contas de consumo.
 
 ## Como é hoje, sem o app
 O cupom vai para o lixo ou some na carteira. Quando muito, alguém anota o valor gasto — mas nunca

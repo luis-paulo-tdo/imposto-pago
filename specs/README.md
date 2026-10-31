@@ -4,10 +4,10 @@ Cada funcionalidade vive numa pasta `specs/NNN-nome/` com até quatro arquivos:
 
 | Arquivo | Responde | Quem escreve | Quem aprova |
 |---|---|---|---|
-| `spec-negocio.md` | **Para leigo** — o problema de negócio e o valor, sem termos técnicos | Claude + Luis | Luis |
-| `spec.md` | **O quê e por quê** — histórias, regras, critérios de aceite | Luis + Claude | Luis |
-| `plan.md` | **Como** — arquivos, migrações, rotas, telas, testes, riscos | Claude | Luis |
-| `tasks.md` | **Em que ordem** — checklist de tarefas pequenas e testáveis | Claude | Luis |
+| `spec-negocio.md` | **Para leigo** — o problema de negócio e o valor, sem termos técnicos | Claude + usuário | Usuário |
+| `spec.md` | **O quê e por quê** — histórias, regras, critérios de aceite | Usuário + Claude | Usuário |
+| `plan.md` | **Como** — arquivos, migrações, rotas, telas, testes, riscos | Claude | Usuário |
+| `tasks.md` | **Em que ordem** — checklist de tarefas pequenas e testáveis | Claude | Usuário |
 
 O `spec-negocio.md` é material de apoio em linguagem acessível; a `spec.md` continua sendo a **fonte da verdade** do comportamento. Se os dois divergirem, vale a `spec.md`.
 
@@ -22,8 +22,8 @@ Rascunho ──► Aprovada ──► Planejada ──► Em implementação ─
 
 ## Passo a passo
 1. **`/spec-nova <descrição>`** — cria `spec-negocio.md` (o porquê, para leigo) e `spec.md` a partir dos templates. Perguntas em aberto ficam listadas.
-2. Luis revisa, responde as perguntas e muda o status para **Aprovada**.
-3. **`/spec-planejar NNN`** — gera `plan.md`. Luis aprova → **Planejada**.
+2. O usuário revisa, responde as perguntas e muda o status para **Aprovada**.
+3. **`/spec-planejar NNN`** — gera `plan.md`. O usuário aprova → **Planejada**.
 4. **`/spec-tarefas NNN`** — gera `tasks.md`; cada tarefa cita os critérios de aceite que cobre.
 5. **`/spec-implementar NNN`** — executa as tarefas em ordem, marcando `[x]`, com testes. Status **Em implementação**.
 6. **`/spec-fechar NNN`** — confere todos os critérios, preenche "Notas de implementação",

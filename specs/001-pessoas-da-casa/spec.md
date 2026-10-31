@@ -17,7 +17,7 @@ Cada aparelho sabe "quem está usando", com troca fácil, sem autenticação.
 - **H1.** Como usuário, ao abrir o app pela primeira vez num aparelho, quero escolher quem sou.
 - **H2.** Como usuário, quero trocar de pessoa a qualquer momento (ex.: no PC compartilhado).
 - **H3.** Como usuário, quero que "quem pagou" já venha preenchido comigo, podendo trocar.
-- **H4.** Como Luis, quero cadastrar os nomes das pessoas na primeira configuração.
+- **H4.** Como usuário, quero cadastrar os nomes das pessoas na primeira configuração.
 
 ## Regras de negócio
 - **R1.** A escolha fica guardada no navegador do aparelho. **Não é um mecanismo de segurança.**
@@ -27,8 +27,8 @@ Cada aparelho sabe "quem está usando", com troca fácil, sem autenticação.
 
 ## Critérios de aceite
 - **CA-001-01** — Dado um aparelho sem pessoa escolhida, quando abro o app, então vejo a tela "Quem está usando?" com as pessoas da casa e nada mais.
-- **CA-001-02** — Dado que escolhi "Luis", quando fecho e reabro o navegador, então continuo como "Luis".
-- **CA-001-03** — Dado que estou como "Luis", quando clico no meu nome no cabeçalho e escolho outra pessoa, então passo a usar o app como ela.
+- **CA-001-02** — Dado que escolhi "Usuário A", quando fecho e reabro o navegador, então continuo como "Usuário A".
+- **CA-001-03** — Dado que estou como "Usuário A", quando clico no meu nome no cabeçalho e escolho outra pessoa, então passo a usar o app como ela.
 - **CA-001-04** — Dado que executo o seed numa base vazia, quando informo os dois nomes, então a casa, as duas pessoas e as categorias padrão são criadas; executar de novo não duplica nada.
 - **CA-001-05** — Dado uma pessoa escolhida que não existe mais na base, quando abro o app, então volto para a tela de escolha.
 

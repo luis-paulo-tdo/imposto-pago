@@ -28,14 +28,14 @@ Para qualquer período, mostrar os totais e as divisões que explicam o peso dos
 
 ## Critérios de aceite
 Massa de teste (outubro/2026):
-- Compra A: total R$ 100,00, tributos R$ 30,00 (federal 12,00 · estadual 18,00), categoria Mercado, paga por Luis
-- Compra B: total R$ 50,00, tributos não informados, categoria Restaurante, paga pela esposa
-- Tributo C: IPVA, principal R$ 1.000,00, multa R$ 20,00, juros R$ 5,00, pago em 10/10/2026 por Luis
+- Compra A: total R$ 100,00, tributos R$ 30,00 (federal 12,00 · estadual 18,00), categoria Mercado, paga pelo Usuário A
+- Compra B: total R$ 50,00, tributos não informados, categoria Restaurante, paga pelo Usuário B
+- Tributo C: IPVA, principal R$ 1.000,00, multa R$ 20,00, juros R$ 5,00, pago em 10/10/2026 pelo Usuário A
 
 - **CA-004-01** — Dado a massa acima e o período outubro/2026, então: gasto em compras R$ 150,00; impostos embutidos R$ 30,00; impostos diretos R$ 1.000,00; multas e juros R$ 25,00; total de impostos R$ 1.030,00.
 - **CA-004-02** — Dado a massa acima, então a carga sobre consumo é 30,0% (30 ÷ 100) e aparece o aviso "1 compra sem tributo informado".
 - **CA-004-03** — Dado a massa acima, então a divisão por esfera mostra federal R$ 12,00, estadual R$ 1.018,00, municipal R$ 0,00 e "embutido sem esfera" R$ 0,00.
-- **CA-004-04** — Dado o filtro pessoa = Luis, então gasto R$ 100,00, impostos embutidos R$ 30,00, impostos diretos R$ 1.000,00.
+- **CA-004-04** — Dado o filtro pessoa = Usuário A, então gasto R$ 100,00, impostos embutidos R$ 30,00, impostos diretos R$ 1.000,00.
 - **CA-004-05** — Dado o período "este ano", então o gráfico mensal mostra uma barra por mês até o mês atual, com gasto e impostos.
 - **CA-004-06** — Dado um período sem lançamentos, então todos os valores aparecem como R$ 0,00 e a carga como "—".
 - **CA-004-07** — Dado uma compra excluída, então ela não entra em nenhum número do painel.

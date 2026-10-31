@@ -4,12 +4,12 @@
 > O comportamento detalhado e os critérios de aceite estão em `spec.md` (fonte da verdade).
 
 ## O problema
-Um app que só funciona no computador do Luis, e que perde os dados se algo der errado, não serve.
-A esposa precisa usá-lo do próprio celular, o app precisa voltar sozinho quando o PC reinicia, e os
+Um app que só funciona no computador onde foi instalado, e que perde os dados se algo der errado, não serve.
+Os usuários precisam usá-lo do próprio celular, o app precisa voltar sozinho quando o PC reinicia, e os
 dados financeiros da família — construídos lançamento a lançamento — não podem se perder.
 
 ## Para quem
-O casal: a esposa, que acessa de outro aparelho pela rede de casa; e o Luis, que cuida de deixar o
+Os usuários: quem acessa de outro aparelho pela rede de casa; e quem cuida de deixar o
 app sempre no ar e protegido contra perda de dados.
 
 ## Como é hoje, sem o app
@@ -22,10 +22,10 @@ O app passa a ser acessível por qualquer celular ou notebook no Wi-Fi de casa, 
 diário automático guarda os dados — com um jeito testado de restaurá-los se precisar.
 
 ## Um exemplo do dia a dia
-A esposa, no sofá, abre o endereço do app no celular e lança a farmácia do dia — tudo pela rede de
+Um usuário, no sofá, abre o endereço do app no celular e lança a farmácia do dia — tudo pela rede de
 casa. De madrugada, sem ninguém mexer, o computador salva sozinho uma cópia dos dados numa pasta
-segura. Se um dia o PC pifar, o Luis restaura o último backup e nada se perde.
+segura. Se um dia o PC pifar, o usuário restaura o último backup e nada se perde.
 
 ## Por que isso importa
-É o que transforma um protótipo numa ferramenta que o casal usa de verdade, no dia a dia, com a
+É o que transforma um protótipo numa ferramenta que os usuários usam de verdade, no dia a dia, com a
 tranquilidade de que o histórico de gastos e impostos está guardado.

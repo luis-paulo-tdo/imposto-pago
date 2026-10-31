@@ -8,8 +8,8 @@ Antes de registrar a primeira compra, o aplicativo precisa simplesmente **existi
 computador de casa. Sem essa base pronta, nenhuma das telas que a família quer usar pode ser construída.
 
 ## Para quem
-Principalmente para o Luis, que vai montar e cuidar do app. A esposa só sente o resultado disso
-mais para a frente, quando as telas começam a funcionar.
+Principalmente para o usuário que vai montar e cuidar do app. Os demais usuários só sentem o
+resultado disso mais para a frente, quando as telas começam a funcionar.
 
 ## Como é hoje, sem o app
 Não existe nada: não há onde guardar os dados, nem um endereço para abrir no navegador.
@@ -21,7 +21,7 @@ telas de verdade, mas com banco de dados, servidor e tudo pronto para receber as
 É a fundação da casa: não se mora nela ainda, mas sem ela nada fica de pé.
 
 ## Um exemplo do dia a dia
-O Luis liga o computador, roda um comando e, em segundos, consegue abrir uma página que responde
+O usuário liga o computador, roda um comando e, em segundos, consegue abrir uma página que responde
 "estou no ar e conectado ao banco". A partir daí, qualquer funcionalidade nova tem onde morar.
 
 ## Por que isso importa

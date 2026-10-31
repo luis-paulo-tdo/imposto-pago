@@ -7,7 +7,7 @@
 O que dói hoje, em 2-3 frases simples, sem termos técnicos.
 
 ## Para quem
-Quem sente essa dor (Luis, esposa) e em que momento.
+Quem sente essa dor (usuário, usuários) e em que momento.
 
 ## Como é hoje, sem o app
 O jeito atual de lidar com isso (planilha, papel, cabeça, nada).

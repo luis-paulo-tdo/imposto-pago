@@ -7,21 +7,21 @@
 | Última atualização | 2026-10-30 |
 
 ## Contexto
-O servidor é o computador Windows de uso diário do Luis. A esposa acessa de outro aparelho pela rede de casa.
+O servidor é o computador Windows de uso diário do usuário. Os demais usuários acessam de outros aparelhos pela rede de casa.
 Os dados financeiros da família não podem se perder.
 
 ## Objetivo
 App disponível na rede de casa sempre que o PC estiver ligado, com backup diário e restauração testada.
 
 ## Histórias de usuário
-- **H1.** Como esposa, quero abrir o app no celular pelo Wi-Fi de casa.
-- **H2.** Como Luis, quero que o app volte sozinho depois de reiniciar o PC.
-- **H3.** Como Luis, quero backup diário automático e saber restaurar.
+- **H1.** Como usuário, quero abrir o app no celular pelo Wi-Fi de casa.
+- **H2.** Como usuário, quero que o app volte sozinho depois de reiniciar o PC.
+- **H3.** Como usuário, quero backup diário automático e saber restaurar.
 
 ## Regras de negócio
 - **R1.** No próprio PC: `http://localhost:8080`. Nos outros aparelhos: `http://<IP-do-PC>:8080`.
 - **R2.** A porta 8080 é liberada no Firewall do Windows **só no perfil de rede Privada**. Nenhuma porta aberta no roteador.
-- **R3.** O IP do PC é fixado por reserva DHCP no roteador (instrução no README; feita pelo Luis).
+- **R3.** O IP do PC é fixado por reserva DHCP no roteador (instrução no README; feita pelo usuário).
 - **R4.** Contêineres com `restart: unless-stopped`; Docker Desktop configurado para iniciar com o Windows.
 - **R5.** Backup diário via Agendador de Tarefas: `pg_dump` compactado, mantendo 30 dias; pasta configurável (ex.: OneDrive ou HD externo).
 - **R6.** Restauração por script, com confirmação antes de sobrescrever.

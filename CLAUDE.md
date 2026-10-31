@@ -1,7 +1,11 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Imposto Pago — instruções para o Claude Code
 
 ## O que é
-Aplicação web de uso doméstico (um casal) para registrar **tudo o que pagamos** e ver, por período,
+Aplicação web de uso doméstico (dois usuários) para registrar **tudo o que pagamos** e ver, por período,
 **quanto disso foi imposto**:
 - **Impostos embutidos** em compras (notas, cupons, recibos): o usuário digita o valor da compra e o
   valor de tributos informado na nota (Lei 12.741/2012).
@@ -63,6 +67,19 @@ um único contêiner `app` serve API e frontend compilado. Detalhes e versões e
 - `packages/shared/` — esquemas Zod, enums, formatação BRL e **cálculos do painel** (com testes unitários).
 - `scripts/` — `backup.ps1`, `restore.ps1`, `liberar-rede.ps1` (PowerShell).
 
+Como as peças se ligam (exige ler vários arquivos para ver):
+- `@imposto-pago/shared` é consumido pelo **`dist/` compilado** (via `exports`). Depois de mudar o
+  shared, rode `npm run build -w @imposto-pago/shared` antes de api/web enxergarem a mudança.
+- `apps/api/src/app.ts` exporta `buildApp({ db, webRoot? })` sem efeitos colaterais; `server.ts` lê o env
+  (`env.ts`, validado com Zod), **aplica as migrações no boot** e sobe o servidor. Com `webRoot`, a API
+  serve o frontend compilado com fallback SPA; rotas `/api/*` desconhecidas devolvem 404 JSON.
+- Em dev, o Vite faz proxy de `/api` para `http://localhost:8080`.
+- Testes de API: `apps/api/test/globalSetup.ts` sobe **um** Postgres via Testcontainers, aplica as
+  migrações e entrega a URL por `inject("databaseUrl")`. Cada teste cria `createDb(...)` + `buildApp(...)`
+  e usa `app.inject(...)` (sem porta real). Arquivos rodam em série (`fileParallelism: false`) porque
+  compartilham o banco — os testes devem limpar/isolar os próprios dados.
+- Migrações Drizzle ficam em `apps/api/drizzle/`; o schema em `apps/api/src/db/schema.ts`.
+
 ## Ambiente
 - Windows 10/11, Docker Desktop (backend WSL 2), Node.js LTS nativo no Windows, Git for Windows.
 - Scripts de operação em **PowerShell** (`scripts/*.ps1`).
@@ -75,6 +92,10 @@ Pré-requisitos: copiar `.env.example` para `.env`; Docker Desktop no ar. `npm i
 - Desenvolvimento: `npm run dev` (sobe `postgres` no Docker + api em :8080 + web via Vite)
 - Build: `npm run build` (shared → web → api)
 - Testes (unit + integração): `npm test` — os testes de API usam Testcontainers (exigem Docker no ar)
+- Um projeto só: `npx vitest run --project shared` (sem Docker) ou `--project api`
+- Um arquivo/teste: `npx vitest run apps/api/test/health.test.ts` · por nome: `npx vitest run -t "CA-000-02"`
 - Testes e2e: `npm run test:e2e` — na 1ª vez, `npx playwright install chromium`
+  (o Playwright compila o web e sobe `vite preview` na porta 4173; testes em `apps/web/e2e/`)
+- Não há script de lint; a checagem de tipos acontece no `npm run build` (`tsc` em cada workspace).
 - Migrações: `npm run db:migrate` · gerar nova: `npm run db:generate -w @imposto-pago/api`
 - Backup: `powershell -File scripts\backup.ps1` *(chega na spec 006)*

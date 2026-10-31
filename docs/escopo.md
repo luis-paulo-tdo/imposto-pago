@@ -1,14 +1,14 @@
 # Escopo — protótipo v0.1 (uso doméstico)
 
 ## Objetivo
-Permitir que o casal registre manualmente o que pagou e veja, em qualquer período,
+Permitir que os usuários registrem manualmente o que pagou e veja, em qualquer período,
 o total gasto e o total que virou imposto — embutido nas compras e pago diretamente.
 
 ## Usuários
-- 2 pessoas (Luis e esposa), dentro de uma mesma "casa" (household).
+- 2 usuários, dentro de uma mesma "casa" (household).
 - **Sem login e sem senha** (D-04): cada aparelho escolhe "quem está usando".
 - Cada lançamento guarda **quem pagou** e **quem registrou**.
-- Servidor: o computador Windows do Luis (D-10).
+- Servidor: o computador Windows do usuário (D-10).
 
 > O detalhamento de cada funcionalidade, com critérios de aceite, está em `specs/`.
 > Este documento dá a visão geral; em caso de diferença, vale a spec.

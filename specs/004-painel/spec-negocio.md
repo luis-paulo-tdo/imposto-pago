@@ -9,7 +9,7 @@ pergunta que deu origem ao app — "quanto do que pagamos virou imposto?" — s�
 tudo é somado e mostrado de forma clara, por período.
 
 ## Para quem
-O casal, quando quer entender para onde foi o dinheiro: no fim do mês, na virada do ano ou em
+Os usuários, quando querem entender para onde foi o dinheiro: no fim do mês, na virada do ano ou em
 qualquer conversa sobre as contas da casa.
 
 ## Como é hoje, sem o app
@@ -24,7 +24,7 @@ mês. E avisa, com honestidade, quantas compras ficaram sem o imposto informado 
 não enganar.
 
 ## Um exemplo do dia a dia
-No fim de outubro, o casal abre o painel no "este mês": gastaram R$ 150,00 em compras, R$ 30,00
+No fim de outubro, os usuários abrem o painel no "este mês": gastaram R$ 150,00 em compras, R$ 30,00
 foram impostos embutidos, e ainda pagaram R$ 1.000,00 de IPVA. Total de imposto no mês: R$ 1.030,00.
 Logo abaixo, um aviso: "1 compra sem tributo informado".
 

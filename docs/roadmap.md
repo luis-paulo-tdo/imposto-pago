@@ -14,10 +14,10 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 | 6 | [004 — Painel](../specs/004-painel/spec.md) | 002, 003 | Rascunho |
 | 7 | [005 — Categorias e exportação](../specs/005-categorias-e-exportacao/spec.md) | 002, 003 | Rascunho |
 
-A spec 006 vem cedo de propósito: com acesso pela rede e backup prontos, a esposa testa desde as primeiras telas
+A spec 006 vem cedo de propósito: com acesso pela rede e backup prontos, os usuários testam desde as primeiras telas
 e nenhum dado lançado se perde.
 
-**v0.1 pronta quando:** as sete specs estiverem Concluídas e o casal usar o app por uma semana sem bloqueios.
+**v0.1 pronta quando:** as sete specs estiverem Concluídas e os usuários usarem o app por uma semana sem bloqueios.
 
 ## Backlog (sem spec ainda)
 - Leitura de QR Code da NFC-e pela câmera (exige HTTPS na rede local)

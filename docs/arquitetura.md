@@ -4,7 +4,7 @@
 ```
  Celular / notebook da casa ──(Wi-Fi, http://IP-do-PC:8080)──┐
                                                               ▼
- Computador Windows do Luis (http://localhost:8080)
+ Computador Windows do usuário (http://localhost:8080)
  ┌──────────────────────────────────────────────────────────────┐
  │ Docker Desktop (WSL 2)                                        │
  │   ┌──────────────────┐        ┌──────────────────┐            │

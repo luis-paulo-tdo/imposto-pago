@@ -9,7 +9,7 @@ servir para todo mundo. Além disso, os dados ficam presos dentro do app: na hor
 declaração de IR ou abrir uma planilha, não há como levá-los para fora.
 
 ## Para quem
-O casal: ao organizar os gastos do jeito da casa, e principalmente o Luis, na época da declaração
+Os usuários: ao organizar os gastos do jeito da casa e, principalmente, na época da declaração
 de imposto de renda.
 
 ## Como é hoje, sem o app
@@ -22,7 +22,7 @@ arquivada, sem apagar o histórico. E qualquer lista, com os filtros aplicados, 
 que abre certo no Excel, com acentos e valores no formato brasileiro.
 
 ## Um exemplo do dia a dia
-Na época do IR, o Luis filtra os tributos diretos do ano, exporta o CSV e abre no Excel já pronto
+Na época do IR, o usuário filtra os tributos diretos do ano, exporta o CSV e abre no Excel já pronto
 para conferir com a declaração. Antes disso, criou a categoria "Pet" para separar os gastos com o
 cachorro, que não cabiam em nenhuma das existentes.
 

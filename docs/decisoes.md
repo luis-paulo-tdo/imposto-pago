@@ -12,7 +12,7 @@
 | D-07 | `household_id` em todas as tabelas desde o início | Evita migração grande se virar multi-família/SaaS | 2026-10-30 |
 | D-08 | Fastify em vez de NestJS no protótipo | Mais simples; regras isoladas em `services/` | 2026-10-30 |
 | D-09 | HTTP sem TLS na v0.1 | Rede doméstica e sem câmera; HTTPS entra com o QR Code | 2026-10-30 |
-| D-10 | **Servidor = computador Windows de uso diário do Luis**, com Docker Desktop (WSL 2) | Máquina já disponível. Consequência: o app só fica acessível com o PC ligado e fora de suspensão | 2026-10-30 |
+| D-10 | **Servidor = computador Windows de uso diário do usuário**, com Docker Desktop (WSL 2) | Máquina já disponível. Consequência: o app só fica acessível com o PC ligado e fora de suspensão | 2026-10-30 |
 | D-11 | **Spec-Driven Development** com specs versionadas em `specs/` e comandos `/spec-*` | Nortear o desenvolvimento e manter o contexto do Claude Code sempre atualizado | 2026-10-30 |
 | D-12 | Scripts de operação em PowerShell | Nativo no Windows, sem instalar nada a mais | 2026-10-30 |
 | D-13 | Cada spec tem um `spec-negocio.md` (o problema e o valor, para leigo), além do `spec.md` técnico | Explicar o porquê de cada funcionalidade em linguagem acessível; a `spec.md` segue como fonte da verdade do comportamento | 2026-10-30 |
