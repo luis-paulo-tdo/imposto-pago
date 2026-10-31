@@ -91,6 +91,42 @@ function Invoke-Compose {
     }
 }
 
+# Gera um backup do banco (pg_dump no formato custom, já compactado) em $BackupDir e devolve o caminho.
+# O dump é criado dentro do contêiner e copiado com `docker compose cp`: o pipe do PowerShell 5.1
+# corrompe dados binários. A cópia vai primeiro para o %TEMP% e só então é movida, para o OneDrive
+# nunca sincronizar um arquivo pela metade.
+function New-DatabaseBackup {
+    param(
+        [Parameter(Mandatory)]$Context,
+        [Parameter(Mandatory)][string]$BackupDir,
+        [Parameter(Mandatory)][string]$Prefix
+    )
+    if (-not (Test-ServiceRunning -Context $Context -Service 'postgres')) {
+        Stop-WithError 'O banco (contêiner postgres) não está rodando. Abra o Docker Desktop e rode: docker compose up -d'
+    }
+    $dbUser = Get-EnvValue -Context $Context -Key 'POSTGRES_USER'
+    $dbName = Get-EnvValue -Context $Context -Key 'POSTGRES_DB'
+
+    $fileName = '{0}_{1}.dump' -f $Prefix, (Get-Date -Format 'yyyy-MM-dd_HHmmss')
+    $containerPath = "/tmp/$fileName"
+    $tempPath = Join-Path $env:TEMP $fileName
+    $finalPath = Join-Path $BackupDir $fileName
+    try {
+        Invoke-Compose -Context $Context -Arguments @('exec', '-T', 'postgres', 'pg_dump', '-U', $dbUser, '-d', $dbName, '-Fc', '-f', $containerPath) | Out-Null
+        Invoke-Compose -Context $Context -Arguments @('cp', "postgres:$containerPath", $tempPath) | Out-Null
+        New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
+        Move-Item -LiteralPath $tempPath -Destination $finalPath
+    }
+    catch {
+        Stop-WithError "Não foi possível gerar o backup: $($_.Exception.Message)"
+    }
+    finally {
+        try { Invoke-Compose -Context $Context -Arguments @('exec', '-T', 'postgres', 'rm', '-f', $containerPath) | Out-Null } catch { }
+        if (Test-Path -LiteralPath $tempPath) { Remove-Item -LiteralPath $tempPath -Force }
+    }
+    return $finalPath
+}
+
 # Indica se o serviço do Compose está com o contêiner rodando.
 function Test-ServiceRunning {
     param(
