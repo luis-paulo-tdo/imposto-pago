@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Rascunho |
+| Status | Planejada |
 | Depende de | 000 (pode ser feita em paralelo às demais) |
-| Última atualização | 2026-10-30 |
+| Última atualização | 2026-10-31 |
 
 ## Contexto
 O servidor é o computador Windows de uso diário do usuário. Os demais usuários acessam de outros aparelhos pela rede de casa.
@@ -23,9 +23,10 @@ App disponível na rede de casa sempre que o PC estiver ligado, com backup diár
 - **R2.** A porta 8080 é liberada no Firewall do Windows **só no perfil de rede Privada**. Nenhuma porta aberta no roteador.
 - **R3.** O IP do PC é fixado por reserva DHCP no roteador (instrução no README; feita pelo usuário).
 - **R4.** Contêineres com `restart: unless-stopped`; Docker Desktop configurado para iniciar com o Windows.
-- **R5.** Backup diário via Agendador de Tarefas: `pg_dump` compactado, mantendo 30 dias; pasta configurável (ex.: OneDrive ou HD externo).
+- **R5.** Backup diário via Agendador de Tarefas: `pg_dump` compactado, mantendo 30 dias; pasta configurável; o destino padrão é uma pasta do OneDrive (Q1).
 - **R6.** Restauração por script, com confirmação antes de sobrescrever.
 - **R7.** Scripts em PowerShell.
+- **R8.** Com o PC desligado ou em suspensão, o app fica indisponível; o plano de energia não é alterado (Q2).
 
 ## Critérios de aceite
 - **CA-006-01** — Dado o PC ligado e o app rodando, quando acesso `http://<IP-do-PC>:8080` de um celular no mesmo Wi-Fi, então o app abre.
@@ -40,8 +41,8 @@ App disponível na rede de casa sempre que o PC estiver ligado, com backup diár
 - Acesso fora de casa, HTTPS, servidor dedicado, backup em nuvem automatizado por API.
 
 ## Perguntas em aberto
-- [ ] **Q1.** Onde guardar os backups: pasta do OneDrive, HD externo ou ambos?
-- [ ] **Q2.** O PC entra em suspensão com frequência? Se sim, ajustar o plano de energia ou aceitar que o app fica indisponível nesses momentos.
+- [x] **Q1.** Onde guardar os backups: pasta do OneDrive, HD externo ou ambos? → **Pasta do OneDrive**, por enquanto (a pasta continua configurável).
+- [x] **Q2.** O PC entra em suspensão com frequência? Se sim, ajustar o plano de energia ou aceitar que o app fica indisponível nesses momentos. → **Aceitar a indisponibilidade** por enquanto (R8).
 
 ## Notas de implementação
 
@@ -49,3 +50,5 @@ App disponível na rede de casa sempre que o PC estiver ligado, com backup diár
 | Data | Mudança |
 |---|---|
 | 2026-10-30 | Criada no planejamento |
+| 2026-10-31 | Q1 e Q2 respondidas (R5 ajustada, R8 incluída); status → Aprovada |
+| 2026-10-31 | Plano aprovado (backup automático antes de restaurar; backup diário às 18:00); status → Planejada |
