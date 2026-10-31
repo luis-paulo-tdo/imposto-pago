@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Planejada |
+| Status | Em implementação |
 | Depende de | 000 (pode ser feita em paralelo às demais) |
 | Última atualização | 2026-10-31 |
 
@@ -52,3 +52,4 @@ App disponível na rede de casa sempre que o PC estiver ligado, com backup diár
 | 2026-10-30 | Criada no planejamento |
 | 2026-10-31 | Q1 e Q2 respondidas (R5 ajustada, R8 incluída); status → Aprovada |
 | 2026-10-31 | Plano aprovado (backup automático antes de restaurar; backup diário às 18:00); status → Planejada |
+| 2026-10-31 | Tarefas aprovadas (T1–T10); status → Em implementação |

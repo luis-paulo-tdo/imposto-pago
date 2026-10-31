@@ -7,7 +7,7 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 | Ordem | Spec | Depende de | Status |
 |---|---|---|---|
 | 1 | [000 — Fundação](../specs/000-fundacao/spec.md) | — | Concluída |
-| 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Planejada |
+| 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Em implementação |
 | 3 | [001 — Pessoas da casa](../specs/001-pessoas-da-casa/spec.md) | 000 | Rascunho |
 | 4 | [002 — Compras](../specs/002-compras/spec.md) | 001 | Rascunho |
 | 5 | [003 — Tributos diretos](../specs/003-tributos-diretos/spec.md) | 001 | Rascunho |
