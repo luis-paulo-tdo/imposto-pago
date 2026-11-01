@@ -12,6 +12,7 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T7.** `scripts\agendar-backup.ps1`: `Register-ScheduledTask -Force` da tarefa `ImpostoPago-Backup` (usuário atual, só quando conectado), diária às 18:00 (`-Horario`), com StartWhenAvailable, chamando `powershell -ExecutionPolicy Bypass -File <raiz>\scripts\backup.ps1`. Teste automatizado com tarefa de teste: rodar 2x → 1 tarefa às 18:00 com StartWhenAvailable; executar a tarefa gera um backup. — cobre: CA-006-04 (backup agendado, R5)
 - [x] **T8.** `.env.example`: comentário dizendo que o padrão é uma pasta do OneDrive (Q1). `README.md` reescrito como manual de operação: instalar (Docker Desktop com WSL 2 e "iniciar com o Windows"), configurar `.env`, subir, acessar de outro aparelho (`ipconfig`, reserva DHCP, rede Pública → Privada e por quê, `liberar-rede.ps1`, conferir regras criadas pelo próprio Docker Desktop), backup (manual e agendado), restaurar, PC desligado/em suspensão (R8), status atualizado. — cobre: CA-006-02, CA-006-06
 - [ ] **T9.** Verificação real no PC (roteiro manual): `liberar-rede.ps1` + `docker compose up -d`, abrir `http://<IP>:8080` no celular pelo Wi-Fi; reiniciar o PC, fazer login e cronometrar até `/api/health` responder (≤ 2 min); um backup e uma restauração no projeto real com a pasta do OneDrive. — cobre: CA-006-01, CA-006-03, CA-006-04, CA-006-05
+  - Progresso: backup/restauração reais e agendamento ✔ (31/10/2026); celular pela rede ✔ (01/11/2026); falta reiniciar o PC e cronometrar `/api/health` (CA-006-03).
 - [ ] **T10.** Fechamento: `CLAUDE.md` (Comandos: backup, restore, liberar-rede, agendar-backup, `npm run test:ops`), `docs/arquitetura.md` (rede e backup reais), `docs/decisoes.md` (formato custom, 18:00 + StartWhenAvailable, OneDrive padrão, backup antes de restaurar), `docs/roadmap.md`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
@@ -22,7 +23,7 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-006-01 | [ ] | Celular no mesmo Wi-Fi abre `http://<IP>:8080` — T6, T9 |
+| CA-006-01 | [x] | Celular no mesmo Wi-Fi abre `http://<IP>:8080` — T6, T9 (verificado em 01/11/2026) |
 | CA-006-02 | [ ] | README explica rede Pública → Privada e o motivo — T8 |
 | CA-006-03 | [ ] | Reinício + login: `/api/health` responde em ≤ 2 min sem ação manual — T9 |
 | CA-006-04 | [ ] | Teste `test:ops` (arquivo datado + retenção de 30 dias) e backup real/agendado — T3, T4, T7, T9 |
