@@ -2,6 +2,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Db } from "./db/client.js";
 import { healthRoutes } from "./routes/health.js";
+import { peopleRoutes } from "./routes/people.js";
 
 export interface BuildAppOptions {
   db: Db;
@@ -13,6 +14,7 @@ export function buildApp(opts: BuildAppOptions): FastifyInstance {
   const app = Fastify({ logger: false });
 
   app.register(healthRoutes, { db: opts.db });
+  app.register(peopleRoutes, { db: opts.db });
 
   if (opts.webRoot) {
     app.register(fastifyStatic, { root: opts.webRoot });
