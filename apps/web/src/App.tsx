@@ -1,39 +1,42 @@
-import { useEffect, useState } from "react";
-
-interface Health {
-  status: string;
-  db: string;
-  time: string;
-}
+import { useCurrentPerson } from "./lib/useCurrentPerson";
+import { ChoosePerson } from "./pages/ChoosePerson";
+import { Home } from "./pages/Home";
 
 export function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState(false);
+  const state = useCurrentPerson();
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((r) => r.json() as Promise<Health>)
-      .then(setHealth)
-      .catch(() => setError(true));
-  }, []);
+  if (state.status === "loading") {
+    return <p className="p-6 text-slate-600">Carregando…</p>;
+  }
 
-  let statusText = "Verificando o servidor…";
-  if (error) {
-    statusText = "Não foi possível falar com o servidor.";
-  } else if (health) {
-    const banco = health.db === "ok" ? "conectado" : "indisponível";
-    statusText = `Servidor no ar — banco: ${banco}.`;
+  if (state.status === "error") {
+    return (
+      <main className="mx-auto max-w-md p-6">
+        <p className="text-slate-700">Não foi possível carregar as pessoas da casa.</p>
+        <button
+          type="button"
+          onClick={state.retry}
+          className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-slate-900"
+        >
+          Tentar de novo
+        </button>
+      </main>
+    );
+  }
+
+  if (!state.person) {
+    return <ChoosePerson people={state.people} onChoose={state.choose} />;
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-2xl font-bold text-slate-900">Imposto Pago</h1>
-      <p className="mt-2 text-slate-600">
-        Registro doméstico de compras e tributos.
-      </p>
-      <p className="mt-4 text-slate-700" data-testid="status">
-        {statusText}
-      </p>
-    </main>
+    <>
+      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+        <span className="font-semibold text-slate-900">Imposto Pago</span>
+        <span data-testid="current-person" className="text-slate-700">
+          {state.person.name}
+        </span>
+      </header>
+      <Home />
+    </>
   );
 }
