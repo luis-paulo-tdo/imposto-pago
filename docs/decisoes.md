@@ -53,6 +53,7 @@ Node.js LTS ativa é a 24 (Krypton). Imagens Docker: `node:24-alpine`, `postgres
 | @playwright/test | 1.56.x | Apache-2.0 |
 | @testcontainers/postgresql | 12.2.1 | MIT |
 | concurrently | 9.x | MIT |
+| @tanstack/react-query | 5.104.5 (exata; spec 001, verificada em 2026-11-01) | MIT |
 
 Notas de segurança (npm audit em 2026-10-30):
 - Fixados `@fastify/static` 10.1.8 (compatível com Fastify 5) e `drizzle-orm` 0.45.4 para eliminar vulnerabilidades **altas**.
@@ -75,5 +76,6 @@ Notas de segurança (npm audit em 2026-10-30):
 | @testcontainers/postgresql | MIT | 000 | Postgres descartável nos testes de integração |
 | concurrently | MIT | 000 | Rodar api e web juntas em `npm run dev` |
 | zod (em `packages/shared`) | MIT | 001 | Esquemas compartilhados entre API e web (contrato de pessoas e de "quem pagou"); mesma versão 4.6.7 da API |
+| @tanstack/react-query (+ @tanstack/query-core) | MIT | 001 | Estado de servidor no web (`GET /api/people`), já previsto em `docs/arquitetura.md`. Fixada a 5.104.5 (19/10/2026) em vez da 5.105.1, publicada no mesmo dia da escolha |
 
 Spec 006: nenhuma dependência nova (`pg_dump`/`pg_restore` vêm na imagem `postgres:18-alpine`; `NetSecurity` e `ScheduledTasks` são módulos nativos do Windows).
