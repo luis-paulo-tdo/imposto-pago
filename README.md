@@ -49,6 +49,21 @@ Abra **http://localhost:8080** no navegador do próprio PC. Os contêineres est�
 voltar sozinhos (`restart: unless-stopped`): depois de reiniciar o PC e entrar no Windows, o app
 volta a responder em cerca de 1 a 2 minutos, sem fazer nada.
 
+### Cadastrar as pessoas da casa (uma vez)
+Com o app no ar, rode o cadastro inicial **dentro do contêiner** (o banco não fica exposto fora do Docker):
+```powershell
+docker compose exec app node dist/db/seed-cli.js
+```
+Ele cria a casa e as categorias padrão e pergunta o nome das duas pessoas que vão usar o app.
+Os nomes ficam só no banco deste PC. Sem terminal interativo, passe os nomes direto:
+`docker compose exec -T app node dist/db/seed-cli.js --pessoa "Nome 1" --pessoa "Nome 2"`.
+
+- **Rodar de novo não duplica nada:** se as pessoas já existem, ele não pergunta os nomes nem os
+  altera; só completa alguma categoria padrão que esteja faltando.
+- **Quem está usando:** ao abrir o app num aparelho pela primeira vez, toque no seu nome. O aparelho
+  lembra a escolha (não é senha: qualquer pessoa da casa pode trocar). Para trocar, toque no nome no
+  topo da tela e escolha a outra pessoa.
+
 ## 4. Acessar de outro aparelho (celular, notebook)
 `localhost` sempre aponta para o próprio aparelho; nos outros, use o **IP do PC**.
 
