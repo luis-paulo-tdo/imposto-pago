@@ -15,3 +15,6 @@ export function formatBRL(cents: number): string {
   }
   return `R$ ${brl.format(cents / 100)}`;
 }
+
+export * from "./people.js";
+export * from "./categories.js";

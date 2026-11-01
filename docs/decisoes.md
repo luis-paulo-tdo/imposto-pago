@@ -74,5 +74,6 @@ Notas de segurança (npm audit em 2026-10-30):
 | @playwright/test | Apache-2.0 | 000 | Teste e2e |
 | @testcontainers/postgresql | MIT | 000 | Postgres descartável nos testes de integração |
 | concurrently | MIT | 000 | Rodar api e web juntas em `npm run dev` |
+| zod (em `packages/shared`) | MIT | 001 | Esquemas compartilhados entre API e web (contrato de pessoas e de "quem pagou"); mesma versão 4.6.7 da API |
 
 Spec 006: nenhuma dependência nova (`pg_dump`/`pg_restore` vêm na imagem `postgres:18-alpine`; `NetSecurity` e `ScheduledTasks` são módulos nativos do Windows).

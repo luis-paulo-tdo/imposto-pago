@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Planejada |
+| Status | Em implementação |
 | Depende de | 000 |
 | Última atualização | 2026-11-01 |
 
@@ -53,3 +53,4 @@ Cada aparelho sabe "quem está usando", com troca fácil, sem autenticação.
 | 2026-11-01 | Q1 e Q2 respondidas: opção "Casa (conjunto)" em "quem pagou" como linha própria nas visões por pessoa (R5, R6, H5, CA-001-06, CA-001-07); nomes digitados no seed (R2) |
 | 2026-11-01 | Aprovada pelo usuário; status → Aprovada |
 | 2026-11-01 | Plano aprovado (seed interativo no contêiner; "Casa (conjunto)" como booleano explícito; TanStack Query 5.104.5); status → Planejada |
+| 2026-11-01 | Tarefas aprovadas (T1–T14); status → Em implementação |

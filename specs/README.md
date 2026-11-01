@@ -46,7 +46,7 @@ Rascunho ──► Aprovada ──► Planejada ──► Em implementação ─
 | Spec | Status |
 |---|---|
 | [000 — Fundação](archive/000-fundacao/spec.md) | Concluída |
-| [001 — Pessoas da casa](changes/001-pessoas-da-casa/spec.md) | Planejada |
+| [001 — Pessoas da casa](changes/001-pessoas-da-casa/spec.md) | Em implementação |
 | [002 — Compras](changes/002-compras/spec.md) | Rascunho |
 | [003 — Tributos diretos](changes/003-tributos-diretos/spec.md) | Rascunho |
 | [004 — Painel](changes/004-painel/spec.md) | Rascunho |
