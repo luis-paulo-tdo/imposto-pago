@@ -16,6 +16,7 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T11.** Web — `components/PayerSelect.tsx` (`<select>` nativo com `payerOptions()`, já com a pessoa atual). Sem tela que o use ainda: build/tipos passando; o uso no formulário é conferido no e2e da spec 002. — cobre: CA-001-06 (componente)
 - [x] **T12.** README: passo "Cadastrar as pessoas da casa" logo após "Subir o app" (`docker compose exec app node dist/db/seed-cli.js`, o que acontece ao rodar de novo, como trocar de pessoa no aparelho). — apoio a CA-001-04
 - [ ] **T13.** Verificação real no PC (roteiro manual): `docker compose up -d --build`, rodar o seed no contêiner digitando os dois nomes; rodar de novo e conferir que nada duplica; abrir no PC e no celular (360 px): escolher, reabrir, trocar pelo cabeçalho. — cobre: CA-001-01, CA-001-02, CA-001-03, CA-001-04, CA-001-07
+  - Progresso (01/11/2026): imagem reconstruída, migração aplicada no boot; seed real no contêiner criou 1 casa, 2 pessoas e 8 categorias; 2ª execução não perguntou nem duplicou ✔. Falta: PC e celular (escolher, reabrir, trocar pelo cabeçalho).
 - [ ] **T14.** Fechamento: `docs/modelo-de-dados.md` (tabelas e convenção `paid_by_user_id` + `paid_by_joint`), `docs/arquitetura.md` (`/api/people`, `X-Person-Id`/`requirePerson`, seed), `docs/decisoes.md` ("Casa (conjunto)" como booleano explícito; uma casa só na v0.1), `CLAUDE.md` (Comandos: seed), `docs/roadmap.md`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
