@@ -18,3 +18,4 @@ export function formatBRL(cents: number): string {
 
 export * from "./people.js";
 export * from "./categories.js";
+export * from "./payer.js";
