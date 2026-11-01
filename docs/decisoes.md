@@ -22,6 +22,7 @@
 | D-17 | Destino padrão do backup: **pasta do OneDrive** (`BACKUP_DIR`, configurável) | Cópia fora do PC sem ferramenta extra. Os dados passam a ter cópia na nuvem da conta Microsoft — escolha do usuário; o app em si continua sem chamada externa (spec 006, Q1) | 2026-10-31 |
 | D-18 | `restore.ps1` faz **backup automático do estado atual** antes de restaurar e restaura em transação única | Uma restauração errada também tem volta; falha no meio não deixa o banco pela metade (spec 006) | 2026-10-31 |
 | D-19 | Docker Desktop com "Start Docker Desktop when you sign in" ligado | Sem isso o app não volta sozinho após reiniciar (medido: ~4 min 50 s abrindo à mão vs. ~1 min automático) (spec 006, CA-006-03) | 2026-11-01 |
+| D-20 | Specs separadas em `specs/changes/` (não concluídas) e `specs/archive/` (concluídas); o `/spec-fechar` move a pasta com `git mv` | Ver de relance o que está em andamento; o número `NNN` não muda ao arquivar | 2026-11-01 |
 
 ## Em aberto
 As perguntas de regra de negócio ficam nas specs ("Perguntas em aberto"). Aqui só as transversais:

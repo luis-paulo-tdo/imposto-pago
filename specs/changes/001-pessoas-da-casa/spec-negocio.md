@@ -21,8 +21,9 @@ já vem marcado com o nome dela, e dá para trocar de pessoa num toque quando o 
 ## Um exemplo do dia a dia
 Um usuário pega o celular, abre o app e ele já está no nome dele. Lança a farmácia do dia, e o gasto
 fica registrado como pago por ele. Mais tarde, no computador da sala, outro usuário troca para o
-próprio nome com um clique e lança o IPVA.
+próprio nome com um clique e lança o IPVA. A conta de luz, paga pela conta compartilhada, é lançada
+como "Casa (conjunto)".
 
 ## Por que isso importa
-Sem atrito de senha, os usuários realmente usa o app no dia a dia. E, sabendo quem pagou cada coisa,
-o painel consegue depois mostrar os impostos separados por pessoa.
+Sem atrito de senha, os usuários realmente usam o app no dia a dia. E, sabendo quem pagou cada coisa,
+o painel consegue depois mostrar os impostos separados por pessoa, com os gastos da casa à parte.

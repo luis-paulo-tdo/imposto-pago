@@ -1,18 +1,18 @@
 # Roadmap
 
-O roadmap é a **ordem** das specs. O detalhe de cada uma está em `specs/NNN-*/spec.md`.
+O roadmap é a **ordem** das specs. O detalhe de cada uma está em `specs/changes/NNN-*/spec.md` (em andamento) ou `specs/archive/NNN-*/spec.md` (concluídas).
 Atualizado pelo `/spec-fechar` ao concluir cada spec.
 
 ## v0.1 — protótipo doméstico
 | Ordem | Spec | Depende de | Status |
 |---|---|---|---|
-| 1 | [000 — Fundação](../specs/000-fundacao/spec.md) | — | Concluída |
-| 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Concluída |
-| 3 | [001 — Pessoas da casa](../specs/001-pessoas-da-casa/spec.md) | 000 | Rascunho |
-| 4 | [002 — Compras](../specs/002-compras/spec.md) | 001 | Rascunho |
-| 5 | [003 — Tributos diretos](../specs/003-tributos-diretos/spec.md) | 001 | Rascunho |
-| 6 | [004 — Painel](../specs/004-painel/spec.md) | 002, 003 | Rascunho |
-| 7 | [005 — Categorias e exportação](../specs/005-categorias-e-exportacao/spec.md) | 002, 003 | Rascunho |
+| 1 | [000 — Fundação](../specs/archive/000-fundacao/spec.md) | — | Concluída |
+| 2 | [006 — Operação no Windows](../specs/archive/006-operacao-no-windows/spec.md) | 000 | Concluída |
+| 3 | [001 — Pessoas da casa](../specs/changes/001-pessoas-da-casa/spec.md) | 000 | Planejada |
+| 4 | [002 — Compras](../specs/changes/002-compras/spec.md) | 001 | Rascunho |
+| 5 | [003 — Tributos diretos](../specs/changes/003-tributos-diretos/spec.md) | 001 | Rascunho |
+| 6 | [004 — Painel](../specs/changes/004-painel/spec.md) | 002, 003 | Rascunho |
+| 7 | [005 — Categorias e exportação](../specs/changes/005-categorias-e-exportacao/spec.md) | 002, 003 | Rascunho |
 
 A spec 006 vem cedo de propósito: com acesso pela rede e backup prontos, os usuários testam desde as primeiras telas
 e nenhum dado lançado se perde.

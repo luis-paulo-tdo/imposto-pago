@@ -4,7 +4,7 @@ argument-hint: <número da spec> [tarefa inicial, ex. T3]
 ---
 Spec alvo: $ARGUMENTS
 
-1. Leia `spec.md`, `plan.md` e `tasks.md` da spec, e `specs/constitution.md`.
+1. Leia `spec.md`, `plan.md` e `tasks.md` da spec (em `specs/changes/NNN-*/`), e `specs/constitution.md`.
 2. Confirme que nenhuma outra spec está "Em implementação". Mude o status desta para **Em implementação**.
 3. Para cada tarefa pendente, em ordem:
    - implemente apenas o que a tarefa pede;

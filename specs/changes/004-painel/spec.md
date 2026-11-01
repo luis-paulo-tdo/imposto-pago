@@ -23,7 +23,7 @@ Para qualquer período, mostrar os totais e as divisões que explicam o peso dos
 - **R2.** Carga sobre consumo usa só as compras com tributo informado.
 - **R3.** Multas e juros aparecem à parte e **não** entram no "total de impostos".
 - **R4.** Períodos prontos: este mês, mês anterior, este ano, ano anterior; e intervalo personalizado.
-- **R5.** Filtro opcional por pessoa aplica-se a todos os números da tela.
+- **R5.** Filtro opcional por pessoa aplica-se a todos os números da tela. "Casa (conjunto)" é uma opção própria do filtro e da quebra por pessoa, sem dividir valores entre as pessoas (spec 001, R6).
 - **R6.** Período sem dados mostra zeros e uma mensagem convidando a lançar, sem erro.
 
 ## Critérios de aceite

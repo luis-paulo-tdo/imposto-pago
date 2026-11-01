@@ -2,7 +2,7 @@
 description: Gera o plan.md (como) de uma spec aprovada
 argument-hint: <número da spec, ex. 002>
 ---
-Spec alvo: `specs/$ARGUMENTS-*/`
+Spec alvo: `specs/changes/$ARGUMENTS-*/`
 
 1. Leia a `spec.md`. Se o status não for **Aprovada** ou houver perguntas em aberto sem resposta, pare e me diga o que falta.
 2. Leia `specs/constitution.md`, `docs/arquitetura.md`, `docs/modelo-de-dados.md`, `docs/decisoes.md` e o código atual relevante.

@@ -47,7 +47,7 @@ imposto-pago/
 ├── .env.example
 ├── .gitattributes
 ├── .claude/commands/      # /spec-status, /spec-nova, /spec-planejar, /spec-tarefas, /spec-implementar, /spec-fechar
-├── specs/                 # constitution.md, _templates/, NNN-nome/{spec,plan,tasks}.md
+├── specs/                 # constitution.md, _templates/, changes/NNN-nome/ (em andamento), archive/NNN-nome/ (concluídas)
 ├── docs/                  # contexto global: escopo, arquitetura, modelo de dados, decisões, roadmap
 ├── apps/
 │   ├── api/               # Fastify: routes/, services/, db/ (schema + migrations), seed

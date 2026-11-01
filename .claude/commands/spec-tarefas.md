@@ -2,7 +2,7 @@
 description: Quebra o plano aprovado em tarefas pequenas e testáveis
 argument-hint: <número da spec, ex. 002>
 ---
-Spec alvo: `specs/$ARGUMENTS-*/`
+Spec alvo: `specs/changes/$ARGUMENTS-*/`
 
 1. Exija `plan.md` aprovado; se não houver, pare e avise.
 2. Crie `tasks.md` a partir de `specs/_templates/tasks.md`:

@@ -38,7 +38,7 @@ Comandos do projeto (em `.claude/commands/`):
 
 ## Leitura de contexto
 - `specs/constitution.md` — princípios inegociáveis (licenças, versões, dinheiro, datas, idioma)
-- `specs/NNN-*/` — specs de cada funcionalidade
+- `specs/changes/NNN-*/` — specs ainda não concluídas · `specs/archive/NNN-*/` — specs concluídas (o `/spec-fechar` move de uma para a outra)
 - `docs/escopo.md` — visão do produto e limites da v0.1
 - `docs/arquitetura.md` — stack, pastas, API, rede local no Windows
 - `docs/modelo-de-dados.md` — esquema do banco (fonte única)
