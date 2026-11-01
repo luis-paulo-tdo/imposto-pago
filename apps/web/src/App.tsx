@@ -1,3 +1,4 @@
+import { Header } from "./components/Header";
 import { useCurrentPerson } from "./lib/useCurrentPerson";
 import { ChoosePerson } from "./pages/ChoosePerson";
 import { Home } from "./pages/Home";
@@ -30,12 +31,7 @@ export function App() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
-        <span className="font-semibold text-slate-900">Imposto Pago</span>
-        <span data-testid="current-person" className="text-slate-700">
-          {state.person.name}
-        </span>
-      </header>
+      <Header person={state.person} people={state.people} onChoose={state.choose} />
       <Home />
     </>
   );
