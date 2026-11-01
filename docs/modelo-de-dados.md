@@ -13,29 +13,35 @@ Tabela **não** de domínio, criada na fundação para dar um alvo verificável 
 | id | smallint PK | sempre 1 |
 | applied_at | timestamptz | default now() |
 
-## households
+## households (spec 001)
 | coluna | tipo | |
 |---|---|---|
-| id | uuid PK | |
-| name | text | ex.: "Casa" |
+| id | uuid PK | default `gen_random_uuid()` |
+| name | text | o seed cria "Casa" |
+| created_at, updated_at | timestamptz | default now() |
 
-## users
+**Uma única casa na v0.1** (D-22): API e seed usam "a casa existente"; mais de uma é erro de configuração.
+
+## users (spec 001 — as pessoas da casa)
 | coluna | tipo | |
 |---|---|---|
-| id | uuid PK | |
-| household_id | uuid FK | |
-| name | text | único por household |
-| active | boolean | default true |
+| id | uuid PK | default `gen_random_uuid()` |
+| household_id | uuid FK households | not null |
+| name | text | único por household **sem diferenciar maiúsculas** (índice `lower(name)`) |
+| active | boolean | default true; inativa some de `GET /api/people` e não é aceita em `X-Person-Id` |
+| created_at, updated_at | timestamptz | default now() |
 
 Sem e-mail nem senha na v0.1 (D-04). Se o login entrar no futuro, as colunas chegam por migração.
+Criadas pelo seed (`seed-cli`), com os nomes digitados na hora; os nomes reais nunca entram no repositório.
 
-## categories
+## categories (spec 001; gestão na 005)
 | coluna | tipo | |
 |---|---|---|
-| id | uuid PK | |
-| household_id | uuid FK | |
-| name | text | único por household |
+| id | uuid PK | default `gen_random_uuid()` |
+| household_id | uuid FK households | not null |
+| name | text | único por household sem diferenciar maiúsculas (índice `lower(name)`) |
 | archived | boolean | default false |
+| created_at, updated_at | timestamptz | default now() |
 
 Seed: Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros.
 
@@ -44,8 +50,9 @@ Seed: Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Cont
 |---|---|---|
 | id | uuid PK | |
 | household_id | uuid FK | |
-| paid_by_user_id | uuid FK users | |
-| created_by_user_id | uuid FK users | |
+| paid_by_user_id | uuid FK users null | ver "Quem pagou" abaixo |
+| paid_by_joint | boolean | default false — "Casa (conjunto)" |
+| created_by_user_id | uuid FK users | not null (pessoa do `X-Person-Id`) |
 | purchase_date | date | |
 | merchant_name | text | |
 | merchant_cnpj | char(14) null | só dígitos, DV válido |
@@ -70,8 +77,9 @@ Regras:
 |---|---|---|
 | id | uuid PK | |
 | household_id | uuid FK | |
-| paid_by_user_id | uuid FK | |
-| created_by_user_id | uuid FK | |
+| paid_by_user_id | uuid FK users null | ver "Quem pagou" abaixo |
+| paid_by_joint | boolean | default false — "Casa (conjunto)" |
+| created_by_user_id | uuid FK users | not null (pessoa do `X-Person-Id`) |
 | tax_type | enum (ver abaixo) | |
 | sphere | enum `federal, estadual, municipal` | sugerido pelo tipo |
 | payment_document | enum `darf, das, gps, dae, dam, boleto, carne, debito_automatico, retido_na_fonte, outro` | |
@@ -95,6 +103,13 @@ Regras:
 | iptu, itbi, iss | municipal |
 | taxas_licenciamento, outro | escolher |
 
+## Quem pagou (convenção da spec 001, aplicada em purchases e direct_taxes)
+- Uma pessoa **ou** a casa em conjunto (conta compartilhada), nunca os dois:
+  `CHECK ((paid_by_joint and paid_by_user_id is null) or (not paid_by_joint and paid_by_user_id is not null))`.
+- Booleano explícito em vez de "nulo = conjunto", porque nulo já significa "não informado" no projeto (D-21).
+- Na API trafega como `payerSchema` do shared: `"joint"` ou o uuid da pessoa; rótulo "Casa (conjunto)".
+- Nas visões por pessoa, "Casa (conjunto)" é uma linha/opção própria e **não é dividida** entre as pessoas.
+
 ## Cálculos do painel (`packages/shared`, com testes unitários)
 Para um período [from, to], considerando apenas registros com `deleted_at` nulo:
 - `gasto_compras` = Σ purchases.total_cents onde purchase_date no período
@@ -105,11 +120,12 @@ Para um período [from, to], considerando apenas registros com `deleted_at` nulo
 - `total_impostos` = impostos_embutidos + impostos_diretos
 - `carga_consumo` = impostos_embutidos ÷ Σ total_cents **apenas das compras com tributo informado**
   (para não diluir o percentual com compras sem informação)
-- Quebras: por esfera, por mês, por pessoa (`paid_by`), por categoria, por tax_type
+- Quebras: por esfera, por mês, por pessoa (`paid_by_user_id`, com `paid_by_joint` como "Casa (conjunto)" à parte), por categoria, por tax_type
 
 Critério de data: regime de caixa — compra pela data da compra, tributo pela data de pagamento.
 
 ## Índices
+- unique users (household_id, lower(name)) · unique categories (household_id, lower(name))
 - purchases (household_id, purchase_date) where deleted_at is null
 - direct_taxes (household_id, payment_date) where deleted_at is null
 - unique purchases (household_id, access_key) where access_key is not null and deleted_at is null

@@ -50,7 +50,7 @@ imposto-pago/
 ├── specs/                 # constitution.md, _templates/, changes/NNN-nome/ (em andamento), archive/NNN-nome/ (concluídas)
 ├── docs/                  # contexto global: escopo, arquitetura, modelo de dados, decisões, roadmap
 ├── apps/
-│   ├── api/               # Fastify: routes/, services/, db/ (schema + migrations), seed
+│   ├── api/               # Fastify: routes/, services/, plugins/, db/ (schema, migrações, seed)
 │   └── web/               # React + Vite: pages/, components/, lib/
 ├── packages/
 │   └── shared/            # esquemas Zod, enums, formatação BRL, cálculos do painel
@@ -59,8 +59,14 @@ imposto-pago/
 
 ## Identificação sem login (D-04)
 - Tela "Quem está usando?" lista as pessoas da casa (`GET /api/people`).
-- A escolha fica no navegador (localStorage) e vai em cada requisição no cabeçalho `X-Person-Id`.
-- A API valida que a pessoa existe e usa esse id como `created_by_user_id`.
+- A escolha fica no navegador (`localStorage`, chave `imposto-pago.person-id`; sem armazenamento, só na memória)
+  e vai em cada requisição no cabeçalho `X-Person-Id` (`apps/web/src/lib/api.ts`). Se a pessoa guardada sumir
+  da lista, o web limpa a escolha e volta para a tela (`useCurrentPerson`).
+- A API (`apps/api/src/plugins/person.ts`, registrado na instância raiz) expõe `app.requirePerson`: `preHandler`
+  das rotas de escrita que exige pessoa ativa da casa e preenche `request.person` (vira `created_by_user_id`).
+  Sem cabeçalho → 400 `person_required`; inválida/inexistente/inativa → 400 `person_unknown`.
+- Cadastro inicial: `seed-cli` (`apps/api/src/db/`), compilado no `dist/` e rodado dentro do contêiner
+  (`docker compose exec app node dist/db/seed-cli.js`); cria a casa, as duas pessoas e as categorias, sem duplicar.
 - Isso **identifica**, não **protege**. Login entra no backlog se o uso mudar.
 
 ## API (REST, prefixo `/api`) — referência; o detalhe final fica em cada `plan.md`

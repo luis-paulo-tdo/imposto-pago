@@ -14,7 +14,7 @@ Aplicação web de uso doméstico (dois usuários) para registrar **tudo o que p
 Roda **apenas na rede local**, no computador Windows da casa, via Docker Desktop.
 Sem login: cada pessoa só escolhe "quem está usando".
 
-**Estado atual:** sempre em `docs/roadmap.md`. Ainda sem telas de negócio (começam na spec 001).
+**Estado atual:** sempre em `docs/roadmap.md`.
 
 ## Desenvolvimento orientado a specs (SDD) — obrigatório
 Este projeto segue **Spec-Driven Development**. Leia `specs/README.md` antes de qualquer tarefa.
@@ -83,6 +83,13 @@ Como as peças se ligam (exige ler vários arquivos para ver):
   e usa `app.inject(...)` (sem porta real). Arquivos rodam em série (`fileParallelism: false`) porque
   compartilham o banco — os testes devem limpar/isolar os próprios dados.
 - Migrações Drizzle ficam em `apps/api/drizzle/`; o schema em `apps/api/src/db/schema.ts`.
+- Pessoa atual: o web manda `X-Person-Id`; rotas de escrita usam `{ preHandler: app.requirePerson }` e leem
+  `request.person` (`apps/api/src/plugins/person.ts`, registrado sem encapsulamento). "Quem pagou" segue
+  `payerSchema`/`payerOptions` do shared e as colunas `paid_by_user_id` + `paid_by_joint` (D-21).
+- Testes de API limpam o domínio com `resetDomain(db)` (`apps/api/test/helpers.ts`); ao criar tabela nova,
+  inclua-a no `truncate` de lá.
+- O e2e roda só com `vite preview` (sem API): as rotas são simuladas com `page.route` em
+  `apps/web/e2e/fixtures.ts` (`mockApi`, `presetPerson`). Nomes de pessoas em testes/docs: "Usuário A"/"Usuário B".
 
 ## Ambiente
 - Windows 10/11, Docker Desktop (backend WSL 2, com "Start Docker Desktop when you sign in" ligado — sem isso o app
@@ -105,7 +112,9 @@ Pré-requisitos: copiar `.env.example` para `.env`; Docker Desktop no ar. `npm i
 - Testes e2e: `npm run test:e2e` — na 1ª vez, `npx playwright install chromium`
   (o Playwright compila o web e sobe `vite preview` na porta 4173; testes em `apps/web/e2e/`)
 - Não há script de lint; a checagem de tipos acontece no `npm run build` (`tsc` em cada workspace).
-- Migrações: `npm run db:migrate` · gerar nova: `npm run db:generate -w @imposto-pago/api`
+- Migrações: `npm run db:migrate` · gerar nova: `npm run db:generate -w @imposto-pago/api -- --name <nome>`
+- Cadastro inicial (seed): em produção `docker compose exec app node dist/db/seed-cli.js` (pergunta os nomes;
+  ou `-T ... --pessoa "X" --pessoa "Y"`); em dev `npm run db:seed` (exige `DATABASE_URL` acessível). Repetível.
 - Testes dos scripts de operação: `npm run test:ops` — lentos, só Windows + Docker; ficam **fora** do `npm test`
 - Operação (detalhes no `README.md`), sempre com `powershell -ExecutionPolicy Bypass -File ...`:
   - `scripts\backup.ps1` — `pg_dump` formato custom datado em `BACKUP_DIR`, remove os com mais de `BACKUP_KEEP_DAYS`
