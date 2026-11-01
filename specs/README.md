@@ -45,4 +45,4 @@ Rascunho ──► Aprovada ──► Planejada ──► Em implementação ─
 | [003 — Tributos diretos](003-tributos-diretos/spec.md) | Rascunho |
 | [004 — Painel](004-painel/spec.md) | Rascunho |
 | [005 — Categorias e exportação](005-categorias-e-exportacao/spec.md) | Rascunho |
-| [006 — Operação no Windows](006-operacao-no-windows/spec.md) | Em implementação |
+| [006 — Operação no Windows](006-operacao-no-windows/spec.md) | Concluída |

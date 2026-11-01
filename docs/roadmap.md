@@ -7,7 +7,7 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 | Ordem | Spec | Depende de | Status |
 |---|---|---|---|
 | 1 | [000 — Fundação](../specs/000-fundacao/spec.md) | — | Concluída |
-| 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Em implementação |
+| 2 | [006 — Operação no Windows](../specs/006-operacao-no-windows/spec.md) | 000 | Concluída |
 | 3 | [001 — Pessoas da casa](../specs/001-pessoas-da-casa/spec.md) | 000 | Rascunho |
 | 4 | [002 — Compras](../specs/002-compras/spec.md) | 001 | Rascunho |
 | 5 | [003 — Tributos diretos](../specs/003-tributos-diretos/spec.md) | 001 | Rascunho |
@@ -20,7 +20,7 @@ e nenhum dado lançado se perde.
 **v0.1 pronta quando:** as sete specs estiverem Concluídas e os usuários usarem o app por uma semana sem bloqueios.
 
 ## Backlog (sem spec ainda)
-- Ambiente de dev: `npm run dev` não sobe o `postgres` e o `DATABASE_URL` do `.env` aponta para o host `postgres` (só existe no Docker) — anotado na spec 006
+- Ambiente de dev: `npm run dev` não sobe o `postgres` e o `DATABASE_URL` do `.env` aponta para o host `postgres` (só existe no Docker) — anotado na spec 006 (concluída em 2026-11-01)
 - Leitura de QR Code da NFC-e pela câmera (exige HTTPS na rede local)
 - Importação de XML de NF-e/NFC-e (campo `vTotTrib`)
 - Itens individuais de cada nota

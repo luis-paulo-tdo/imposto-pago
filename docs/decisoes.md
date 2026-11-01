@@ -17,6 +17,11 @@
 | D-12 | Scripts de operação em PowerShell | Nativo no Windows, sem instalar nada a mais | 2026-10-30 |
 | D-13 | Cada spec tem um `spec-negocio.md` (o problema e o valor, para leigo), além do `spec.md` técnico | Explicar o porquê de cada funcionalidade em linguagem acessível; a `spec.md` segue como fonte da verdade do comportamento | 2026-10-30 |
 | D-14 | Monorepo com **npm workspaces** (não pnpm) | Já vem com o Node.js, sem ferramenta extra no Windows; suficiente para o tamanho do projeto. Resolve A-01 e a Q1 da spec 000 | 2026-10-30 |
+| D-15 | Backup com `pg_dump` **formato custom** (`-Fc`), gerado dentro do contêiner e copiado com `docker compose cp` | Já compactado e aceito pelo `pg_restore`; mesma versão do servidor; evita o pipe binário do PowerShell 5.1, que corrompe o arquivo (spec 006) | 2026-10-31 |
+| D-16 | Backup diário às **18:00** pelo Agendador, "só quando conectado", com **StartWhenAvailable** | Horário em que o PC costuma estar ligado; se perder o horário (desligado/suspenso), roda quando o PC volta. Docker Desktop só roda com sessão aberta (spec 006) | 2026-10-31 |
+| D-17 | Destino padrão do backup: **pasta do OneDrive** (`BACKUP_DIR`, configurável) | Cópia fora do PC sem ferramenta extra. Os dados passam a ter cópia na nuvem da conta Microsoft — escolha do usuário; o app em si continua sem chamada externa (spec 006, Q1) | 2026-10-31 |
+| D-18 | `restore.ps1` faz **backup automático do estado atual** antes de restaurar e restaura em transação única | Uma restauração errada também tem volta; falha no meio não deixa o banco pela metade (spec 006) | 2026-10-31 |
+| D-19 | Docker Desktop com "Start Docker Desktop when you sign in" ligado | Sem isso o app não volta sozinho após reiniciar (medido: ~4 min 50 s abrindo à mão vs. ~1 min automático) (spec 006, CA-006-03) | 2026-11-01 |
 
 ## Em aberto
 As perguntas de regra de negócio ficam nas specs ("Perguntas em aberto"). Aqui só as transversais:
@@ -68,3 +73,5 @@ Notas de segurança (npm audit em 2026-10-30):
 | @playwright/test | Apache-2.0 | 000 | Teste e2e |
 | @testcontainers/postgresql | MIT | 000 | Postgres descartável nos testes de integração |
 | concurrently | MIT | 000 | Rodar api e web juntas em `npm run dev` |
+
+Spec 006: nenhuma dependência nova (`pg_dump`/`pg_restore` vêm na imagem `postgres:18-alpine`; `NetSecurity` e `ScheduledTasks` são módulos nativos do Windows).

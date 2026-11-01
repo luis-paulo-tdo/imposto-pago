@@ -54,7 +54,7 @@ imposto-pago/
 │   └── web/               # React + Vite: pages/, components/, lib/
 ├── packages/
 │   └── shared/            # esquemas Zod, enums, formatação BRL, cálculos do painel
-└── scripts/               # backup.ps1, restore.ps1, liberar-rede.ps1, seed
+└── scripts/               # _comum.ps1, backup.ps1, restore.ps1, agendar-backup.ps1, liberar-rede.ps1; test/ (npm run test:ops)
 ```
 
 ## Identificação sem login (D-04)
@@ -82,7 +82,9 @@ imposto-pago/
 - O Wi-Fi precisa estar como rede **Privada** no Windows; regra de firewall de entrada TCP 8080 só no perfil Privado
   (`scripts\liberar-rede.ps1`, executado como administrador).
 - Nenhuma porta aberta no roteador.
-- Docker Desktop iniciando com o Windows; contêineres com `restart: unless-stopped`.
+- Docker Desktop com **"Start Docker Desktop when you sign in"** ligado (sem isso o app não volta sozinho após
+  reiniciar); contêineres com `restart: unless-stopped` e projeto Compose com nome fixo `imposto-pago`.
+  Medido em 01/11/2026: app responde ~1 min após o login.
 - Com o PC desligado ou suspenso, o app fica indisponível (consequência aceita em D-10).
 
 ## Testes
@@ -97,7 +99,19 @@ imposto-pago/
 - Nenhum script de projeto depende de bash; comandos documentados funcionam no PowerShell.
 
 ## Backup
-- `scripts\backup.ps1`: `docker compose exec -T postgres pg_dump` compactado, nome com data, mantém 30 dias.
-- Pasta de destino configurável no `.env` (`BACKUP_DIR`), ex.: pasta do OneDrive ou HD externo.
-- Agendado diariamente pelo Agendador de Tarefas do Windows.
-- `scripts\restore.ps1 <arquivo>` com confirmação.
+- Scripts PowerShell (Windows PowerShell 5.1, UTF-8 com BOM) que fazem dot-source de `scripts\_comum.ps1`
+  (lê o `.env`, chama `docker compose --project-directory <raiz>`, erros em pt-BR com `exit 1`).
+- `scripts\backup.ps1`: `pg_dump -Fc` (formato custom, já compactado) **dentro** do contêiner `postgres` →
+  `docker compose cp` para `%TEMP%` → move para `BACKUP_DIR\imposto-pago_AAAA-MM-DD_HHmmss.dump`. Evita o pipe binário
+  do PowerShell 5.1 e o OneDrive sincronizar arquivo pela metade. Remove `imposto-pago_*.dump` e
+  `antes-de-restaurar_*.dump` mais antigos que `BACKUP_KEEP_DAYS` (padrão 30).
+- `BACKUP_DIR` no `.env`; padrão escolhido: pasta do OneDrive (D-17).
+- `scripts\agendar-backup.ps1`: tarefa `ImpostoPago-Backup` no Agendador do usuário atual, diária às 18:00
+  (`-Horario`), "só quando conectado" e com StartWhenAvailable (roda quando o PC volta, se perdeu o horário).
+- `scripts\restore.ps1 <arquivo>`: pede para digitar **RESTAURAR**, faz `antes-de-restaurar_*.dump`, para o `app`,
+  converte o dump em SQL (`pg_restore -f`) e aplica com `psql --single-transaction` depois de apagar os schemas e
+  recriar o `public` — o banco volta exatamente ao estado do backup, e uma falha desfaz tudo. Religa o `app` sempre.
+- `scripts\liberar-rede.ps1` (administrador): regra `ImpostoPago-TCP-<APP_PORT>` de entrada, só perfil Privado,
+  criada ou atualizada sem duplicar.
+- Testes: `npm run test:ops` (só Windows + Docker) sobe um Compose isolado `-p imposto-pago-ops-test` com `.env`
+  temporário; nunca toca o projeto nem o volume reais.

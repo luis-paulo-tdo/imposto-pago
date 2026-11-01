@@ -14,8 +14,7 @@ Aplicação web de uso doméstico (dois usuários) para registrar **tudo o que p
 Roda **apenas na rede local**, no computador Windows da casa, via Docker Desktop.
 Sem login: cada pessoa só escolhe "quem está usando".
 
-**Estado atual:** spec 000 (Fundação) implementada — monorepo npm workspaces (`apps/api`, `apps/web`,
-`packages/shared`), Docker e testes funcionando. Ainda sem telas de negócio (começam na spec 001).
+**Estado atual:** sempre em `docs/roadmap.md`. Ainda sem telas de negócio (começam na spec 001).
 
 ## Desenvolvimento orientado a specs (SDD) — obrigatório
 Este projeto segue **Spec-Driven Development**. Leia `specs/README.md` antes de qualquer tarefa.
@@ -45,6 +44,7 @@ Comandos do projeto (em `.claude/commands/`):
 - `docs/modelo-de-dados.md` — esquema do banco (fonte única)
 - `docs/decisoes.md` — decisões tomadas e versões fixadas
 - `docs/roadmap.md` — ordem das specs e status
+- `PRIMEIROS-PASSOS.md` — preparar um computador novo (instalações e primeira execução)
 
 ## Invariantes ao escrever código
 Derivados de `specs/constitution.md`; valem para toda mudança e raramente aparecem no pedido:
@@ -65,7 +65,11 @@ um único contêiner `app` serve API e frontend compilado. Detalhes e versões e
 - `apps/api/` — Fastify: `routes/`, `services/` (regras de negócio isoladas), `db/` (schema + migrações), seed.
 - `apps/web/` — React: `pages/`, `components/`, `lib/`.
 - `packages/shared/` — esquemas Zod, enums, formatação BRL e **cálculos do painel** (com testes unitários).
-- `scripts/` — `backup.ps1`, `restore.ps1`, `liberar-rede.ps1` (PowerShell).
+- `scripts/` — `backup.ps1`, `restore.ps1`, `agendar-backup.ps1`, `liberar-rede.ps1` (PowerShell).
+  Todos fazem dot-source de `_comum.ps1` (leitura do `.env`, erros em pt-BR com `exit 1`). Precisam rodar no
+  **Windows PowerShell 5.1** e ficam salvos em **UTF-8 com BOM** (senão os acentos quebram).
+  Testes em `scripts/test/` sobem um Compose isolado (`-p imposto-pago-ops-test`, `.env` temporário) — nunca
+  tocam o projeto nem o volume reais.
 
 Como as peças se ligam (exige ler vários arquivos para ver):
 - `@imposto-pago/shared` é consumido pelo **`dist/` compilado** (via `exports`). Depois de mudar o
@@ -81,7 +85,8 @@ Como as peças se ligam (exige ler vários arquivos para ver):
 - Migrações Drizzle ficam em `apps/api/drizzle/`; o schema em `apps/api/src/db/schema.ts`.
 
 ## Ambiente
-- Windows 10/11, Docker Desktop (backend WSL 2), Node.js LTS nativo no Windows, Git for Windows.
+- Windows 10/11, Docker Desktop (backend WSL 2, com "Start Docker Desktop when you sign in" ligado — sem isso o app
+  não volta sozinho após reiniciar), Node.js LTS (≥ 24, exigido em `engines`) nativo no Windows, Git for Windows.
 - Scripts de operação em **PowerShell** (`scripts/*.ps1`).
 - Comandos de terminal que você sugerir devem funcionar no PowerShell.
 - Fins de linha controlados por `.gitattributes` (LF no código, CRLF nos `.ps1`).
@@ -89,7 +94,10 @@ Como as peças se ligam (exige ler vários arquivos para ver):
 ## Comandos
 Pré-requisitos: copiar `.env.example` para `.env`; Docker Desktop no ar. `npm install` na raiz.
 - Subir tudo (prod local): `docker compose up -d` → http://localhost:8080 (banco não exposto fora do Docker)
-- Desenvolvimento: `npm run dev` (sobe `postgres` no Docker + api em :8080 + web via Vite)
+- Desenvolvimento: `npm run dev` (compila o shared e sobe api em :8080 com `tsx watch` + web via Vite).
+  **Não** sobe o `postgres`, e o `DATABASE_URL` do `.env` aponta para o host `postgres` (só existe dentro do
+  Docker) — problema conhecido no backlog do roadmap; para rodar a api fora do Docker é preciso um Postgres
+  acessível e um `DATABASE_URL` com `localhost`.
 - Build: `npm run build` (shared → web → api)
 - Testes (unit + integração): `npm test` — os testes de API usam Testcontainers (exigem Docker no ar)
 - Um projeto só: `npx vitest run --project shared` (sem Docker) ou `--project api`
@@ -98,4 +106,9 @@ Pré-requisitos: copiar `.env.example` para `.env`; Docker Desktop no ar. `npm i
   (o Playwright compila o web e sobe `vite preview` na porta 4173; testes em `apps/web/e2e/`)
 - Não há script de lint; a checagem de tipos acontece no `npm run build` (`tsc` em cada workspace).
 - Migrações: `npm run db:migrate` · gerar nova: `npm run db:generate -w @imposto-pago/api`
-- Backup: `powershell -File scripts\backup.ps1` *(chega na spec 006)*
+- Testes dos scripts de operação: `npm run test:ops` — lentos, só Windows + Docker; ficam **fora** do `npm test`
+- Operação (detalhes no `README.md`), sempre com `powershell -ExecutionPolicy Bypass -File ...`:
+  - `scripts\backup.ps1` — `pg_dump` formato custom datado em `BACKUP_DIR`, remove os com mais de `BACKUP_KEEP_DAYS`
+  - `scripts\agendar-backup.ps1 [-Horario 21:30]` — tarefa diária no Agendador (padrão 18:00); rodar de novo atualiza
+  - `scripts\restore.ps1 <arquivo.dump>` — pede confirmação e faz backup antes de restaurar
+  - `scripts\liberar-rede.ps1` — regra de firewall para acessar o app pela rede local (rodar como administrador)

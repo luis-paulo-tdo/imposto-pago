@@ -145,9 +145,9 @@ Os scripts falam com Docker, firewall e Agendador do Windows, então parte é ve
   Pester para testar os scripts (versão nativa do Windows é antiga; Vitest já está no projeto).
 
 ## Atualizações de contexto ao fechar
-- [ ] docs/modelo-de-dados.md (sem mudança — confirmar)
-- [ ] docs/arquitetura.md (seções "Rede local" e "Backup": nomes reais dos scripts, tarefa agendada, horário, formato `.dump`)
-- [ ] docs/decisoes.md (decisões do backup: formato custom, 18:00 + StartWhenAvailable, OneDrive como padrão, backup automático antes de restaurar)
-- [ ] CLAUDE.md (Comandos: backup, restore, liberar-rede, agendar-backup, `npm run test:ops`)
-- [ ] README.md (manual de operação)
-- [ ] docs/roadmap.md (006 → Concluída)
+- [x] docs/modelo-de-dados.md (sem mudança — confirmado)
+- [x] docs/arquitetura.md (seções "Rede local" e "Backup": nomes reais dos scripts, tarefa agendada, horário, formato `.dump`)
+- [x] docs/decisoes.md (decisões do backup: formato custom, 18:00 + StartWhenAvailable, OneDrive como padrão, backup automático antes de restaurar)
+- [x] CLAUDE.md (Comandos: backup, restore, liberar-rede, agendar-backup, `npm run test:ops`)
+- [x] README.md (manual de operação)
+- [x] docs/roadmap.md (006 → Concluída)

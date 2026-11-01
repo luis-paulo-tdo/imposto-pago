@@ -11,22 +11,22 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T6.** `scripts\liberar-rede.ps1`: checa administrador (senão orienta e sai); regra `ImpostoPago-TCP-<APP_PORT>` de entrada TCP só no perfil Privado, criada com `New-NetFirewallRule` ou atualizada com `Set-NetFirewallRule`; avisa se a rede atual está como Pública. Verificação manual como administrador: rodar 2x → `Get-NetFirewallRule -DisplayName ImpostoPago*` mostra 1 regra, perfil Private. — cobre: CA-006-07
 - [x] **T7.** `scripts\agendar-backup.ps1`: `Register-ScheduledTask -Force` da tarefa `ImpostoPago-Backup` (usuário atual, só quando conectado), diária às 18:00 (`-Horario`), com StartWhenAvailable, chamando `powershell -ExecutionPolicy Bypass -File <raiz>\scripts\backup.ps1`. Teste automatizado com tarefa de teste: rodar 2x → 1 tarefa às 18:00 com StartWhenAvailable; executar a tarefa gera um backup. — cobre: CA-006-04 (backup agendado, R5)
 - [x] **T8.** `.env.example`: comentário dizendo que o padrão é uma pasta do OneDrive (Q1). `README.md` reescrito como manual de operação: instalar (Docker Desktop com WSL 2 e "iniciar com o Windows"), configurar `.env`, subir, acessar de outro aparelho (`ipconfig`, reserva DHCP, rede Pública → Privada e por quê, `liberar-rede.ps1`, conferir regras criadas pelo próprio Docker Desktop), backup (manual e agendado), restaurar, PC desligado/em suspensão (R8), status atualizado. — cobre: CA-006-02, CA-006-06
-- [ ] **T9.** Verificação real no PC (roteiro manual): `liberar-rede.ps1` + `docker compose up -d`, abrir `http://<IP>:8080` no celular pelo Wi-Fi; reiniciar o PC, fazer login e cronometrar até `/api/health` responder (≤ 2 min); um backup e uma restauração no projeto real com a pasta do OneDrive. — cobre: CA-006-01, CA-006-03, CA-006-04, CA-006-05
-  - Progresso: backup/restauração reais e agendamento ✔ (31/10/2026); celular pela rede ✔ (01/11/2026); falta reiniciar o PC e cronometrar `/api/health` (CA-006-03).
-- [ ] **T10.** Fechamento: `CLAUDE.md` (Comandos: backup, restore, liberar-rede, agendar-backup, `npm run test:ops`), `docs/arquitetura.md` (rede e backup reais), `docs/decisoes.md` (formato custom, 18:00 + StartWhenAvailable, OneDrive padrão, backup antes de restaurar), `docs/roadmap.md`. — apoio ao fechamento (sem CA próprio)
+- [x] **T9.** Verificação real no PC (roteiro manual): `liberar-rede.ps1` + `docker compose up -d`, abrir `http://<IP>:8080` no celular pelo Wi-Fi; reiniciar o PC, fazer login e cronometrar até `/api/health` responder (≤ 2 min); um backup e uma restauração no projeto real com a pasta do OneDrive. — cobre: CA-006-01, CA-006-03, CA-006-04, CA-006-05
+  - Backup/restauração reais e agendamento ✔ (31/10/2026); celular pela rede ✔ (01/11/2026); reinício ✔ (01/11/2026): login 09:17:35 → app no ar 09:18:37 (~1 min). A 1ª medição deu ~4 min 50 s porque o Docker Desktop estava com "Start when you sign in" desligado (`AutoStart: false`) e foi aberto à mão; ligada a opção, a 2ª medição passou.
+- [x] **T10.** Fechamento: `CLAUDE.md` (Comandos: backup, restore, liberar-rede, agendar-backup, `npm run test:ops`), `docs/arquitetura.md` (rede e backup reais), `docs/decisoes.md` (formato custom, 18:00 + StartWhenAvailable, OneDrive padrão, backup antes de restaurar), `docs/roadmap.md`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
-- [ ] Todos os critérios de aceite conferidos (lista abaixo)
-- [ ] `npm test` passando (sem regressão)
-- [ ] `npm run test:ops` passando
-- [ ] Testado no navegador do PC e no celular pela rede local
+- [x] Todos os critérios de aceite conferidos (lista abaixo)
+- [x] `npm test` passando (sem regressão) — 01/11/2026: 3 arquivos, 4 testes
+- [x] `npm run test:ops` passando — 01/11/2026: 10 passaram, 1 pulado (o teste "sem administrador" do CA-006-07 só roda em sessão não elevada; já passou numa sessão comum durante a T6)
+- [x] Testado no navegador do PC e no celular pela rede local
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-006-01 | [x] | Celular no mesmo Wi-Fi abre `http://<IP>:8080` — T6, T9 (verificado em 01/11/2026) |
-| CA-006-02 | [ ] | README explica rede Pública → Privada e o motivo — T8 |
-| CA-006-03 | [ ] | Reinício + login: `/api/health` responde em ≤ 2 min sem ação manual — T9 |
-| CA-006-04 | [ ] | Teste `test:ops` (arquivo datado + retenção de 30 dias) e backup real/agendado — T3, T4, T7, T9 |
-| CA-006-05 | [ ] | Teste `test:ops` (restaura marcador; cancelamento não altera) e restauração real — T5, T9 |
-| CA-006-06 | [ ] | README cobre instalar, subir, acessar, agendar, restaurar e PC desligado/suspenso — T8 |
-| CA-006-07 | [ ] | Rodar `liberar-rede.ps1` 2x como admin → 1 regra, só perfil Privado — T6 |
+| CA-006-01 | [x] | Teste manual no celular: mesmo Wi-Fi abriu `http://192.168.0.101:8080` (01/11/2026) — T6, T9 |
+| CA-006-02 | [x] | Revisão do README, seção 4, item 3: como mudar para Privada (Windows 10 e 11) e por quê — T8 |
+| CA-006-03 | [x] | Teste manual no PC: reinício + login às 09:17:35, Docker Desktop abriu sozinho às 09:18:08, app respondeu às 09:18:37 (~1 min, sem ação manual) (01/11/2026) — T9 |
+| CA-006-04 | [x] | Automatizado (`test:ops`: `backup.test.ts` e `agendar-backup.test.ts`, arquivo datado + retenção de 30 dias + tarefa agendada) e manual no PC (backup real no OneDrive; tarefa `ImpostoPago-Backup` às 18:00) — T3, T4, T7, T9 |
+| CA-006-05 | [x] | Automatizado (`test:ops`: `restore.test.ts`, restaura o marcador; cancelamento e arquivo inexistente não alteram) e manual no PC (restauração real com o app rodando, 31/10/2026) — T5, T9 |
+| CA-006-06 | [x] | Revisão do README: seções 1 (instalar), 3 (subir), 4 (outro aparelho), 5 (backup e agendamento), 6 (restaurar) e 7 (PC desligado/suspenso) — T8 |
+| CA-006-07 | [x] | Manual como administrador: rodar 2x → `Get-NetFirewallRule -DisplayName ImpostoPago*` mostra 1 regra (`ImpostoPago-TCP-8080`, perfil Private), conferido de novo em 01/11/2026; teste automatizado do caso sem administrador — T6 |
