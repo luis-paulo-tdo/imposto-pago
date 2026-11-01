@@ -1,6 +1,7 @@
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Db } from "./db/client.js";
+import { registerPersonContext } from "./plugins/person.js";
 import { healthRoutes } from "./routes/health.js";
 import { peopleRoutes } from "./routes/people.js";
 
@@ -13,6 +14,7 @@ export interface BuildAppOptions {
 export function buildApp(opts: BuildAppOptions): FastifyInstance {
   const app = Fastify({ logger: false });
 
+  registerPersonContext(app, opts.db);
   app.register(healthRoutes, { db: opts.db });
   app.register(peopleRoutes, { db: opts.db });
 
