@@ -138,11 +138,11 @@ Testes de apoio (sem CA próprio):
   não traz ganho sem login.
 
 ## Atualizações de contexto ao fechar
-- [ ] docs/modelo-de-dados.md (`households`, `users`, `categories` com timestamps e índices `lower(name)`;
+- [x] docs/modelo-de-dados.md (`households`, `users`, `categories` com timestamps e índices `lower(name)`;
       convenção `paid_by_user_id` + `paid_by_joint` em `purchases`/`direct_taxes`)
-- [ ] docs/arquitetura.md (`GET /api/people`, plugin `X-Person-Id`/`requirePerson`, comando do seed)
-- [ ] docs/decisoes.md (`@tanstack/react-query` 5.104.5; `zod` no shared; decisão sobre "Casa (conjunto)" como
+- [x] docs/arquitetura.md (`GET /api/people`, plugin `X-Person-Id`/`requirePerson`, comando do seed)
+- [x] docs/decisoes.md (`@tanstack/react-query` 5.104.5; `zod` no shared; decisão sobre "Casa (conjunto)" como
       booleano explícito; uma casa só na v0.1)
-- [ ] CLAUDE.md (Comandos: seed em produção e em dev)
-- [ ] README.md (passo "Cadastrar as pessoas da casa")
-- [ ] docs/roadmap.md (001 → Concluída)
+- [x] CLAUDE.md (Comandos: seed em produção e em dev)
+- [x] README.md (passo "Cadastrar as pessoas da casa")
+- [x] docs/roadmap.md (001 → Concluída)

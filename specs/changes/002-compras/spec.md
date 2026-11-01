@@ -43,6 +43,7 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 - **CA-002-09** — Dado uma compra, quando edito o valor e salvo, então a lista e os totais refletem o novo valor.
 - **CA-002-10** — Dado uma compra, quando excluo e confirmo, então ela some da lista e dos totais, mas continua no banco.
 - **CA-002-11** — Dado um celular com tela de 360 px, então o formulário cabe sem rolagem horizontal e os campos de valor abrem o teclado numérico.
+- **CA-002-12** — Dado que estou como "Usuário A", quando abro o formulário de nova compra, então "quem pagou" vem com "Usuário A" e oferece também "Usuário B" e "Casa (conjunto)" (vindo da spec 001, CA-001-06).
 
 ## Fora de escopo
 - Itens da nota, QR Code, XML, foto do recibo, IBS/CBS separados.
@@ -56,3 +57,4 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 | Data | Mudança |
 |---|---|
 | 2026-10-30 | Criada no planejamento |
+| 2026-11-01 | CA-002-12 incluído: verificação de "quem pagou" no formulário, transferida da spec 001 (CA-001-06) |

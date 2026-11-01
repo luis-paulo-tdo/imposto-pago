@@ -8,7 +8,7 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 |---|---|---|---|
 | 1 | [000 — Fundação](../specs/archive/000-fundacao/spec.md) | — | Concluída |
 | 2 | [006 — Operação no Windows](../specs/archive/006-operacao-no-windows/spec.md) | 000 | Concluída |
-| 3 | [001 — Pessoas da casa](../specs/changes/001-pessoas-da-casa/spec.md) | 000 | Em implementação |
+| 3 | [001 — Pessoas da casa](../specs/archive/001-pessoas-da-casa/spec.md) | 000 | Concluída |
 | 4 | [002 — Compras](../specs/changes/002-compras/spec.md) | 001 | Rascunho |
 | 5 | [003 — Tributos diretos](../specs/changes/003-tributos-diretos/spec.md) | 001 | Rascunho |
 | 6 | [004 — Painel](../specs/changes/004-painel/spec.md) | 002, 003 | Rascunho |

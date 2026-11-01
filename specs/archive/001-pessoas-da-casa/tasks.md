@@ -20,17 +20,17 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T14.** Fechamento: `docs/modelo-de-dados.md` (tabelas e convenção `paid_by_user_id` + `paid_by_joint`), `docs/arquitetura.md` (`/api/people`, `X-Person-Id`/`requirePerson`, seed), `docs/decisoes.md` ("Casa (conjunto)" como booleano explícito; uma casa só na v0.1), `CLAUDE.md` (Comandos: seed), `docs/roadmap.md`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
-- [ ] Todos os critérios de aceite conferidos (lista abaixo)
-- [ ] `npm test` passando
-- [ ] `npm run test:e2e` passando
-- [ ] Testado no navegador do PC e no celular pela rede local
+- [x] Todos os critérios de aceite conferidos (lista abaixo)
+- [x] `npm test` passando — 01/11/2026: 10 arquivos, 46 testes
+- [x] `npm run test:e2e` passando — 01/11/2026: 10 testes
+- [x] Testado no navegador do PC e no celular pela rede local — confirmado pelo usuário em 01/11/2026
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-001-01 | [ ] | e2e: sem pessoa → só a tela "Quem está usando?" — T9; manual no PC/celular — T13 |
-| CA-001-02 | [ ] | e2e: escolha persiste ao reabrir — T9; manual — T13 |
-| CA-001-03 | [ ] | e2e: troca pelo cabeçalho — T10; manual no celular — T13 |
-| CA-001-04 | [ ] | Integração do seed (cria tudo, repetir não duplica) — T4, T5; seed real no contêiner — T13 |
-| CA-001-05 | [ ] | e2e: id guardado que não existe mais → volta à escolha — T9 |
-| CA-001-06 | [ ] | Unitário de `payerOptions` — T2; componente — T11; formulário completo no e2e da spec 002 |
-| CA-001-07 | [ ] | e2e: tela de escolha sem "Casa (conjunto)" — T9; manual — T13 |
+| CA-001-01 | [x] | Automatizado: e2e `people.spec.ts` (só a tela de escolha com as pessoas) e integração `people.test.ts`; manual no PC e no celular — T9, T13 |
+| CA-001-02 | [x] | Automatizado: e2e `people.spec.ts` (fecha a página e reabre no mesmo navegador); manual no PC e no celular (fechar e reabrir o navegador) — T9, T13 |
+| CA-001-03 | [x] | Automatizado: e2e `header.spec.ts` (troca pelo cabeçalho; 360 px com nome longo sem rolagem horizontal); manual no PC e no celular — T10, T13 |
+| CA-001-04 | [x] | Automatizado: integração `seed.test.ts` e `seed-cli.test.ts` (base vazia cria 1 casa, 2 pessoas, 8 categorias; repetir não duplica; nomes inválidos não gravam nada; executável real); manual: seed real no contêiner do PC rodado 2x (1/2/8) — T4, T5, T13 |
+| CA-001-05 | [x] | Automatizado: e2e `people.spec.ts` (id guardado que sumiu → tela de escolha e escolha limpa); integração: pessoa desativada some de `/api/people` e é recusada no `X-Person-Id` — T6, T7, T9 |
+| CA-001-06 | [x] | Automatizado: unitário `payer.test.ts` (padrão = pessoa atual; ordem Usuário A, Usuário B, Casa (conjunto)); componente `PayerSelect` — T2, T11. Formulário de compra: spec 002, CA-002-12 |
+| CA-001-07 | [x] | Automatizado: e2e `people.spec.ts` (tela de escolha sem "Casa (conjunto)"); manual no PC e no celular — T9, T13 |
