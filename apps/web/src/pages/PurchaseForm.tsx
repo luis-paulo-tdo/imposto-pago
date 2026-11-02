@@ -10,7 +10,7 @@ import {
 } from "@imposto-pago/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Field, inputClass } from "../components/Field";
 import { PayerSelect } from "../components/PayerSelect";
 import { ApiError, fetchCategories, fetchMerchants, savePurchase } from "../lib/api";
@@ -25,6 +25,7 @@ import {
   type PurchaseFormState,
 } from "../lib/purchaseForm";
 
+const DUPLICATE_KEY = "Esta chave de acesso já foi lançada.";
 const NOT_INFORMED_HINT = "Tributo não informado — não conta como R$ 0,00.";
 
 /** Formulário de compra (spec 002). Ordem pensada para lançar com a nota na mão (H1). */
@@ -39,6 +40,7 @@ export function PurchaseForm() {
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [duplicateId, setDuplicateId] = useState<string | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const categories = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
@@ -52,7 +54,11 @@ export function PurchaseForm() {
       navigate("/compras");
     },
     onError: (err) => {
-      if (err instanceof ApiError && err.body.fields) {
+      if (err instanceof ApiError && err.body.error === "duplicate_access_key" && err.body.existingId) {
+        // CA-002-05: salvamento bloqueado, com link para a compra que já usa a chave.
+        setDuplicateId(err.body.existingId);
+        showErrors({ accessKey: DUPLICATE_KEY });
+      } else if (err instanceof ApiError && err.body.fields) {
         showErrors(err.body.fields as FormErrors);
       } else {
         setFormError("Não foi possível salvar. Tente de novo.");
@@ -75,6 +81,7 @@ export function PurchaseForm() {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     setFormError(null);
+    setDuplicateId(null);
     const result = buildPurchaseBody(form);
     if (!result.ok) {
       showErrors(result.errors);
@@ -295,6 +302,15 @@ export function PurchaseForm() {
             </Field>
           </div>
         </details>
+
+        {duplicateId && (
+          <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+            <p>Já existe uma compra com esta chave de acesso. A compra não foi salva.</p>
+            <Link to={`/compras/${duplicateId}`} className="mt-1 inline-block font-medium underline">
+              Ver compra existente
+            </Link>
+          </div>
+        )}
 
         {formError && (
           <p role="alert" className="text-red-700">
