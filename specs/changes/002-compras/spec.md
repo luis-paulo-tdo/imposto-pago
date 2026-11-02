@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Planejada |
+| Status | Em implementação |
 | Depende de | 001 |
 | Última atualização | 2026-11-02 |
 
@@ -66,4 +66,4 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 | 2026-11-02 | Revisada e aprovada pelo usuário; Q1 respondida (forma de pagamento fora da v0.1); status → Aprovada |
 | 2026-11-02 | No planejamento: CNPJ e chave alfanuméricos (R5, R6); CNPJ e chave explicitamente opcionais; valores da lista (R10); CA-002-13 a 15 — aprovado pelo usuário |
 | 2026-11-02 | Plano aprovado (react-router 8.5.0; sem RHF/shadcn/date-fns por enquanto); status → Planejada |
-| 2026-11-02 | Tarefas aprovadas (T1–T17) |
+| 2026-11-02 | Tarefas aprovadas (T1–T17); status → Em implementação |
