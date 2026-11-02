@@ -4,9 +4,12 @@ import type { Db } from "../db/client.js";
 import { JOINT_PAYER, isIsoDate } from "@imposto-pago/shared";
 import {
   createPurchase,
+  deletePurchase,
   getPurchase,
   listPurchases,
+  NOT_FOUND,
   PurchaseError,
+  updatePurchase,
 } from "../services/purchases.js";
 
 const idParams = z.object({ id: z.uuid() });
@@ -66,6 +69,31 @@ export async function purchaseRoutes(app: FastifyInstance, opts: { db: Db }): Pr
     try {
       const purchase = await createPurchase(db, req.body, req.person!.id);
       return reply.code(201).send(purchase);
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  app.put("/api/purchases/:id", { preHandler: app.requirePerson }, async (req, reply) => {
+    const params = idParams.safeParse(req.params);
+    try {
+      if (!params.success) {
+        throw NOT_FOUND;
+      }
+      return await updatePurchase(db, params.data.id, req.body);
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  app.delete("/api/purchases/:id", { preHandler: app.requirePerson }, async (req, reply) => {
+    const params = idParams.safeParse(req.params);
+    try {
+      if (!params.success) {
+        throw NOT_FOUND;
+      }
+      await deletePurchase(db, params.data.id);
+      return reply.code(204).send();
     } catch (err) {
       return sendError(reply, err);
     }

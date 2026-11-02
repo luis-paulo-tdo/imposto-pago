@@ -261,3 +261,44 @@ export async function listPurchases(db: Db, filters: PurchaseFilters): Promise<P
   const items = rows.map((r) => toDto(r.purchase, r.categoryName));
   return { items, summary: summarizePurchases(items) };
 }
+
+/** Edita uma compra ativa (CA-002-09). Quem registrou não muda. */
+export async function updatePurchase(db: Db, id: string, body: unknown): Promise<Purchase> {
+  const householdId = await requireHousehold(db);
+  const current = await getPurchase(db, id);
+  if (!current) {
+    throw NOT_FOUND;
+  }
+  const input = await preparePurchase(db, householdId, body, id, {
+    categoryId: current.categoryId,
+    payer: current.payer,
+  });
+  try {
+    await db
+      .update(purchases)
+      .set(toColumns(input))
+      .where(and(eq(purchases.id, id), isNull(purchases.deletedAt)));
+  } catch (err) {
+    return rethrowDuplicate(err, db, householdId, input.accessKey, id);
+  }
+  const updated = await getPurchase(db, id);
+  if (!updated) {
+    throw NOT_FOUND;
+  }
+  return updated;
+}
+
+/** Exclusão lógica (P7, CA-002-10): some das listas e dos totais, mas continua no banco. */
+export async function deletePurchase(db: Db, id: string): Promise<void> {
+  const householdId = await requireHousehold(db);
+  const deleted = await db
+    .update(purchases)
+    .set({ deletedAt: new Date() })
+    .where(
+      and(eq(purchases.id, id), eq(purchases.householdId, householdId), isNull(purchases.deletedAt)),
+    )
+    .returning({ id: purchases.id });
+  if (deleted.length === 0) {
+    throw NOT_FOUND;
+  }
+}
