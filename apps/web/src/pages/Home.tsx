@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 
 interface Health {
   status: string;
@@ -30,7 +31,21 @@ export function Home() {
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-bold text-slate-900">Imposto Pago</h1>
       <p className="mt-2 text-slate-600">Registro doméstico de compras e tributos.</p>
-      <p className="mt-4 text-slate-700" data-testid="status">
+      <div className="mt-6 flex flex-col gap-3">
+        <Link
+          to="/compras/nova"
+          className="rounded-xl bg-slate-900 px-6 py-4 text-center text-lg font-medium text-white hover:bg-slate-700"
+        >
+          Lançar compra
+        </Link>
+        <Link
+          to="/compras"
+          className="rounded-xl border border-slate-300 px-6 py-4 text-center text-lg text-slate-900 hover:bg-slate-50"
+        >
+          Ver compras
+        </Link>
+      </div>
+      <p className="mt-6 text-sm text-slate-500" data-testid="status">
         {statusText}
       </p>
     </main>

@@ -1,7 +1,11 @@
+import { Navigate, Route, Routes } from "react-router";
 import { Header } from "./components/Header";
+import { CurrentPersonProvider } from "./lib/currentPerson";
 import { useCurrentPerson } from "./lib/useCurrentPerson";
 import { ChoosePerson } from "./pages/ChoosePerson";
 import { Home } from "./pages/Home";
+import { PurchaseForm } from "./pages/PurchaseForm";
+import { PurchaseList } from "./pages/PurchaseList";
 
 export function App() {
   const state = useCurrentPerson();
@@ -30,9 +34,15 @@ export function App() {
   }
 
   return (
-    <>
+    <CurrentPersonProvider value={{ person: state.person, people: state.people }}>
       <Header person={state.person} people={state.people} onChoose={state.choose} />
-      <Home />
-    </>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/compras" element={<PurchaseList />} />
+        <Route path="/compras/nova" element={<PurchaseForm />} />
+        <Route path="/compras/:id" element={<PurchaseForm />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CurrentPersonProvider>
   );
 }

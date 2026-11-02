@@ -56,6 +56,7 @@ Node.js LTS ativa é a 24 (Krypton). Imagens Docker: `node:24-alpine`, `postgres
 | @testcontainers/postgresql | 12.2.1 | MIT |
 | concurrently | 9.x | MIT |
 | @tanstack/react-query | 5.104.5 (exata; spec 001, verificada em 2026-11-01) | MIT |
+| react-router | 8.5.0 (exata; spec 002, verificada em 2026-11-02) | MIT |
 
 Notas de segurança (npm audit em 2026-10-30):
 - Fixados `@fastify/static` 10.1.8 (compatível com Fastify 5) e `drizzle-orm` 0.45.4 para eliminar vulnerabilidades **altas**.
@@ -79,5 +80,6 @@ Notas de segurança (npm audit em 2026-10-30):
 | concurrently | MIT | 000 | Rodar api e web juntas em `npm run dev` |
 | zod (em `packages/shared`) | MIT | 001 | Esquemas compartilhados entre API e web (contrato de pessoas e de "quem pagou"); mesma versão 4.6.7 da API |
 | @tanstack/react-query (+ @tanstack/query-core) | MIT | 001 | Estado de servidor no web (`GET /api/people`), já previsto em `docs/arquitetura.md`. Fixada a 5.104.5 (19/10/2026) em vez da 5.105.1, publicada no mesmo dia da escolha |
+| react-router (+ cookie-es 3.1.1, @remix-run/route-pattern 0.22.1) | MIT | 002 | Rotas do web (lista, nova, edição, link para a compra duplicada); já previsto em `docs/arquitetura.md`. Fixada a 8.5.0 (19/10/2026) em vez da 8.5.1, com menos de 2 semanas |
 
 Spec 006: nenhuma dependência nova (`pg_dump`/`pg_restore` vêm na imagem `postgres:18-alpine`; `NetSecurity` e `ScheduledTasks` são módulos nativos do Windows).

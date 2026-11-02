@@ -1,5 +1,6 @@
 import type { Person } from "@imposto-pago/shared";
 import { useEffect, useRef, useState } from "react";
+import { Link, NavLink } from "react-router";
 
 interface Props {
   person: Person;
@@ -7,9 +8,15 @@ interface Props {
   onChoose: (id: string) => void;
 }
 
+function navClass({ isActive }: { isActive: boolean }): string {
+  return `shrink-0 rounded-lg px-3 py-2 ${
+    isActive ? "bg-slate-100 font-medium text-slate-900" : "text-slate-600 hover:bg-slate-50"
+  }`;
+}
+
 /**
- * Cabeçalho com a pessoa atual sempre visível (spec 001, R4). Tocar no nome abre a
- * lista das outras pessoas; escolher troca na hora (CA-001-03).
+ * Cabeçalho com a pessoa atual sempre visível (spec 001, R4) e a navegação (spec 002).
+ * Tocar no nome abre a lista das outras pessoas; escolher troca na hora (CA-001-03).
  */
 export function Header({ person, people, onChoose }: Props) {
   const [open, setOpen] = useState(false);
@@ -39,48 +46,69 @@ export function Header({ person, people, onChoose }: Props) {
   }, [open]);
 
   return (
-    <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
-      <span className="font-semibold text-slate-900">Imposto Pago</span>
-      <div ref={ref} className="relative min-w-0">
-        <button
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-label={`Pessoa atual: ${person.name}. Trocar de pessoa`}
-          onClick={() => setOpen((v) => !v)}
-          className="flex max-w-[60vw] items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-slate-900 hover:bg-slate-50"
-        >
-          <span data-testid="current-person" className="truncate">
-            {person.name}
-          </span>
-          <span aria-hidden="true" className="text-slate-500">
-            ▾
-          </span>
-        </button>
-        {open && (
-          <div
-            role="menu"
-            aria-label="Trocar de pessoa"
-            className="absolute right-0 z-10 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+    <header className="border-b border-slate-200 bg-white">
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <Link to="/" className="font-semibold text-slate-900">
+          Imposto Pago
+        </Link>
+        <div ref={ref} className="relative min-w-0">
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-label={`Pessoa atual: ${person.name}. Trocar de pessoa`}
+            onClick={() => setOpen((v) => !v)}
+            className="flex max-w-[60vw] items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-slate-900 hover:bg-slate-50"
           >
-            <p className="px-4 py-2 text-sm text-slate-500">Trocar para</p>
-            {others.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpen(false);
-                  onChoose(p.id);
-                }}
-                className="block w-full truncate px-4 py-3 text-left text-slate-900 hover:bg-slate-50"
-              >
-                {p.name}
-              </button>
-            ))}
-          </div>
-        )}
+            <span data-testid="current-person" className="truncate">
+              {person.name}
+            </span>
+            <span aria-hidden="true" className="text-slate-500">
+              ▾
+            </span>
+          </button>
+          {open && (
+            <div
+              role="menu"
+              aria-label="Trocar de pessoa"
+              className="absolute right-0 z-10 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+            >
+              <p className="px-4 py-2 text-sm text-slate-500">Trocar para</p>
+              {others.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setOpen(false);
+                    onChoose(p.id);
+                  }}
+                  className="block w-full truncate px-4 py-3 text-left text-slate-900 hover:bg-slate-50"
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+      <nav
+        aria-label="Navegação principal"
+        className="flex items-center gap-1 overflow-x-auto px-2 pb-2 text-sm"
+      >
+        <NavLink to="/" end className={navClass}>
+          Início
+        </NavLink>
+        <NavLink to="/compras" end className={navClass}>
+          Compras
+        </NavLink>
+        <Link
+          to="/compras/nova"
+          className="ml-auto shrink-0 rounded-lg bg-slate-900 px-3 py-2 font-medium text-white hover:bg-slate-700"
+        >
+          Nova compra
+        </Link>
+      </nav>
     </header>
   );
 }
