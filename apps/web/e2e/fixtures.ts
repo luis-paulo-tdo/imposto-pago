@@ -1,4 +1,11 @@
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
+import {
+  JOINT_PAYER,
+  purchaseSchema,
+  summarizePurchases,
+  validatePurchaseInput,
+  type Purchase,
+} from "@imposto-pago/shared";
 
 /** Pessoas fictícias usadas nos testes (nomes reais nunca entram no repositório). */
 export const USUARIO_A = { id: "6f1c1f0e-8b7a-4c3d-9e2f-1a2b3c4d5e6f", name: "Usuário A" };
@@ -6,18 +13,180 @@ export const USUARIO_B = { id: "0d9e8f7a-6b5c-4d3e-8f1a-2b3c4d5e6f70", name: "Us
 
 export const PERSON_STORAGE_KEY = "imposto-pago.person-id";
 
+/** Categorias padrão com ids fixos. */
+export const CATEGORIAS = [
+  ["Combustível", "10000000-0000-4000-8000-000000000001"],
+  ["Contas de consumo", "10000000-0000-4000-8000-000000000002"],
+  ["Farmácia", "10000000-0000-4000-8000-000000000003"],
+  ["Mercado", "10000000-0000-4000-8000-000000000004"],
+  ["Outros", "10000000-0000-4000-8000-000000000005"],
+  ["Restaurante", "10000000-0000-4000-8000-000000000006"],
+  ["Serviços", "10000000-0000-4000-8000-000000000007"],
+  ["Vestuário", "10000000-0000-4000-8000-000000000008"],
+].map(([name, id]) => ({ id: id!, name: name! }));
+
+export const categoriaId = (name: string): string => CATEGORIAS.find((c) => c.name === name)!.id;
+
 /**
- * O e2e roda só com o `vite preview` (sem API): simula `GET /api/people`
- * e `GET /api/health` com o mesmo formato da API real.
+ * API de compras em memória, com o mesmo contrato da API real (validação do shared,
+ * 409 de chave duplicada, exclusão lógica, filtros e totais). As regras de verdade são
+ * provadas nos testes de integração da API; aqui o objetivo é exercitar as telas.
+ */
+export class FakeApi {
+  readonly purchases: (Purchase & { deleted: boolean })[] = [];
+  private seq = 0;
+
+  constructor(readonly people: { id: string; name: string }[]) {}
+
+  /** Insere uma compra direto no "banco" (preparação de teste). */
+  add(overrides: Partial<Purchase> = {}): Purchase {
+    this.seq++;
+    const now = new Date(Date.UTC(2026, 10, 1, 12, 0, this.seq)).toISOString();
+    const purchase = purchaseSchema.parse({
+      id: `20000000-0000-4000-8000-${String(this.seq).padStart(12, "0")}`,
+      purchaseDate: "2026-11-02",
+      merchantName: "Mercado X",
+      merchantCnpj: null,
+      documentType: "nfce",
+      accessKey: null,
+      totalCents: 10000,
+      taxTotalCents: 3145,
+      taxFederalCents: null,
+      taxStateCents: null,
+      taxMunicipalCents: null,
+      taxSource: "nota",
+      categoryId: categoriaId("Mercado"),
+      categoryName: "Mercado",
+      payer: USUARIO_A.id,
+      createdByUserId: USUARIO_A.id,
+      notes: null,
+      createdAt: now,
+      updatedAt: now,
+      ...overrides,
+    });
+    this.purchases.push({ ...purchase, deleted: false });
+    return purchase;
+  }
+
+  active(): Purchase[] {
+    return this.purchases
+      .filter((p) => !p.deleted)
+      .map(({ deleted: _deleted, ...p }) => p)
+      .sort(
+        (a, b) =>
+          b.purchaseDate.localeCompare(a.purchaseDate) || b.createdAt.localeCompare(a.createdAt),
+      );
+  }
+
+  async handle(route: Route): Promise<void> {
+    const req = route.request();
+    const url = new URL(req.url());
+    const method = req.method();
+    const path = url.pathname;
+
+    if (path === "/api/people") {
+      return route.fulfill({ json: this.people });
+    }
+    if (path === "/api/health") {
+      return route.fulfill({ json: { status: "ok", db: "ok", time: new Date().toISOString() } });
+    }
+    if (path === "/api/categories") {
+      return route.fulfill({ json: CATEGORIAS });
+    }
+    if (path === "/api/merchants") {
+      return route.fulfill({ json: [...new Set(this.active().map((p) => p.merchantName))] });
+    }
+    if (path === "/api/purchases" && method === "GET") {
+      return route.fulfill({ json: this.list(url.searchParams) });
+    }
+    if (path === "/api/purchases" && method === "POST") {
+      return this.save(route, null);
+    }
+    const id = /^\/api\/purchases\/([^/]+)$/.exec(path)?.[1];
+    const current = this.purchases.find((p) => p.id === id && !p.deleted);
+    if (id && !current) {
+      return route.fulfill({ status: 404, json: { error: "not_found" } });
+    }
+    if (current && method === "GET") {
+      const { deleted: _deleted, ...p } = current;
+      return route.fulfill({ json: p });
+    }
+    if (current && method === "PUT") {
+      return this.save(route, current);
+    }
+    if (current && method === "DELETE") {
+      current.deleted = true;
+      return route.fulfill({ status: 204, body: "" });
+    }
+    return route.fulfill({ status: 404, json: { error: "not found" } });
+  }
+
+  private list(params: URLSearchParams) {
+    const from = params.get("from");
+    const to = params.get("to");
+    const person = params.get("person");
+    const category = params.get("category");
+    const q = params.get("q")?.toLocaleLowerCase("pt-BR");
+    const items = this.active().filter(
+      (p) =>
+        (!from || p.purchaseDate >= from) &&
+        (!to || p.purchaseDate <= to) &&
+        (!person || p.payer === person) &&
+        (!category || p.categoryId === category) &&
+        (!q ||
+          p.merchantName.toLocaleLowerCase("pt-BR").includes(q) ||
+          (p.notes ?? "").toLocaleLowerCase("pt-BR").includes(q)),
+    );
+    return { items, summary: summarizePurchases(items) };
+  }
+
+  private async save(route: Route, current: Purchase | null): Promise<void> {
+    const req = route.request();
+    const personId = req.headers()["x-person-id"];
+    if (!this.people.some((p) => p.id === personId)) {
+      return route.fulfill({ status: 400, json: { error: "person_unknown" } });
+    }
+    const result = validatePurchaseInput(req.postDataJSON());
+    if (!result.ok) {
+      return route.fulfill({ status: 400, json: { error: "validation", fields: result.fields } });
+    }
+    const input = result.value;
+    if (input.accessKey) {
+      const dup = this.active().find((p) => p.accessKey === input.accessKey && p.id !== current?.id);
+      if (dup) {
+        return route.fulfill({
+          status: 409,
+          json: { error: "duplicate_access_key", existingId: dup.id },
+        });
+      }
+    }
+    const category = CATEGORIAS.find((c) => c.id === input.categoryId);
+    if (!category || (input.payer !== JOINT_PAYER && !this.people.some((p) => p.id === input.payer))) {
+      return route.fulfill({ status: 400, json: { error: "validation", fields: { categoryId: "Escolha a categoria." } } });
+    }
+    const values = { ...input, categoryName: category.name };
+    if (current) {
+      const stored = this.purchases.find((p) => p.id === current.id)!;
+      Object.assign(stored, values, { updatedAt: new Date().toISOString() });
+      const { deleted: _deleted, ...p } = stored;
+      return route.fulfill({ json: p });
+    }
+    const created = this.add({ ...values, createdByUserId: personId! });
+    return route.fulfill({ status: 201, json: created });
+  }
+}
+
+/**
+ * O e2e roda só com o `vite preview` (sem API): simula a API inteira em memória.
+ * Devolve o simulador para o teste preparar dados e conferir o que foi gravado.
  */
 export async function mockApi(
   page: Page,
   people: { id: string; name: string }[] = [USUARIO_A, USUARIO_B],
-): Promise<void> {
-  await page.route("**/api/people", (route) => route.fulfill({ json: people }));
-  await page.route("**/api/health", (route) =>
-    route.fulfill({ json: { status: "ok", db: "ok", time: new Date().toISOString() } }),
-  );
+): Promise<FakeApi> {
+  const api = new FakeApi(people);
+  await page.route("**/api/**", (route) => api.handle(route));
+  return api;
 }
 
 /** Deixa uma pessoa já escolhida no aparelho antes de abrir a página. */
