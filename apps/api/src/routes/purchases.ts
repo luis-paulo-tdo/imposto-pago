@@ -1,9 +1,26 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
-import { createPurchase, getPurchase, PurchaseError } from "../services/purchases.js";
+import { JOINT_PAYER, isIsoDate } from "@imposto-pago/shared";
+import {
+  createPurchase,
+  getPurchase,
+  listPurchases,
+  PurchaseError,
+} from "../services/purchases.js";
 
 const idParams = z.object({ id: z.uuid() });
+
+const isoDate = z.string().refine(isIsoDate);
+const listQuery = z
+  .object({
+    from: isoDate.optional(),
+    to: isoDate.optional(),
+    person: z.union([z.literal(JOINT_PAYER), z.uuid()]).optional(),
+    category: z.uuid().optional(),
+    q: z.string().trim().max(100).optional(),
+  })
+  .refine((f) => !f.from || !f.to || f.from <= f.to);
 
 function sendError(reply: FastifyReply, err: unknown): FastifyReply {
   if (err instanceof PurchaseError) {
@@ -15,6 +32,19 @@ function sendError(reply: FastifyReply, err: unknown): FastifyReply {
 /** Compras (spec 002). Escrita exige a pessoa atual (`X-Person-Id`). */
 export async function purchaseRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
   const { db } = opts;
+
+  app.get("/api/purchases", async (req, reply) => {
+    const query = listQuery.safeParse(req.query);
+    if (!query.success) {
+      return reply.code(400).send({ error: "invalid_filter" });
+    }
+    const { q, ...rest } = query.data;
+    try {
+      return await listPurchases(db, { ...rest, q: q || undefined });
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
 
   app.get("/api/purchases/:id", async (req, reply) => {
     const params = idParams.safeParse(req.params);

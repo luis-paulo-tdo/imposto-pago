@@ -1,11 +1,13 @@
 import {
   JOINT_PAYER,
+  summarizePurchases,
   validatePurchaseInput,
   type FieldErrors,
   type Purchase,
   type PurchaseInput,
+  type PurchaseList,
 } from "@imposto-pago/shared";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, isNull, lte, ne, or, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { categories, purchases, users } from "../db/schema.js";
 import { findHousehold } from "./household.js";
@@ -209,4 +211,53 @@ export async function createPurchase(db: Db, body: unknown, createdByUserId: str
     return rethrowDuplicate(err, db, householdId, input.accessKey, null);
   }
   return (await getPurchase(db, id))!;
+}
+
+export interface PurchaseFilters {
+  from?: string;
+  to?: string;
+  /** uuid da pessoa ou "joint" ("Casa (conjunto)" — spec 001, R6). */
+  person?: string;
+  category?: string;
+  q?: string;
+}
+
+/** Escapa `%`, `_` e `\` para a busca por texto com ILIKE. */
+function likePattern(text: string): string {
+  return `%${text.replace(/[\%_]/g, (c) => `\${c}`)}%`;
+}
+
+/**
+ * Compras ativas da casa com os filtros, da mais recente para a mais antiga, e os totais
+ * do resultado (CA-002-08, CA-002-09).
+ */
+export async function listPurchases(db: Db, filters: PurchaseFilters): Promise<PurchaseList> {
+  const householdId = await requireHousehold(db);
+  const conditions: SQL[] = [eq(purchases.householdId, householdId), isNull(purchases.deletedAt)];
+  if (filters.from) {
+    conditions.push(gte(purchases.purchaseDate, filters.from));
+  }
+  if (filters.to) {
+    conditions.push(lte(purchases.purchaseDate, filters.to));
+  }
+  if (filters.person === JOINT_PAYER) {
+    conditions.push(eq(purchases.paidByJoint, true));
+  } else if (filters.person) {
+    conditions.push(eq(purchases.paidByUserId, filters.person));
+  }
+  if (filters.category) {
+    conditions.push(eq(purchases.categoryId, filters.category));
+  }
+  if (filters.q) {
+    const pattern = likePattern(filters.q);
+    conditions.push(or(ilike(purchases.merchantName, pattern), ilike(purchases.notes, pattern))!);
+  }
+  const rows = await db
+    .select(selection)
+    .from(purchases)
+    .innerJoin(categories, eq(categories.id, purchases.categoryId))
+    .where(and(...conditions))
+    .orderBy(desc(purchases.purchaseDate), desc(purchases.createdAt));
+  const items = rows.map((r) => toDto(r.purchase, r.categoryName));
+  return { items, summary: summarizePurchases(items) };
 }
