@@ -15,6 +15,13 @@
       "when": 1793539208046,
       "tag": "0001_pessoas_da_casa",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793645041764,
+      "tag": "0002_compras",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,13 @@
 import { sql } from "drizzle-orm";
+import { DOCUMENT_TYPES, TAX_SOURCES } from "@imposto-pago/shared";
 import {
   boolean,
+  char,
+  check,
+  date,
+  index,
+  integer,
+  pgEnum,
   pgTable,
   smallint,
   text,
@@ -62,5 +69,79 @@ export const categories = pgTable(
   },
   (t) => [
     uniqueIndex("categories_household_name_unique").on(t.householdId, sql`lower(${t.name})`),
+  ],
+);
+
+/** Enums de compras (spec 002) — mesmos valores do `packages/shared`. */
+export const documentType = pgEnum("document_type", DOCUMENT_TYPES);
+export const taxSource = pgEnum("tax_source", TAX_SOURCES);
+
+/**
+ * Compras (spec 002). Dinheiro em centavos inteiros; tributo nulo = "não informado" (P5).
+ * "Quem pagou" = pessoa OU "Casa (conjunto)" (D-21). Exclusão lógica por `deleted_at` (P7).
+ */
+export const purchases = pgTable(
+  "purchases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => households.id),
+    paidByUserId: uuid("paid_by_user_id").references(() => users.id),
+    paidByJoint: boolean("paid_by_joint").notNull().default(false),
+    createdByUserId: uuid("created_by_user_id")
+      .notNull()
+      .references(() => users.id),
+    purchaseDate: date("purchase_date", { mode: "string" }).notNull(),
+    merchantName: text("merchant_name").notNull(),
+    merchantCnpj: char("merchant_cnpj", { length: 14 }),
+    documentType: documentType("document_type").notNull(),
+    accessKey: char("access_key", { length: 44 }),
+    totalCents: integer("total_cents").notNull(),
+    taxTotalCents: integer("tax_total_cents"),
+    taxFederalCents: integer("tax_federal_cents"),
+    taxStateCents: integer("tax_state_cents"),
+    taxMunicipalCents: integer("tax_municipal_cents"),
+    taxSource: taxSource("tax_source").notNull(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
+    notes: text("notes"),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "purchases_paid_by_check",
+      sql`(${t.paidByJoint} and ${t.paidByUserId} is null) or (not ${t.paidByJoint} and ${t.paidByUserId} is not null)`,
+    ),
+    check("purchases_total_positive", sql`${t.totalCents} > 0`),
+    check(
+      "purchases_tax_within_total",
+      sql`${t.taxTotalCents} is null or (${t.taxTotalCents} >= 0 and ${t.taxTotalCents} <= ${t.totalCents})`,
+    ),
+    check(
+      "purchases_spheres_non_negative",
+      sql`coalesce(${t.taxFederalCents}, 0) >= 0 and coalesce(${t.taxStateCents}, 0) >= 0 and coalesce(${t.taxMunicipalCents}, 0) >= 0`,
+    ),
+    check(
+      "purchases_untaxed_source",
+      sql`${t.taxTotalCents} is not null or ${t.taxSource} = 'desconhecido'`,
+    ),
+    check("purchases_merchant_not_blank", sql`btrim(${t.merchantName}) <> ''`),
+    check(
+      "purchases_cnpj_format",
+      sql`${t.merchantCnpj} is null or ${t.merchantCnpj} ~ '^[0-9A-Z]{12}[0-9]{2}$'`,
+    ),
+    check(
+      "purchases_access_key_format",
+      sql`${t.accessKey} is null or ${t.accessKey} ~ '^[0-9]{6}[0-9A-Z]{12}[0-9]{26}$'`,
+    ),
+    index("purchases_household_date_idx")
+      .on(t.householdId, t.purchaseDate)
+      .where(sql`${t.deletedAt} is null`),
+    uniqueIndex("purchases_household_access_key_unique")
+      .on(t.householdId, t.accessKey)
+      .where(sql`${t.accessKey} is not null and ${t.deletedAt} is null`),
   ],
 );
