@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Rascunho |
+| Status | Planejada |
 | Depende de | 001 |
-| Última atualização | 2026-10-30 |
+| Última atualização | 2026-11-02 |
 
 ## Contexto
 Notas e cupons trazem o "valor aproximado dos tributos" (Lei 12.741/2012), muitas vezes dividido em
@@ -25,11 +25,12 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 - **R2.** Se alguma esfera for preenchida, o total de tributos é a soma das esferas e não é editável à mão.
 - **R3.** Total de tributos não pode passar do valor total da compra.
 - **R4.** Tributo vazio = "não informado" (diferente de R$ 0,00). A origem fica "não sei" automaticamente.
-- **R5.** Chave de acesso: 44 dígitos com dígito verificador válido; única entre compras não excluídas.
-- **R6.** CNPJ opcional, com dígitos verificadores válidos; aceita digitar com ou sem pontuação.
+- **R5.** Chave de acesso: **opcional**. Quando informada, tem 44 caracteres (dígitos, e letras maiúsculas na posição do CNPJ quando o emitente tem CNPJ alfanumérico), dígito verificador válido e é única entre compras não excluídas.
+- **R6.** CNPJ **opcional**, com dígitos verificadores válidos; aceita o formato numérico e o **alfanumérico** (letras nas 12 primeiras posições, emitido desde julho/2026), digitado com ou sem pontuação e sem diferenciar maiúsculas.
 - **R7.** Valores digitados no formato brasileiro (`1.234,56`). Data padrão: hoje.
 - **R8.** Estabelecimento sugere nomes já usados (autocompletar).
 - **R9.** Exclusão é lógica e pede confirmação.
+- **R10.** O valor digitado é o **total pago**, como está na nota (o imposto já está dentro dele). Na lista, cada compra mostra: **valor sem imposto** (total − tributos), **imposto** com a **porcentagem sobre o total pago** (duas casas decimais) e o **total pago**. Com tributo não informado, mostra "—" no valor sem imposto e "não informado" no imposto. O app só subtrai e divide valores digitados (P4).
 
 ## Critérios de aceite
 - **CA-002-01** — Dado o formulário, quando informo data, estabelecimento "Mercado X", total R$ 100,00, tributos R$ 31,45, categoria e quem pagou, então a compra é salva e aparece na lista.
@@ -44,12 +45,16 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 - **CA-002-10** — Dado uma compra, quando excluo e confirmo, então ela some da lista e dos totais, mas continua no banco.
 - **CA-002-11** — Dado um celular com tela de 360 px, então o formulário cabe sem rolagem horizontal e os campos de valor abrem o teclado numérico.
 - **CA-002-12** — Dado que estou como "Usuário A", quando abro o formulário de nova compra, então "quem pagou" vem com "Usuário A" e oferece também "Usuário B" e "Casa (conjunto)" (vindo da spec 001, CA-001-06).
+- **CA-002-13** — Dado uma compra com total R$ 100,00 e tributos R$ 31,45, então a lista mostra sem imposto R$ 68,55, imposto R$ 31,45 (31,45%) e total R$ 100,00; dado uma compra de R$ 80,00 com tributo não informado, então mostra "—", "não informado" e R$ 80,00.
+- **CA-002-14** — Dado o CNPJ alfanumérico "12.ABC.345/01DE-35", quando salvo, então a compra é aceita; dado "12.ABC.345/01DE-36", então vejo "CNPJ inválido".
+- **CA-002-15** — Dado que deixo CNPJ e chave de acesso vazios, quando salvo, então a compra é salva normalmente.
 
 ## Fora de escopo
 - Itens da nota, QR Code, XML, foto do recibo, IBS/CBS separados.
+- Forma de pagamento (Pix, cartão, dinheiro) — não é guardada na v0.1 (Q1).
 
 ## Perguntas em aberto
-- [ ] **Q1.** Guardar o campo "forma de pagamento" (Pix, cartão, dinheiro)? Proposta: não na v0.1.
+- [x] **Q1.** Guardar o campo "forma de pagamento" (Pix, cartão, dinheiro)? Proposta: não na v0.1. → **Não guardar por enquanto** (fora de escopo).
 
 ## Notas de implementação
 
@@ -58,3 +63,7 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 |---|---|
 | 2026-10-30 | Criada no planejamento |
 | 2026-11-01 | CA-002-12 incluído: verificação de "quem pagou" no formulário, transferida da spec 001 (CA-001-06) |
+| 2026-11-02 | Revisada e aprovada pelo usuário; Q1 respondida (forma de pagamento fora da v0.1); status → Aprovada |
+| 2026-11-02 | No planejamento: CNPJ e chave alfanuméricos (R5, R6); CNPJ e chave explicitamente opcionais; valores da lista (R10); CA-002-13 a 15 — aprovado pelo usuário |
+| 2026-11-02 | Plano aprovado (react-router 8.5.0; sem RHF/shadcn/date-fns por enquanto); status → Planejada |
+| 2026-11-02 | Tarefas aprovadas (T1–T17) |
