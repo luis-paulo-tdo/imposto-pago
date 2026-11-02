@@ -8,3 +8,4 @@ export * from "./people.js";
 export * from "./categories.js";
 export * from "./payer.js";
 export * from "./documents.js";
+export * from "./dates.js";
