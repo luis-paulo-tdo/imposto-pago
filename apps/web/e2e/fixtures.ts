@@ -3,6 +3,7 @@ import {
   JOINT_PAYER,
   purchaseSchema,
   summarizePurchases,
+  todayInSaoPaulo,
   validatePurchaseInput,
   type Purchase,
 } from "@imposto-pago/shared";
@@ -44,7 +45,7 @@ export class FakeApi {
     const now = new Date(Date.UTC(2026, 10, 1, 12, 0, this.seq)).toISOString();
     const purchase = purchaseSchema.parse({
       id: `20000000-0000-4000-8000-${String(this.seq).padStart(12, "0")}`,
-      purchaseDate: "2026-11-02",
+      purchaseDate: todayInSaoPaulo(),
       merchantName: "Mercado X",
       merchantCnpj: null,
       documentType: "nfce",
