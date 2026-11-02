@@ -10,15 +10,24 @@ import {
 } from "@imposto-pago/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Field, inputClass } from "../components/Field";
 import { PayerSelect } from "../components/PayerSelect";
-import { ApiError, fetchCategories, fetchMerchants, savePurchase } from "../lib/api";
+import {
+  ApiError,
+  deletePurchase,
+  fetchCategories,
+  fetchMerchants,
+  fetchPurchase,
+  savePurchase,
+} from "../lib/api";
 import { useCurrentPersonContext } from "../lib/currentPerson";
 import {
   buildPurchaseBody,
   DETAIL_FIELDS,
   emptyForm,
+  formFromPurchase,
   isTaxEmpty,
   taxTotalDisplay,
   type FormErrors,
@@ -28,16 +37,52 @@ import {
 const DUPLICATE_KEY = "Esta chave de acesso já foi lançada.";
 const NOT_INFORMED_HINT = "Tributo não informado — não conta como R$ 0,00.";
 
-/** Formulário de compra (spec 002). Ordem pensada para lançar com a nota na mão (H1). */
+/** Rota `/compras/nova` (formulário vazio) ou `/compras/:id` (edição da compra salva). */
 export function PurchaseForm() {
+  const { id } = useParams();
+  const { person } = useCurrentPersonContext();
+  const purchase = useQuery({
+    queryKey: ["purchase", id],
+    queryFn: () => fetchPurchase(id!),
+    enabled: id !== undefined,
+    retry: false,
+  });
+
+  if (id === undefined) {
+    return <PurchaseFormView initial={emptyForm(todayInSaoPaulo(), person.id)} />;
+  }
+  if (purchase.isPending) {
+    return <p className="p-6 text-slate-600">Carregando…</p>;
+  }
+  if (purchase.isError) {
+    return (
+      <main className="mx-auto max-w-xl p-4">
+        <h1 className="text-xl font-bold text-slate-900">Compra não encontrada</h1>
+        <p className="mt-2 text-slate-700">Ela pode ter sido excluída.</p>
+        <Link to="/compras" className="mt-4 inline-block font-medium underline">
+          Voltar para as compras
+        </Link>
+      </main>
+    );
+  }
+  return <PurchaseFormView key={id} purchaseId={id} initial={formFromPurchase(purchase.data)} />;
+}
+
+interface ViewProps {
+  initial: PurchaseFormState;
+  /** Presente na edição. */
+  purchaseId?: string;
+}
+
+/** Formulário de compra (spec 002). Ordem pensada para lançar com a nota na mão (H1). */
+function PurchaseFormView({ initial, purchaseId }: ViewProps) {
   const { person, people } = useCurrentPersonContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const merchantsListId = useId();
 
-  const [form, setForm] = useState<PurchaseFormState>(() =>
-    emptyForm(todayInSaoPaulo(), person.id),
-  );
+  const [form, setForm] = useState<PurchaseFormState>(initial);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [duplicateId, setDuplicateId] = useState<string | null>(null);
@@ -47,12 +92,8 @@ export function PurchaseForm() {
   const merchants = useQuery({ queryKey: ["merchants"], queryFn: fetchMerchants });
 
   const save = useMutation({
-    mutationFn: (body: PurchaseInputRaw) => savePurchase(body),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["purchases"] });
-      await queryClient.invalidateQueries({ queryKey: ["merchants"] });
-      navigate("/compras");
-    },
+    mutationFn: (body: PurchaseInputRaw) => savePurchase(body, purchaseId),
+    onSuccess: afterChange,
     onError: (err) => {
       if (err instanceof ApiError && err.body.error === "duplicate_access_key" && err.body.existingId) {
         // CA-002-05: salvamento bloqueado, com link para a compra que já usa a chave.
@@ -65,6 +106,25 @@ export function PurchaseForm() {
       }
     },
   });
+
+  // Exclusão lógica com confirmação (R9, CA-002-10).
+  const remove = useMutation({
+    mutationFn: () => deletePurchase(purchaseId!),
+    onSuccess: afterChange,
+    onError: () => {
+      setConfirmDelete(false);
+      setFormError("Não foi possível excluir. Tente de novo.");
+    },
+  });
+
+  async function afterChange() {
+    await queryClient.invalidateQueries({ queryKey: ["purchases"] });
+    await queryClient.invalidateQueries({ queryKey: ["merchants"] });
+    if (purchaseId) {
+      queryClient.removeQueries({ queryKey: ["purchase", purchaseId] });
+    }
+    navigate("/compras");
+  }
 
   function showErrors(next: FormErrors) {
     setErrors(next);
@@ -105,7 +165,9 @@ export function PurchaseForm() {
 
   return (
     <main className="mx-auto max-w-xl p-4">
-      <h1 className="text-xl font-bold text-slate-900">Nova compra</h1>
+      <h1 className="text-xl font-bold text-slate-900">
+        {purchaseId ? "Editar compra" : "Nova compra"}
+      </h1>
       <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Data" error={errors.purchaseDate}>
@@ -328,13 +390,33 @@ export function PurchaseForm() {
           </button>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => navigate("/compras")}
             className="rounded-xl border border-slate-300 px-4 py-3 text-slate-900 hover:bg-slate-50"
           >
             Cancelar
           </button>
         </div>
+
+        {purchaseId && (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="self-start rounded-lg px-2 py-2 font-medium text-red-700 hover:bg-red-50"
+          >
+            Excluir compra
+          </button>
+        )}
       </form>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Excluir esta compra?"
+        message="Ela some da lista e dos totais. O registro continua guardado no banco."
+        confirmLabel="Excluir"
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate()}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </main>
   );
 }
