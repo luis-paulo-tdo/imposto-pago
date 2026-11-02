@@ -136,3 +136,25 @@ o Windows baixa o arquivo quando o script o abre (precisa de internet nesse mome
 O servidor é o próprio PC: com ele **desligado ou em suspensão, o app fica fora do ar** para todos
 os aparelhos. Isso é esperado. Ao ligar o PC e entrar no Windows, o app volta sozinho.
 Se o horário do backup passar com o PC desligado ou em suspensão, o backup roda assim que o PC voltar.
+
+O app depende da **sua sessão do Windows aberta** (o Docker Desktop roda dentro dela):
+
+| No PC | App no ar para os outros aparelhos? |
+|---|---|
+| Bloquear a tela (**Windows + L**) | Sim — até o PC suspender sozinho |
+| Trocar de usuário | Sim — a sua sessão continua aberta em segundo plano |
+| Desligar só a tela | Sim |
+| Sair (logoff) | **Não** — o Docker Desktop fecha junto |
+| Suspender ou hibernar | **Não** |
+| Desligar | **Não** — volta cerca de 1 minuto depois de entrar no Windows |
+
+Bloquear a tela **não** impede a suspensão automática: o Windows conta o tempo sem uso **do PC**, e usar
+o app pelo celular não conta. Com o padrão de fábrica (suspender após alguns minutos), o app sai do ar
+pouco depois de ninguém mexer no PC.
+
+**Recomendação para deixar o app disponível com o PC bloqueado:** ao sair de perto, use **Windows + L**
+e deixe a suspensão **na tomada** em **Nunca**:
+*Configurações → Sistema → Energia (e bateria) → Tela, suspensão e hibernação →* "Quando conectado,
+colocar meu dispositivo em suspensão após" → **Nunca**. A tela pode continuar desligando sozinha; isso
+não derruba o app. O custo é o PC gastar mais energia ligado o tempo todo. O app não muda essa
+configuração por conta própria — é uma escolha de vocês (spec 006, R8).
