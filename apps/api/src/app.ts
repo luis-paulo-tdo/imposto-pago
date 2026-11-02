@@ -2,6 +2,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Db } from "./db/client.js";
 import { registerPersonContext } from "./plugins/person.js";
+import { catalogRoutes } from "./routes/catalog.js";
 import { healthRoutes } from "./routes/health.js";
 import { peopleRoutes } from "./routes/people.js";
 
@@ -17,6 +18,7 @@ export function buildApp(opts: BuildAppOptions): FastifyInstance {
   registerPersonContext(app, opts.db);
   app.register(healthRoutes, { db: opts.db });
   app.register(peopleRoutes, { db: opts.db });
+  app.register(catalogRoutes, { db: opts.db });
 
   if (opts.webRoot) {
     app.register(fastifyStatic, { root: opts.webRoot });
