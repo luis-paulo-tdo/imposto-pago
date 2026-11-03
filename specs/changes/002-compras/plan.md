@@ -166,9 +166,9 @@ O registro em `docs/decisoes.md` e o ajuste da tabela da arquitetura entram no f
   imposto com % sobre o total pago e o total.
 
 ## Atualizações de contexto ao fechar
-- [ ] docs/modelo-de-dados.md (`purchases` como implementada, enums, CHECKs, índices e CNPJ/chave alfanuméricos)
-- [ ] docs/arquitetura.md (rotas de compras/categorias/estabelecimentos; rotas do web; tabela da stack sem RHF,
+- [x] docs/modelo-de-dados.md (`purchases` como implementada, enums, CHECKs, índices e CNPJ/chave alfanuméricos)
+- [x] docs/arquitetura.md (rotas de compras/categorias/estabelecimentos; rotas do web; tabela da stack sem RHF,
       shadcn e date-fns por enquanto)
-- [ ] docs/decisoes.md (react-router 8.5.0; não usar RHF/shadcn/date-fns nesta fase; CNPJ/chave alfanuméricos; valores da lista)
-- [ ] CLAUDE.md (Comandos, se mudarem; e2e com API de compras em memória)
+- [x] docs/decisoes.md (react-router 8.5.0; não usar RHF/shadcn/date-fns nesta fase; CNPJ/chave alfanuméricos; valores da lista)
+- [x] CLAUDE.md (Comandos, se mudarem; e2e com API de compras em memória)
 - [ ] docs/roadmap.md (002 → Concluída)

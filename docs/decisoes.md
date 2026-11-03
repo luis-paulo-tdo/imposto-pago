@@ -25,6 +25,9 @@
 | D-20 | Specs separadas em `specs/changes/` (não concluídas) e `specs/archive/` (concluídas); o `/spec-fechar` move a pasta com `git mv` | Ver de relance o que está em andamento; o número `NNN` não muda ao arquivar | 2026-11-01 |
 | D-21 | "Quem pagou" = pessoa **ou** "Casa (conjunto)": `paid_by_user_id` nulo + `paid_by_joint` booleano com CHECK; nas visões por pessoa o conjunto é linha própria, sem dividir valores | Existe gasto pela conta compartilhada (spec 001, Q1). Nulo já significa "não informado" (P5); "Casa" como pessoa apareceria na tela de escolha | 2026-11-01 |
 | D-22 | **Uma única casa** na v0.1: API e seed usam a casa existente; mais de uma é erro | `household_id` existe para o futuro (D-07), mas sem lógica multi-família agora (P8) | 2026-11-01 |
+| D-23 | Web **sem** React Hook Form, shadcn/ui e date-fns por enquanto; roteamento com **react-router** 8.5.0 | Formulário e telas da spec 002 cabem em estado próprio + Zod do shared e componentes Tailwind; menos dependências (P8). Entram por spec, se uma tela justificar | 2026-11-02 |
+| D-24 | CNPJ e chave de acesso **alfanuméricos** e **opcionais** na compra | CNPJ alfanumérico vale a partir de jul/2026 (IN RFB 2.229/2024; chave na NT Conjunta 2025.001). Muitos recibos não têm CNPJ nem chave (spec 002, R5/R6) | 2026-11-02 |
+| D-25 | O valor digitado na compra é o **total pago**; a lista mostra **sem imposto** (total − tributos), **imposto com %** (sobre o total pago) e **total** | É o número impresso na nota; o percentual da Lei 12.741 também é sobre o total (spec 002, R10) | 2026-11-02 |
 
 ## Em aberto
 As perguntas de regra de negócio ficam nas specs ("Perguntas em aberto"). Aqui só as transversais:

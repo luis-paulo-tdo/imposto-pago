@@ -45,32 +45,42 @@ Criadas pelo seed (`seed-cli`), com os nomes digitados na hora; os nomes reais n
 
 Seed: Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros.
 
-## purchases (compras)
+## purchases (compras — spec 002, migração `0002_compras`)
 | coluna | tipo | regra |
 |---|---|---|
-| id | uuid PK | |
-| household_id | uuid FK | |
+| id | uuid PK | default `gen_random_uuid()` |
+| household_id | uuid FK households | not null |
 | paid_by_user_id | uuid FK users null | ver "Quem pagou" abaixo |
 | paid_by_joint | boolean | default false — "Casa (conjunto)" |
 | created_by_user_id | uuid FK users | not null (pessoa do `X-Person-Id`) |
-| purchase_date | date | |
-| merchant_name | text | |
-| merchant_cnpj | char(14) null | só dígitos, DV válido |
-| document_type | enum `nfce, nfe, nfse, cupom, recibo, sem_documento` | |
-| access_key | char(44) null | único por household entre não excluídos |
-| total_cents | integer | > 0 |
-| tax_total_cents | integer null | ≤ total_cents |
-| tax_federal_cents | integer null | |
-| tax_state_cents | integer null | |
-| tax_municipal_cents | integer null | |
-| tax_source | enum `nota, consulta_usuario, desconhecido` | |
-| category_id | uuid FK | |
-| notes | text null | |
-| deleted_at | timestamptz null | |
+| purchase_date | date | not null; o formulário sugere hoje (`America/Sao_Paulo`) |
+| merchant_name | text | not null, não vazio; até 200 caracteres (shared) |
+| merchant_cnpj | char(14) null | opcional; **alfanumérico** (IN RFB 2.229/2024): 12 posições `[0-9A-Z]` + 2 DV numéricos, DV válido |
+| document_type | enum `nfce, nfe, nfse, cupom, recibo, sem_documento` | not null |
+| access_key | char(44) null | opcional; posições 7–18 (CNPJ do emitente) alfanuméricas, DV mod 11 válido; único por household entre não excluídos |
+| total_cents | integer | > 0 — **valor total pago** (já inclui os tributos) |
+| tax_total_cents | integer null | 0 ≤ valor ≤ total_cents; nulo = não informado |
+| tax_federal_cents | integer null | ≥ 0 |
+| tax_state_cents | integer null | ≥ 0 |
+| tax_municipal_cents | integer null | ≥ 0 |
+| tax_source | enum `nota, consulta_usuario, desconhecido` | not null; `desconhecido` obrigatório quando o tributo é nulo |
+| category_id | uuid FK categories | not null |
+| notes | text null | até 1000 caracteres (shared) |
+| created_at, updated_at | timestamptz | default now() |
+| deleted_at | timestamptz null | exclusão lógica |
+
+CHECKs no banco: `purchases_paid_by_check` (quem pagou), `purchases_total_positive`, `purchases_tax_within_total`,
+`purchases_spheres_non_negative`, `purchases_untaxed_source`, `purchases_merchant_not_blank`,
+`purchases_cnpj_format` (`^[0-9A-Z]{12}[0-9]{2}$`), `purchases_access_key_format` (`^[0-9]{6}[0-9A-Z]{12}[0-9]{26}$`).
+O DV do CNPJ e da chave é conferido no shared (`documents.ts`); o banco só garante o formato.
 
 Regras:
-- Se alguma esfera for informada, `tax_total_cents` = soma das esferas informadas (calculado na API).
+- Se alguma esfera for informada, `tax_total_cents` = soma das esferas informadas (`normalizeTaxes`, no shared).
 - `tax_total_cents` nulo significa "não informado" — **diferente de zero**. O painel conta essas compras à parte.
+- Valores mostrados na lista (`purchaseAmounts`, no shared): **sem imposto** = `total_cents − tax_total_cents`;
+  **imposto (%)** = `tax_total_cents ÷ total_cents` (percentual sobre o total pago); **total** = `total_cents`.
+- Categoria arquivada e pessoa inativa não são aceitas em compra nova; na edição, continuam válidas só se já
+  eram as da própria compra.
 
 ## direct_taxes (tributos diretos)
 | coluna | tipo | regra |

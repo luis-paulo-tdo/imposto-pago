@@ -28,10 +28,13 @@ Um único contêiner `app` serve a API e o frontend compilado. O banco não é e
 | Banco | PostgreSQL | PostgreSQL License |
 | Frontend | React + Vite + React Router | MIT |
 | Estado de servidor | TanStack Query | MIT |
-| Formulários | React Hook Form | MIT |
-| UI | Tailwind CSS + shadcn/ui (Radix) | MIT |
-| Gráficos | Apache ECharts (`echarts-for-react`) | Apache-2.0 / MIT |
-| Datas | date-fns | MIT |
+| Formulários | Estado próprio em strings + validação Zod do shared (`apps/web/src/lib/purchaseForm.ts`) | — |
+| UI | Tailwind CSS (componentes próprios em `components/`) | MIT |
+| Gráficos | Apache ECharts (`echarts-for-react`) — previsto para a spec 004 | Apache-2.0 / MIT |
+| Datas | Funções próprias no shared (`dates.ts`, `Intl` com `America/Sao_Paulo`) | — |
+
+React Hook Form, shadcn/ui e date-fns ficaram **fora** por enquanto (spec 002): os formulários e telas atuais
+não precisam deles. Entram por spec, se uma tela justificar (D-23).
 | Testes | Vitest, Playwright | MIT / Apache-2.0 |
 | Contêineres | Docker Desktop (gratuito para uso pessoal) ou Podman Desktop | — / Apache-2.0 |
 
@@ -74,11 +77,27 @@ imposto-pago/
 |---|---|---|
 | GET | `/health` | 000 |
 | GET | `/people` | 001 |
-| GET/POST | `/purchases` · GET/PUT/DELETE `/purchases/:id` | 002 |
+| GET | `/purchases?from&to&person&category&q` (lista + `summary`) · GET `/purchases/:id` | 002 |
+| POST | `/purchases` · PUT/DELETE `/purchases/:id` (exigem `X-Person-Id`) | 002 |
+| GET | `/categories` (ativas) · `/merchants` (nomes já usados, para sugestão) | 002 |
 | GET/POST | `/direct-taxes` · GET/PUT/DELETE `/direct-taxes/:id` | 003 |
 | GET | `/dashboard/summary?from&to&person` · `/dashboard/monthly` | 004 |
-| GET/POST/PUT | `/categories` | 005 |
+| POST/PUT | `/categories` (gestão) | 005 |
 | GET | `/export/purchases.csv` · `/export/direct-taxes.csv` | 005 |
+
+Compras (`apps/api/src/routes/purchases.ts` → `services/purchases.ts`):
+- Filtro inválido → 400 `invalid_filter`; corpo inválido → 400 com `fields` (mensagens pt-BR do shared);
+  compra inexistente ou excluída → 404; chave de acesso repetida → 409 `duplicate_access_key` com `existingId`.
+- `DELETE` é lógico (preenche `deleted_at`) e devolve 204. A busca `q` usa `ILIKE` com escape de `%`/`_`.
+
+## Telas (web, React Router — `apps/web/src/App.tsx`)
+| Rota | Tela | Spec |
+|---|---|---|
+| `/` | Início (atalhos) | 001/002 |
+| `/compras` | Lista com filtros na URL (padrão: mês atual), três valores por compra e totais | 002 |
+| `/compras/nova` | Formulário de compra | 002 |
+| `/compras/:id` | Edição e exclusão (com confirmação) | 002 |
+| `*` | Volta para `/` | 002 |
 
 ## Rede local no Windows
 - O contêiner publica a porta `8080`.
@@ -97,7 +116,8 @@ imposto-pago/
 - **Unitários** (`packages/shared`) e **integração da API** (`apps/api`) rodam no Vitest (`npm test`).
 - Os testes de integração sobem um **Postgres descartável via Testcontainers** (precisa do Docker no ar);
   não dependem do `docker-compose.yml` de produção, que mantém o banco fechado.
-- **e2e** do frontend com Playwright (`npm run test:e2e`), servindo o build com o preview do Vite.
+- **e2e** do frontend com Playwright (`npm run test:e2e`), servindo o build com o preview do Vite, **sem API**:
+  `apps/web/e2e/fixtures.ts` simula as rotas com `page.route` e uma API de compras em memória (`FakeApi`).
 
 ## Desenvolvimento no Windows
 - Node.js e Git instalados no Windows; Postgres de desenvolvimento roda no Docker.

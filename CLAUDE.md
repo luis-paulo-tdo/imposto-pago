@@ -89,7 +89,11 @@ Como as peças se ligam (exige ler vários arquivos para ver):
 - Testes de API limpam o domínio com `resetDomain(db)` (`apps/api/test/helpers.ts`); ao criar tabela nova,
   inclua-a no `truncate` de lá.
 - O e2e roda só com `vite preview` (sem API): as rotas são simuladas com `page.route` em
-  `apps/web/e2e/fixtures.ts` (`mockApi`, `presetPerson`). Nomes de pessoas em testes/docs: "Usuário A"/"Usuário B".
+  `apps/web/e2e/fixtures.ts` (`mockApi`, `presetPerson`). `mockApi` devolve uma `FakeApi` com compras em
+  memória (`add`, `active`, `purchases`); ao criar rota nova na API, simule-a lá. Nomes de pessoas em testes/docs:
+  "Usuário A"/"Usuário B".
+- Compras: a lógica de valores fica no shared (`purchases.ts`: `validatePurchaseInput`, `normalizeTaxes`,
+  `purchaseAmounts`, `summarizePurchases`; `documents.ts`: CNPJ/chave alfanuméricos). API e web só a chamam.
 
 ## Ambiente
 - Windows 10/11, Docker Desktop (backend WSL 2, com "Start Docker Desktop when you sign in" ligado — sem isso o app
