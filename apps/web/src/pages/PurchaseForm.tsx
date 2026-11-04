@@ -35,7 +35,6 @@ import {
 } from "../lib/purchaseForm";
 
 const DUPLICATE_KEY = "Esta chave de acesso já foi lançada.";
-const NOT_INFORMED_HINT = "Tributo não informado — não conta como R$ 0,00.";
 
 /** Rota `/compras/nova` (formulário vazio) ou `/compras/:id` (edição da compra salva). */
 export function PurchaseForm() {
@@ -186,24 +185,13 @@ function PurchaseFormView({ initial, purchaseId }: ViewProps) {
           </Field>
         </div>
 
-        <Field
-          label="Tributos (R$)"
-          error={errors.taxTotalCents}
-          hint={
-            tax.readOnly
-              ? "Soma das esferas informadas em “Mais detalhes”."
-              : taxEmpty
-                ? NOT_INFORMED_HINT
-                : "O “valor aproximado dos tributos” da nota."
-          }
-        >
+        <Field label="Tributos (R$)" error={errors.taxTotalCents}>
           {(a) => (
             <input
               {...a}
               type="text"
               inputMode="decimal"
               autoComplete="off"
-              placeholder="vazio = não informado"
               value={tax.value}
               readOnly={tax.readOnly}
               onChange={(e) => set("taxTotalCents", e.target.value)}

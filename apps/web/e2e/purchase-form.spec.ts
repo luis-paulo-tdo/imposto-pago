@@ -87,11 +87,11 @@ test.describe("formulário de nova compra", () => {
     expect(api.active()).toHaveLength(0);
   });
 
-  test("CA-002-04: tributo vazio aparece como não informado e é salvo como nulo", async ({ page }) => {
+  test("CA-002-04: tributo vazio é salvo como nulo, com origem "não sei"", async ({ page }) => {
     const api = await openForm(page);
     await fillBasics(page, "80,00", "");
 
-    await expect(page.getByText("Tributo não informado")).toBeVisible();
+    await expect(page.getByLabel("Tributos (R$)")).not.toHaveAttribute("placeholder");
     await page.getByText("Mais detalhes").click();
     await expect(page.getByLabel("Origem do valor de tributos")).toBeDisabled();
     await expect(page.getByLabel("Origem do valor de tributos")).toHaveValue("desconhecido");

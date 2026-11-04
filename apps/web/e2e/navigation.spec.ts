@@ -22,6 +22,24 @@ test.describe("navegação", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  for (const width of [360, 1280]) {
+    test(`CA-002-11: em ${width} px, "Nova compra" e o botão da pessoa têm o mesmo tamanho e alinham à direita`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/compras");
+      const person = await page.getByRole("button", { name: /Trocar de pessoa/ }).boundingBox();
+      const nova = await page
+        .getByRole("navigation", { name: "Navegação principal" })
+        .getByRole("link", { name: "Nova compra" })
+        .boundingBox();
+      expect(person && nova).toBeTruthy();
+      expect(nova!.width).toBeCloseTo(person!.width, 0);
+      expect(nova!.height).toBeCloseTo(person!.height, 0);
+      expect(nova!.x + nova!.width).toBeCloseTo(person!.x + person!.width, 0);
+    });
+  }
+
   test("abrir um endereço direto (link salvo) funciona e rota desconhecida volta ao início", async ({
     page,
   }) => {
