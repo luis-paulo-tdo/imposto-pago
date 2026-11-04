@@ -87,7 +87,7 @@ test.describe("formulário de nova compra", () => {
     expect(api.active()).toHaveLength(0);
   });
 
-  test("CA-002-04: tributo vazio é salvo como nulo, com origem "não sei"", async ({ page }) => {
+  test("CA-002-04: tributo vazio é salvo como nulo, com origem 'não sei'", async ({ page }) => {
     const api = await openForm(page);
     await fillBasics(page, "80,00", "");
 
