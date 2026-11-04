@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em implementação |
+| Status | Concluída |
 | Depende de | 001 |
-| Última atualização | 2026-11-02 |
+| Última atualização | 2026-11-04 |
 
 ## Contexto
 Notas e cupons trazem o "valor aproximado dos tributos" (Lei 12.741/2012), muitas vezes dividido em
@@ -57,6 +57,32 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 - [x] **Q1.** Guardar o campo "forma de pagamento" (Pix, cartão, dinheiro)? Proposta: não na v0.1. → **Não guardar por enquanto** (fora de escopo).
 
 ## Notas de implementação
+**Onde está o código**
+- Shared (`packages/shared/src/`): `money.ts` (BRL, `parseBRL` estrito, percentual), `documents.ts` (CNPJ e chave
+  alfanuméricos com DV), `dates.ts` (hoje em `America/Sao_Paulo`, mês), `purchases.ts` (esquemas, `normalizeTaxes`,
+  `purchaseAmounts`, `summarizePurchases`), `categories.ts`.
+- API: `apps/api/src/routes/purchases.ts` + `services/purchases.ts`; `routes/catalog.ts` (`/api/categories`,
+  `/api/merchants`); migração `drizzle/0002_compras.sql`.
+- Web: `pages/PurchaseForm.tsx`, `pages/PurchaseList.tsx`, `pages/Home.tsx`, `lib/purchaseForm.ts`, `lib/api.ts`,
+  `components/Field.tsx`, `components/ConfirmDialog.tsx`, `components/Header.tsx`; rotas em `App.tsx`.
+- e2e: `apps/web/e2e/` com API de compras em memória (`FakeApi` em `fixtures.ts`).
+
+**O que mudou em relação ao plano**
+- Os esquemas Zod usados pelo web ficaram todos no shared (o web não declara `zod` como dependência).
+- Os dados de teste e2e usam a data de hoje (`todayInSaoPaulo`), para o filtro padrão "mês atual" não quebrar com o tempo.
+- Depois do teste no celular (T16), a pedido do usuário: "Nova compra" com o mesmo tamanho do botão da pessoa e alinhado
+  à direita; o campo Tributos ficou sem as dicas abaixo dele, só com o exemplo "0,00"; Estabelecimento com o exemplo
+  "Ex: Assaí Imbuí".
+
+**Detalhes e limitações conhecidas**
+- CNPJ e chave de acesso usam o teclado de texto (com maiúsculas), porque aceitam letras (R5, R6).
+- Categoria arquivada ou pessoa inativa só continuam válidas na **edição** de uma compra que já as usava; numa compra nova
+  não são aceitas.
+- Limites: nome do estabelecimento até 200 caracteres; observações até 1000; busca até 100.
+- Não há bloqueio de data futura (a spec não pede); o formulário só sugere hoje.
+- Com as esferas preenchidas, o campo Tributos fica somente leitura (cinza) sem texto explicativo, por escolha do usuário.
+- As fontes sobre a chave de acesso alfanumérica (NT Conjunta 2025.001) foram consultadas em materiais secundários;
+  o algoritmo do DV segue o mesmo mod 11 do CNPJ alfanumérico (valor do caractere = ASCII − 48).
 
 ## Histórico
 | Data | Mudança |
@@ -67,3 +93,4 @@ Registrar compras de forma rápida, inclusive pelo celular, com o imposto embuti
 | 2026-11-02 | No planejamento: CNPJ e chave alfanuméricos (R5, R6); CNPJ e chave explicitamente opcionais; valores da lista (R10); CA-002-13 a 15 — aprovado pelo usuário |
 | 2026-11-02 | Plano aprovado (react-router 8.5.0; sem RHF/shadcn/date-fns por enquanto); status → Planejada |
 | 2026-11-02 | Tarefas aprovadas (T1–T17); status → Em implementação |
+| 2026-11-04 | Implementada (T1–T17), testada no celular com compras reais; ajustes de layout do cabeçalho e do formulário; status → Concluída |

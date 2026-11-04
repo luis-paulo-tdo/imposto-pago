@@ -171,4 +171,4 @@ O registro em `docs/decisoes.md` e o ajuste da tabela da arquitetura entram no f
       shadcn e date-fns por enquanto)
 - [x] docs/decisoes.md (react-router 8.5.0; não usar RHF/shadcn/date-fns nesta fase; CNPJ/chave alfanuméricos; valores da lista)
 - [x] CLAUDE.md (Comandos, se mudarem; e2e com API de compras em memória)
-- [ ] docs/roadmap.md (002 → Concluída)
+- [x] docs/roadmap.md (002 → Concluída)

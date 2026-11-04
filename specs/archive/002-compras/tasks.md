@@ -24,25 +24,25 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
     - Feito (02/11/2026): modelo de dados, arquitetura (rotas e telas), decisões D-23 a D-25 e CLAUDE.md. O roadmap muda no `/spec-fechar`.
 
 ## Verificação final
-- [ ] Todos os critérios de aceite conferidos (lista abaixo)
-- [ ] `npm test` passando
-- [ ] `npm run test:e2e` passando
-- [ ] Testado no navegador do PC e no celular pela rede local
+- [x] Todos os critérios de aceite conferidos (lista abaixo)
+- [x] `npm test` passando (04/11/2026: 139 testes, 18 arquivos)
+- [x] `npm run test:e2e` passando (04/11/2026: 39 testes)
+- [x] Testado no navegador do PC e no celular pela rede local (02–04/11/2026, compras reais)
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-002-01 | [ ] | Integração POST/GET — T7; e2e salvar e ver na lista — T12; manual no celular — T16 |
-| CA-002-02 | [ ] | Unitário `normalizeTaxes` — T4; integração grava 2800 e municipal nulo — T7; e2e soma somente leitura — T12 |
-| CA-002-03 | [ ] | Unitário (mensagem exata) — T4; integração 400 — T7; e2e mensagem no campo — T12 |
-| CA-002-04 | [ ] | Unitário — T4; integração: nulo + origem `desconhecido`, R$ 0,00 continua 0 — T7 |
-| CA-002-05 | [ ] | Índice único — T5; integração 409 com `existingId`, excluída libera — T7, T9; e2e aviso com link — T13 |
-| CA-002-06 | [ ] | Unitário com chaves oficiais — T2; integração 400 — T7; e2e mensagem — T13 |
-| CA-002-07 | [ ] | Unitário — T2; integração 400 — T7; e2e mensagem — T13 |
-| CA-002-08 | [ ] | Integração: período, pessoa (incl. `joint`), categoria, busca, ordem — T8; e2e filtros — T14 |
-| CA-002-09 | [ ] | Unitário `summarizePurchases` — T4; integração PUT + `summary` — T8, T9; e2e edição — T15 |
-| CA-002-10 | [ ] | Integração DELETE lógico — T9; e2e confirmação — T15; manual + conferência no banco — T16 |
-| CA-002-11 | [ ] | e2e 360 px e `inputmode` — T12, T14; manual no celular — T16 |
-| CA-002-12 | [ ] | e2e formulário novo com a pessoa atual — T12; manual — T16 |
-| CA-002-13 | [ ] | Unitário `purchaseAmounts`/`formatPercent` — T1, T4; e2e valores na lista — T14; manual — T16 |
-| CA-002-14 | [ ] | Unitário CNPJ alfanumérico — T2; integração grava `12ABC34501DE35` — T7 |
-| CA-002-15 | [ ] | Integração sem CNPJ/chave → 201 — T7; e2e sem preencher — T12 |
+| CA-002-01 | [x] | Integração POST/GET — T7; e2e salvar e ver na lista — T12; manual no celular — T16; ✔ celular: compra real lançada em menos de 30 s e vista na lista |
+| CA-002-02 | [x] | Unitário `normalizeTaxes` — T4; integração grava 2800 e municipal nulo — T7; e2e soma somente leitura — T12 |
+| CA-002-03 | [x] | Unitário (mensagem exata) — T4; integração 400 — T7; e2e mensagem no campo — T12 |
+| CA-002-04 | [x] | Unitário — T4; integração: nulo + origem `desconhecido`, R$ 0,00 continua 0 — T7 |
+| CA-002-05 | [x] | Índice único — T5; integração 409 com `existingId`, excluída libera — T7, T9; e2e aviso com link — T13 |
+| CA-002-06 | [x] | Unitário com chaves oficiais — T2; integração 400 — T7; e2e mensagem — T13 |
+| CA-002-07 | [x] | Unitário — T2; integração 400 — T7; e2e mensagem — T13 |
+| CA-002-08 | [x] | Integração: período, pessoa (incl. `joint`), categoria, busca, ordem — T8; e2e filtros — T14 |
+| CA-002-09 | [x] | Unitário `summarizePurchases` — T4; integração PUT + `summary` — T8, T9; e2e edição — T15 |
+| CA-002-10 | [x] | Integração DELETE lógico — T9; e2e confirmação — T15; manual + conferência no banco — T16; ✔ celular: exclusão com confirmação; banco com 1 linha com `deleted_at`, não apagada |
+| CA-002-11 | [x] | e2e 360 px e `inputmode` — T12, T14; manual no celular — T16; ✔ celular: tela coube sem rolagem lateral; e2e de tamanho/alinhamento do cabeçalho (360 e 1280 px) |
+| CA-002-12 | [x] | e2e formulário novo com a pessoa atual — T12; manual — T16; ✔ celular: compra em "Casa (conjunto)" gravada com `paid_by_joint` |
+| CA-002-13 | [x] | Unitário `purchaseAmounts`/`formatPercent` — T1, T4; e2e valores na lista — T14; manual — T16; ✔ celular: três valores conferidos na lista |
+| CA-002-14 | [x] | Unitário CNPJ alfanumérico — T2; integração grava `12ABC34501DE35` — T7 |
+| CA-002-15 | [x] | Integração sem CNPJ/chave → 201 — T7; e2e sem preencher — T12 |
