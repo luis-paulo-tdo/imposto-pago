@@ -192,6 +192,7 @@ function PurchaseFormView({ initial, purchaseId }: ViewProps) {
               type="text"
               inputMode="decimal"
               autoComplete="off"
+              placeholder="0,00"
               value={tax.value}
               readOnly={tax.readOnly}
               onChange={(e) => set("taxTotalCents", e.target.value)}
@@ -208,6 +209,7 @@ function PurchaseFormView({ initial, purchaseId }: ViewProps) {
                 type="text"
                 list={merchantsListId}
                 autoComplete="off"
+                placeholder="Ex: Assaí Imbuí"
                 value={form.merchantName}
                 onChange={(e) => set("merchantName", e.target.value)}
                 className={inputClass}

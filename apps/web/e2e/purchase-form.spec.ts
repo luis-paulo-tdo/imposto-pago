@@ -91,7 +91,11 @@ test.describe("formulário de nova compra", () => {
     const api = await openForm(page);
     await fillBasics(page, "80,00", "");
 
-    await expect(page.getByLabel("Tributos (R$)")).not.toHaveAttribute("placeholder");
+    await expect(page.getByLabel("Tributos (R$)")).toHaveAttribute("placeholder", "0,00");
+    await expect(page.getByLabel("Estabelecimento", { exact: true })).toHaveAttribute(
+      "placeholder",
+      "Ex: Assaí Imbuí",
+    );
     await page.getByText("Mais detalhes").click();
     await expect(page.getByLabel("Origem do valor de tributos")).toBeDisabled();
     await expect(page.getByLabel("Origem do valor de tributos")).toHaveValue("desconhecido");
