@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Rascunho |
+| Status | Em implementação |
 | Depende de | 001 |
-| Última atualização | 2026-10-30 |
+| Última atualização | 2026-11-05 |
 
 ## Contexto
 Parte relevante dos impostos não aparece em notas: IRPF, IRRF retido no salário, INSS, IPVA, IPTU,
@@ -27,6 +27,7 @@ Registrar manualmente cada pagamento ou retenção de tributo, separando princip
 - **R5.** Tipo "IRRF" ou "INSS" sugere a forma "retido na fonte".
 - **R6.** Parcelas (ex.: IPVA em 3x) são lançamentos separados; a descrição ajuda a identificar.
 - **R7.** DAS é tratado como tributo federal único na v0.1 (D-06).
+- **R8.** A lista tem busca por texto na descrição e nas observações, sem diferenciar maiúsculas (como na lista de compras).
 
 ## Critérios de aceite
 - **CA-003-01** — Dado o tipo "IPVA", então a esfera é preenchida como "estadual".
@@ -34,14 +35,15 @@ Registrar manualmente cada pagamento ou retenção de tributo, separando princip
 - **CA-003-03** — Dado multa e juros vazios, quando salvo, então são gravados como R$ 0,00.
 - **CA-003-04** — Dado o tipo "IRRF", então a forma é sugerida como "retido na fonte".
 - **CA-003-05** — Dado competência 09/2026 e pagamento em 15/10/2026, então o lançamento entra nos relatórios de outubro/2026.
-- **CA-003-06** — Dado a lista, quando filtro por período, pessoa, tipo ou esfera, então vejo só os lançamentos correspondentes.
+- **CA-003-06** — Dado a lista, quando filtro por período, pessoa, tipo ou esfera, ou busco um texto da descrição ou das observações (ex.: "ipva"), então vejo só os lançamentos correspondentes.
 - **CA-003-07** — Edição e exclusão seguem o mesmo comportamento das compras (CA-002-09 e CA-002-10).
 
 ## Fora de escopo
 - Geração de guias, cálculo de imposto devido, lembretes de vencimento, integração com a Receita.
+- Restituição de IR (valor que volta) como abatimento — fica no backlog do roadmap (Q1).
 
 ## Perguntas em aberto
-- [ ] **Q1.** Restituição de IR (dinheiro que volta) deve ser lançada como valor negativo para abater? Proposta: fora da v0.1.
+- [x] **Q1.** Restituição de IR (dinheiro que volta) deve ser lançada como valor negativo para abater? **Resposta (2026-11-04): fora da v0.1**, conforme a proposta; valores continuam sempre ≥ 0.
 
 ## Notas de implementação
 
@@ -49,3 +51,7 @@ Registrar manualmente cada pagamento ou retenção de tributo, separando princip
 | Data | Mudança |
 |---|---|
 | 2026-10-30 | Criada no planejamento |
+| 2026-11-04 | Revisada e aprovada pelo usuário; Q1 respondida (restituição de IR fora da v0.1); status → Aprovada |
+| 2026-11-04 | Planejamento: busca por texto na lista (R8, CA-003-06) acrescentada a pedido do usuário; plano aprovado; status → Planejada |
+| 2026-11-05 | Tarefas (`tasks.md`, T1–T15) aprovadas pelo usuário |
+| 2026-11-05 | Início da implementação; status → Em implementação |
