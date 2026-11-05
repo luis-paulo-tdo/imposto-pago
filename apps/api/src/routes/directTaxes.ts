@@ -7,8 +7,14 @@ import {
   TAX_SPHERES,
 } from "@imposto-pago/shared";
 import type { Db } from "../db/client.js";
-import { createDirectTax, getDirectTax, listDirectTaxes } from "../services/directTaxes.js";
-import { sendDomainError } from "../services/errors.js";
+import {
+  createDirectTax,
+  deleteDirectTax,
+  getDirectTax,
+  listDirectTaxes,
+  updateDirectTax,
+} from "../services/directTaxes.js";
+import { NOT_FOUND, sendDomainError } from "../services/errors.js";
 
 const idParams = z.object({ id: z.uuid() });
 
@@ -61,6 +67,31 @@ export async function directTaxRoutes(app: FastifyInstance, opts: { db: Db }): P
     try {
       const tax = await createDirectTax(db, req.body, req.person!.id);
       return reply.code(201).send(tax);
+    } catch (err) {
+      return sendDomainError(reply, err);
+    }
+  });
+
+  app.put("/api/direct-taxes/:id", { preHandler: app.requirePerson }, async (req, reply) => {
+    const params = idParams.safeParse(req.params);
+    try {
+      if (!params.success) {
+        throw NOT_FOUND;
+      }
+      return await updateDirectTax(db, params.data.id, req.body);
+    } catch (err) {
+      return sendDomainError(reply, err);
+    }
+  });
+
+  app.delete("/api/direct-taxes/:id", { preHandler: app.requirePerson }, async (req, reply) => {
+    const params = idParams.safeParse(req.params);
+    try {
+      if (!params.success) {
+        throw NOT_FOUND;
+      }
+      await deleteDirectTax(db, params.data.id);
+      return reply.code(204).send();
     } catch (err) {
       return sendDomainError(reply, err);
     }

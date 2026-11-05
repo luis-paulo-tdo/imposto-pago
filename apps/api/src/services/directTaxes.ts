@@ -12,7 +12,7 @@ import {
 import { and, desc, eq, gte, ilike, isNull, lte, or, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { directTaxes, users } from "../db/schema.js";
-import { DomainError } from "./errors.js";
+import { DomainError, NOT_FOUND } from "./errors.js";
 import { requireHousehold } from "./household.js";
 import { likePattern } from "./search.js";
 
@@ -167,4 +167,48 @@ export async function listDirectTaxes(db: Db, filters: DirectTaxFilters): Promis
     .orderBy(desc(directTaxes.paymentDate), desc(directTaxes.createdAt));
   const items = rows.map(toDto);
   return { items, summary: summarizeDirectTaxes(items) };
+}
+
+/** Edita um lançamento ativo (CA-003-07). Quem registrou não muda. */
+export async function updateDirectTax(db: Db, id: string, body: unknown): Promise<DirectTax> {
+  const householdId = await requireHousehold(db);
+  const current = await getDirectTax(db, id);
+  if (!current) {
+    throw NOT_FOUND;
+  }
+  const input = await prepareDirectTax(db, householdId, body, current.payer);
+  const [row] = await db
+    .update(directTaxes)
+    .set(toColumns(input))
+    .where(
+      and(
+        eq(directTaxes.id, id),
+        eq(directTaxes.householdId, householdId),
+        isNull(directTaxes.deletedAt),
+      ),
+    )
+    .returning();
+  if (!row) {
+    throw NOT_FOUND;
+  }
+  return toDto(row);
+}
+
+/** Exclusão lógica (P7, CA-003-07): some das listas e dos totais, mas continua no banco. */
+export async function deleteDirectTax(db: Db, id: string): Promise<void> {
+  const householdId = await requireHousehold(db);
+  const deleted = await db
+    .update(directTaxes)
+    .set({ deletedAt: new Date() })
+    .where(
+      and(
+        eq(directTaxes.id, id),
+        eq(directTaxes.householdId, householdId),
+        isNull(directTaxes.deletedAt),
+      ),
+    )
+    .returning({ id: directTaxes.id });
+  if (deleted.length === 0) {
+    throw NOT_FOUND;
+  }
 }
