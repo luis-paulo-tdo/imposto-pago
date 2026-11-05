@@ -1,10 +1,15 @@
 import type { Page, Route } from "@playwright/test";
 import {
+  directTaxSchema,
+  directTaxTotal,
   JOINT_PAYER,
   purchaseSchema,
+  summarizeDirectTaxes,
   summarizePurchases,
   todayInSaoPaulo,
+  validateDirectTaxInput,
   validatePurchaseInput,
+  type DirectTax,
   type Purchase,
 } from "@imposto-pago/shared";
 
@@ -29,12 +34,13 @@ export const CATEGORIAS = [
 export const categoriaId = (name: string): string => CATEGORIAS.find((c) => c.name === name)!.id;
 
 /**
- * API de compras em memória, com o mesmo contrato da API real (validação do shared,
- * 409 de chave duplicada, exclusão lógica, filtros e totais). As regras de verdade são
+ * API de compras e de tributos diretos em memória, com o mesmo contrato da API real
+ * (validação do shared, 409 de chave duplicada, exclusão lógica, filtros e totais). As regras de verdade são
  * provadas nos testes de integração da API; aqui o objetivo é exercitar as telas.
  */
 export class FakeApi {
   readonly purchases: (Purchase & { deleted: boolean })[] = [];
+  readonly directTaxes: (DirectTax & { deleted: boolean })[] = [];
   private seq = 0;
 
   constructor(readonly people: { id: string; name: string }[]) {}
@@ -79,6 +85,45 @@ export class FakeApi {
       );
   }
 
+  /** Insere um tributo direto direto no "banco" (preparação de teste). */
+  addTax(overrides: Partial<DirectTax> = {}): DirectTax {
+    this.seq++;
+    const now = new Date(Date.UTC(2026, 10, 1, 12, 0, this.seq)).toISOString();
+    const values = {
+      id: `30000000-0000-4000-8000-${String(this.seq).padStart(12, "0")}`,
+      taxType: "ipva",
+      sphere: "estadual",
+      paymentDocument: "dae",
+      revenueCode: null,
+      referencePeriod: null,
+      paymentDate: todayInSaoPaulo(),
+      principalCents: 100000,
+      fineCents: 0,
+      interestCents: 0,
+      description: null,
+      payer: USUARIO_A.id,
+      createdByUserId: USUARIO_A.id,
+      notes: null,
+      createdAt: now,
+      updatedAt: now,
+      ...overrides,
+    } as const;
+    // Total sempre calculado (coluna gerada na API real — R3).
+    const tax = directTaxSchema.parse({ ...values, totalCents: directTaxTotal(values) });
+    this.directTaxes.push({ ...tax, deleted: false });
+    return tax;
+  }
+
+  activeTaxes(): DirectTax[] {
+    return this.directTaxes
+      .filter((t) => !t.deleted)
+      .map(({ deleted: _deleted, ...t }) => t)
+      .sort(
+        (a, b) =>
+          b.paymentDate.localeCompare(a.paymentDate) || b.createdAt.localeCompare(a.createdAt),
+      );
+  }
+
   async handle(route: Route): Promise<void> {
     const req = route.request();
     const url = new URL(req.url());
@@ -96,6 +141,9 @@ export class FakeApi {
     }
     if (path === "/api/merchants") {
       return route.fulfill({ json: [...new Set(this.active().map((p) => p.merchantName))] });
+    }
+    if (path === "/api/direct-taxes" || path.startsWith("/api/direct-taxes/")) {
+      return this.handleDirectTaxes(route, url);
     }
     if (path === "/api/purchases" && method === "GET") {
       return route.fulfill({ json: this.list(url.searchParams) });
@@ -173,6 +221,81 @@ export class FakeApi {
       return route.fulfill({ json: p });
     }
     const created = this.add({ ...values, createdByUserId: personId! });
+    return route.fulfill({ status: 201, json: created });
+  }
+
+  private async handleDirectTaxes(route: Route, url: URL): Promise<void> {
+    const method = route.request().method();
+    if (url.pathname === "/api/direct-taxes") {
+      if (method === "GET") {
+        return route.fulfill({ json: this.listTaxes(url.searchParams) });
+      }
+      return this.saveTax(route, null);
+    }
+    const id = url.pathname.slice("/api/direct-taxes/".length);
+    const current = this.directTaxes.find((t) => t.id === id && !t.deleted);
+    if (!current) {
+      return route.fulfill({ status: 404, json: { error: "not_found" } });
+    }
+    if (method === "PUT") {
+      return this.saveTax(route, current);
+    }
+    if (method === "DELETE") {
+      current.deleted = true;
+      return route.fulfill({ status: 204, body: "" });
+    }
+    const { deleted: _deleted, ...t } = current;
+    return route.fulfill({ json: t });
+  }
+
+  private listTaxes(params: URLSearchParams) {
+    const from = params.get("from");
+    const to = params.get("to");
+    const person = params.get("person");
+    const type = params.get("type");
+    const sphere = params.get("sphere");
+    const q = params.get("q")?.toLocaleLowerCase("pt-BR");
+    const items = this.activeTaxes().filter(
+      (t) =>
+        (!from || t.paymentDate >= from) &&
+        (!to || t.paymentDate <= to) &&
+        (!person || t.payer === person) &&
+        (!type || t.taxType === type) &&
+        (!sphere || t.sphere === sphere) &&
+        (!q ||
+          (t.description ?? "").toLocaleLowerCase("pt-BR").includes(q) ||
+          (t.notes ?? "").toLocaleLowerCase("pt-BR").includes(q)),
+    );
+    return { items, summary: summarizeDirectTaxes(items) };
+  }
+
+  private async saveTax(route: Route, current: DirectTax | null): Promise<void> {
+    const req = route.request();
+    const personId = req.headers()["x-person-id"];
+    if (!this.people.some((p) => p.id === personId)) {
+      return route.fulfill({ status: 400, json: { error: "person_unknown" } });
+    }
+    const result = validateDirectTaxInput(req.postDataJSON());
+    if (!result.ok) {
+      return route.fulfill({ status: 400, json: { error: "validation", fields: result.fields } });
+    }
+    const input = result.value;
+    if (input.payer !== JOINT_PAYER && !this.people.some((p) => p.id === input.payer)) {
+      return route.fulfill({
+        status: 400,
+        json: { error: "validation", fields: { payer: "Escolha quem pagou." } },
+      });
+    }
+    if (current) {
+      const stored = this.directTaxes.find((t) => t.id === current.id)!;
+      Object.assign(stored, input, {
+        totalCents: directTaxTotal(input),
+        updatedAt: new Date().toISOString(),
+      });
+      const { deleted: _deleted, ...t } = stored;
+      return route.fulfill({ json: t });
+    }
+    const created = this.addTax({ ...input, createdByUserId: personId! });
     return route.fulfill({ status: 201, json: created });
   }
 }

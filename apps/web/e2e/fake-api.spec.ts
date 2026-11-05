@@ -59,3 +59,60 @@ test("simulador da API de compras segue o contrato (criar, listar, duplicada, ed
   expect(api.purchases).toHaveLength(1);
   expect(api.active()).toHaveLength(0);
 });
+
+test("simulador da API de tributos diretos segue o contrato (criar, listar, filtrar, editar, excluir)", async ({
+  page,
+}) => {
+  const api = await mockApi(page);
+  await page.goto("/");
+
+  const call = (method: string, url: string, body?: unknown) =>
+    page.evaluate(
+      async ([m, u, b, person]) => {
+        const res = await fetch(u, {
+          method: m,
+          headers: { "content-type": "application/json", "x-person-id": person },
+          body: b === undefined ? undefined : JSON.stringify(b),
+        });
+        return { status: res.status, json: res.status === 204 ? null : await res.json() };
+      },
+      [method, url, body, USUARIO_A.id] as const,
+    );
+
+  const body = {
+    taxType: "ipva",
+    sphere: "estadual",
+    paymentDocument: "dae",
+    referencePeriod: "2026-09-01",
+    paymentDate: "2026-10-15",
+    principalCents: 100000,
+    fineCents: 2000,
+    interestCents: 500,
+    description: "IPVA carro — 2ª parcela",
+    payer: USUARIO_A.id,
+  };
+
+  const created = await call("POST", "/api/direct-taxes", { ...body, totalCents: 1 });
+  expect(created.status).toBe(201);
+  expect(created.json.totalCents).toBe(102500);
+
+  const invalid = await call("POST", "/api/direct-taxes", { ...body, principalCents: 0 });
+  expect(invalid.status).toBe(400);
+
+  const october = await call("GET", "/api/direct-taxes?from=2026-10-01&to=2026-10-31&q=IPVA");
+  expect(october.json.summary).toEqual({
+    count: 1,
+    principalCents: 100000,
+    fineInterestCents: 2500,
+    totalCents: 102500,
+  });
+  expect((await call("GET", "/api/direct-taxes?sphere=federal")).json.items).toHaveLength(0);
+
+  const edited = await call("PUT", `/api/direct-taxes/${created.json.id}`, { ...body, fineCents: null });
+  expect(edited.json.totalCents).toBe(100500);
+
+  expect((await call("DELETE", `/api/direct-taxes/${created.json.id}`)).status).toBe(204);
+  expect((await call("GET", `/api/direct-taxes/${created.json.id}`)).status).toBe(404);
+  expect(api.directTaxes).toHaveLength(1);
+  expect(api.activeTaxes()).toHaveLength(0);
+});
