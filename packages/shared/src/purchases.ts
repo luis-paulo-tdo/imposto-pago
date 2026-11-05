@@ -8,7 +8,7 @@ import {
   normalizeAccessKey,
   normalizeCnpj,
 } from "./documents.js";
-import { MAX_CENTS } from "./money.js";
+import { centsField as cents, optionalText } from "./fields.js";
 import { payerSchema } from "./payer.js";
 
 /** Compras (spec 002). Valores sempre em centavos inteiros; tributo nulo = "não informado" (P5). */
@@ -33,26 +33,6 @@ export const TAX_SOURCE_LABELS: Record<TaxSource, string> = {
 };
 
 export const TAX_EXCEEDS_TOTAL = "Tributos não podem ser maiores que o valor da compra";
-
-const cents = z
-  .number({ error: "Valor inválido" })
-  .int({ error: "Valor inválido" })
-  .min(0, { error: "Valor inválido" })
-  .max(MAX_CENTS, { error: "Valor muito alto" });
-
-/** Texto opcional: espaços nas pontas saem e vazio vira `null`. */
-function optionalText(max: number) {
-  return z
-    .string()
-    .nullish()
-    .transform((v) => {
-      const t = v?.trim() ?? "";
-      return t === "" ? null : t;
-    })
-    .refine((v) => v === null || v.length <= max, {
-      error: `Use no máximo ${max} caracteres.`,
-    });
-}
 
 /** Corpo de criação/edição de uma compra, como chega na API (antes da regra dos tributos). */
 export const purchaseInputSchema = z.object({
