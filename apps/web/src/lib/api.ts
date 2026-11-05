@@ -1,10 +1,15 @@
 import {
   categorySchema,
+  directTaxListSchema,
+  directTaxSchema,
   merchantListSchema,
   personSchema,
   purchaseListSchema,
   purchaseSchema,
   type Category,
+  type DirectTax,
+  type DirectTaxInputRaw,
+  type DirectTaxList,
   type Person,
   type Purchase,
   type PurchaseInputRaw,
@@ -92,4 +97,43 @@ export async function savePurchase(body: PurchaseInputRaw, id?: string): Promise
 
 export async function deletePurchase(id: string): Promise<void> {
   await apiFetch(`/api/purchases/${id}`, { method: "DELETE" });
+}
+
+export interface DirectTaxFilters {
+  from?: string;
+  to?: string;
+  person?: string;
+  type?: string;
+  sphere?: string;
+  q?: string;
+}
+
+export async function fetchDirectTaxes(filters: DirectTaxFilters): Promise<DirectTaxList> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) {
+      params.set(key, value);
+    }
+  }
+  const query = params.toString();
+  const res = await apiFetch(`/api/direct-taxes${query ? `?${query}` : ""}`);
+  return directTaxListSchema.parse(await res.json());
+}
+
+export async function fetchDirectTax(id: string): Promise<DirectTax> {
+  const res = await apiFetch(`/api/direct-taxes/${id}`);
+  return directTaxSchema.parse(await res.json());
+}
+
+/** Cria (sem `id`) ou edita (com `id`) um tributo direto. */
+export async function saveDirectTax(body: DirectTaxInputRaw, id?: string): Promise<DirectTax> {
+  const res = await apiFetch(id ? `/api/direct-taxes/${id}` : "/api/direct-taxes", {
+    method: id ? "PUT" : "POST",
+    body: JSON.stringify(body),
+  });
+  return directTaxSchema.parse(await res.json());
+}
+
+export async function deleteDirectTax(id: string): Promise<void> {
+  await apiFetch(`/api/direct-taxes/${id}`, { method: "DELETE" });
 }
