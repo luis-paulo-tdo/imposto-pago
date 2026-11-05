@@ -80,7 +80,8 @@ imposto-pago/
 | GET | `/purchases?from&to&person&category&q` (lista + `summary`) · GET `/purchases/:id` | 002 |
 | POST | `/purchases` · PUT/DELETE `/purchases/:id` (exigem `X-Person-Id`) | 002 |
 | GET | `/categories` (ativas) · `/merchants` (nomes já usados, para sugestão) | 002 |
-| GET/POST | `/direct-taxes` · GET/PUT/DELETE `/direct-taxes/:id` | 003 |
+| GET | `/direct-taxes?from&to&person&type&sphere&q` (lista + `summary`) · GET `/direct-taxes/:id` | 003 |
+| POST | `/direct-taxes` · PUT/DELETE `/direct-taxes/:id` (exigem `X-Person-Id`) | 003 |
 | GET | `/dashboard/summary?from&to&person` · `/dashboard/monthly` | 004 |
 | POST/PUT | `/categories` (gestão) | 005 |
 | GET | `/export/purchases.csv` · `/export/direct-taxes.csv` | 005 |
@@ -90,13 +91,25 @@ Compras (`apps/api/src/routes/purchases.ts` → `services/purchases.ts`):
   compra inexistente ou excluída → 404; chave de acesso repetida → 409 `duplicate_access_key` com `existingId`.
 - `DELETE` é lógico (preenche `deleted_at`) e devolve 204. A busca `q` usa `ILIKE` com escape de `%`/`_`.
 
+Tributos diretos (`apps/api/src/routes/directTaxes.ts` → `services/directTaxes.ts`):
+- Período (`from`/`to`) sobre a **data de pagamento**; filtro inválido → 400 `invalid_filter`; corpo inválido → 400
+  com `fields`; inexistente ou excluído → 404. `DELETE` lógico, 204. O total vem da coluna gerada do banco.
+- Peças comuns às duas: `services/errors.ts` (`DomainError`, `NOT_FOUND`, `sendDomainError`),
+  `requireHousehold` em `services/household.ts` e `likePattern` em `services/search.ts` (escapa `%`, `_` e `\`).
+
 ## Telas (web, React Router — `apps/web/src/App.tsx`)
 | Rota | Tela | Spec |
 |---|---|---|
-| `/` | Início (atalhos) | 001/002 |
+| `/` | Início (atalhos de compras e tributos) | 001/002/003 |
 | `/compras` | Lista com filtros na URL (padrão: mês atual), três valores por compra e totais | 002 |
 | `/compras/nova` | Formulário de compra | 002 |
 | `/compras/:id` | Edição e exclusão (com confirmação) | 002 |
+| `/tributos` | Lista com filtros na URL (padrão: mês atual pela data de pagamento; pessoa, tipo, esfera, busca) e totais (principal, multa + juros, total) | 003 |
+| `/tributos/novo` | Formulário de tributo direto: sugestões pelo tipo, total ao vivo, "Mais detalhes" | 003 |
+| `/tributos/:id` | Edição e exclusão (com confirmação) | 003 |
+
+Cabeçalho: navegação "Início · Compras · Tributos" e botão "Nova compra". No celular (< 640 px) os links ficam mais
+juntos e o botão da pessoa e o "Nova compra" têm 128 px (144 px no desktop), sempre iguais entre si, para caber em 360 px (D-27).
 | `*` | Volta para `/` | 002 |
 
 ## Rede local no Windows
@@ -117,7 +130,7 @@ Compras (`apps/api/src/routes/purchases.ts` → `services/purchases.ts`):
 - Os testes de integração sobem um **Postgres descartável via Testcontainers** (precisa do Docker no ar);
   não dependem do `docker-compose.yml` de produção, que mantém o banco fechado.
 - **e2e** do frontend com Playwright (`npm run test:e2e`), servindo o build com o preview do Vite, **sem API**:
-  `apps/web/e2e/fixtures.ts` simula as rotas com `page.route` e uma API de compras em memória (`FakeApi`).
+  `apps/web/e2e/fixtures.ts` simula as rotas com `page.route` e uma API de compras e de tributos diretos em memória (`FakeApi`).
 
 ## Desenvolvimento no Windows
 - Node.js e Git instalados no Windows; Postgres de desenvolvimento roda no Docker.

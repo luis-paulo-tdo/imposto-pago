@@ -82,36 +82,46 @@ Regras:
 - Categoria arquivada e pessoa inativa não são aceitas em compra nova; na edição, continuam válidas só se já
   eram as da própria compra.
 
-## direct_taxes (tributos diretos)
+## direct_taxes (tributos diretos — spec 003, migração `0003_tributos_diretos`)
 | coluna | tipo | regra |
 |---|---|---|
-| id | uuid PK | |
-| household_id | uuid FK | |
+| id | uuid PK | default `gen_random_uuid()` |
+| household_id | uuid FK households | not null |
 | paid_by_user_id | uuid FK users null | ver "Quem pagou" abaixo |
 | paid_by_joint | boolean | default false — "Casa (conjunto)" |
 | created_by_user_id | uuid FK users | not null (pessoa do `X-Person-Id`) |
-| tax_type | enum (ver abaixo) | |
-| sphere | enum `federal, estadual, municipal` | sugerido pelo tipo |
-| payment_document | enum `darf, das, gps, dae, dam, boleto, carne, debito_automatico, retido_na_fonte, outro` | |
-| revenue_code | text null | |
-| reference_period | date null | primeiro dia do mês de competência |
-| payment_date | date | base dos relatórios |
+| tax_type | enum `direct_tax_type` (ver abaixo) | not null |
+| sphere | enum `tax_sphere`: `federal, estadual, municipal` | not null; **sugerida** pelo tipo no formulário, a API aceita qualquer uma (R2) |
+| payment_document | enum `payment_document`: `darf, das, gps, dae, dam, boleto, carne, debito_automatico, retido_na_fonte, outro` | not null; IRRF/INSS sugerem `retido_na_fonte` (R5) |
+| revenue_code | text null | até 20 caracteres (shared); ex.: 0211, 4600 |
+| reference_period | date null | competência, **sempre dia 1** do mês (tela `mm/aaaa`); informativa (R4) |
+| payment_date | date | not null — **base dos relatórios** (regime de caixa) |
 | principal_cents | integer | > 0 |
-| fine_cents | integer | default 0 |
-| interest_cents | integer | default 0 |
-| total_cents | integer | coluna gerada = principal + multa + juros |
-| description | text null | |
-| notes | text null | |
-| deleted_at | timestamptz null | |
+| fine_cents | integer | not null, default 0, ≥ 0; vazio na entrada vira 0 (CA-003-03) |
+| interest_cents | integer | not null, default 0, ≥ 0; idem |
+| total_cents | integer | **coluna gerada** `STORED` = principal + multa + juros; nunca vem da entrada (R3) |
+| description | text null | até 200 caracteres (shared); ex.: "IPVA carro — 2ª parcela" (R6: parcelas são lançamentos separados) |
+| notes | text null | até 1000 caracteres (shared) |
+| created_at, updated_at | timestamptz | default now() |
+| deleted_at | timestamptz null | exclusão lógica |
 
-`tax_type` e esfera sugerida:
+CHECKs no banco: `direct_taxes_paid_by_check` (quem pagou), `direct_taxes_principal_positive`,
+`direct_taxes_fine_non_negative`, `direct_taxes_interest_non_negative`, `direct_taxes_reference_period_first_day`.
+O shared recusa principal + multa + juros acima do limite do `integer` ("Valor muito alto"), para a coluna gerada
+não estourar. Valores sempre ≥ 0: restituição de IR fica fora da v0.1 (backlog).
+
+`tax_type` e esfera sugerida (`suggestedSphere`, no shared):
 | tax_type | esfera |
 |---|---|
 | irpf, irpf_carne_leao, ir_ganho_capital, ir_renda_variavel, irrf, inss, irpj, csll, pis, cofins | federal |
-| das | federal (unificado; ver decisão D-06) |
+| das | federal (unificado; decisão D-06, confirmada na spec 003) |
 | ipva, itcmd | estadual |
 | iptu, itbi, iss | municipal |
-| taxas_licenciamento, outro | escolher |
+| taxas_licenciamento, outro | sem sugestão — o usuário escolhe |
+
+Regras:
+- Lista padrão pela data de pagamento; a busca `q` olha descrição e observações.
+- Pessoa inativa não é aceita em lançamento novo; na edição continua válida só se já era a do lançamento.
 
 ## Quem pagou (convenção da spec 001, aplicada em purchases e direct_taxes)
 - Uma pessoa **ou** a casa em conjunto (conta compartilhada), nunca os dois:
