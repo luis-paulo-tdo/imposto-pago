@@ -1,14 +1,45 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import {
+  DIRECT_TAX_TYPES,
+  isIsoDate,
+  JOINT_PAYER,
+  TAX_SPHERES,
+} from "@imposto-pago/shared";
 import type { Db } from "../db/client.js";
-import { createDirectTax, getDirectTax } from "../services/directTaxes.js";
+import { createDirectTax, getDirectTax, listDirectTaxes } from "../services/directTaxes.js";
 import { sendDomainError } from "../services/errors.js";
 
 const idParams = z.object({ id: z.uuid() });
 
+const isoDate = z.string().refine(isIsoDate);
+const listQuery = z
+  .object({
+    from: isoDate.optional(),
+    to: isoDate.optional(),
+    person: z.union([z.literal(JOINT_PAYER), z.uuid()]).optional(),
+    type: z.enum(DIRECT_TAX_TYPES).optional(),
+    sphere: z.enum(TAX_SPHERES).optional(),
+    q: z.string().trim().max(100).optional(),
+  })
+  .refine((f) => !f.from || !f.to || f.from <= f.to);
+
 /** Tributos diretos (spec 003). Escrita exige a pessoa atual (`X-Person-Id`). */
 export async function directTaxRoutes(app: FastifyInstance, opts: { db: Db }): Promise<void> {
   const { db } = opts;
+
+  app.get("/api/direct-taxes", async (req, reply) => {
+    const query = listQuery.safeParse(req.query);
+    if (!query.success) {
+      return reply.code(400).send({ error: "invalid_filter" });
+    }
+    const { q, ...rest } = query.data;
+    try {
+      return await listDirectTaxes(db, { ...rest, q: q || undefined });
+    } catch (err) {
+      return sendDomainError(reply, err);
+    }
+  });
 
   app.get("/api/direct-taxes/:id", async (req, reply) => {
     const params = idParams.safeParse(req.params);

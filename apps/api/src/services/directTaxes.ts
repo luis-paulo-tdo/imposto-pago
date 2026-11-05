@@ -1,15 +1,20 @@
 import {
   JOINT_PAYER,
+  summarizeDirectTaxes,
   validateDirectTaxInput,
   type DirectTax,
   type DirectTaxFieldErrors,
   type DirectTaxInput,
+  type DirectTaxList,
+  type DirectTaxType,
+  type TaxSphere,
 } from "@imposto-pago/shared";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, isNull, lte, or, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { directTaxes, users } from "../db/schema.js";
 import { DomainError } from "./errors.js";
 import { requireHousehold } from "./household.js";
+import { likePattern } from "./search.js";
 
 type Row = typeof directTaxes.$inferSelect;
 
@@ -113,4 +118,53 @@ export async function createDirectTax(
     .values({ ...toColumns(input), householdId, createdByUserId })
     .returning();
   return toDto(row!);
+}
+
+export interface DirectTaxFilters {
+  /** Período sobre a data de pagamento (regime de caixa — R4). */
+  from?: string;
+  to?: string;
+  /** uuid da pessoa ou "joint" ("Casa (conjunto)"). */
+  person?: string;
+  type?: DirectTaxType;
+  sphere?: TaxSphere;
+  /** Busca em descrição e observações, sem diferenciar maiúsculas (R8). */
+  q?: string;
+}
+
+/**
+ * Tributos diretos ativos da casa com os filtros, do pagamento mais recente para o mais
+ * antigo, e os totais do resultado (CA-003-05, CA-003-06).
+ */
+export async function listDirectTaxes(db: Db, filters: DirectTaxFilters): Promise<DirectTaxList> {
+  const householdId = await requireHousehold(db);
+  const conditions: SQL[] = [eq(directTaxes.householdId, householdId), isNull(directTaxes.deletedAt)];
+  if (filters.from) {
+    conditions.push(gte(directTaxes.paymentDate, filters.from));
+  }
+  if (filters.to) {
+    conditions.push(lte(directTaxes.paymentDate, filters.to));
+  }
+  if (filters.person === JOINT_PAYER) {
+    conditions.push(eq(directTaxes.paidByJoint, true));
+  } else if (filters.person) {
+    conditions.push(eq(directTaxes.paidByUserId, filters.person));
+  }
+  if (filters.type) {
+    conditions.push(eq(directTaxes.taxType, filters.type));
+  }
+  if (filters.sphere) {
+    conditions.push(eq(directTaxes.sphere, filters.sphere));
+  }
+  if (filters.q) {
+    const pattern = likePattern(filters.q);
+    conditions.push(or(ilike(directTaxes.description, pattern), ilike(directTaxes.notes, pattern))!);
+  }
+  const rows = await db
+    .select()
+    .from(directTaxes)
+    .where(and(...conditions))
+    .orderBy(desc(directTaxes.paymentDate), desc(directTaxes.createdAt));
+  const items = rows.map(toDto);
+  return { items, summary: summarizeDirectTaxes(items) };
 }
