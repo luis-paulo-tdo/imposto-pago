@@ -1,3 +1,5 @@
+import type { ValidationResult } from "./people.js";
+
 /**
  * Datas de calendário (P5): trafegam como "aaaa-mm-dd", sem hora nem fuso; na tela, "dd/mm/aaaa".
  * "Hoje" é sempre o dia em America/Sao_Paulo.
@@ -47,4 +49,33 @@ export function monthRange(iso: string): { from: string; to: string } {
   const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const mm = String(m).padStart(2, "0");
   return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(lastDay).padStart(2, "0")}` };
+}
+
+export const INVALID_MONTH_YEAR = "Competência inválida (use mm/aaaa).";
+
+/**
+ * Competência digitada como "mm/aaaa" (aceita "9/2026") → primeiro dia do mês, "2026-09-01".
+ * Ano sempre com 4 dígitos; mês de 1 a 12.
+ */
+export function parseMonthYear(raw: string): ValidationResult<string> {
+  const match = /^(\d{1,2})\/(\d{4})$/.exec(raw.trim());
+  const month = match ? Number(match[1]) : 0;
+  if (!match || month < 1 || month > 12) {
+    return { ok: false, error: INVALID_MONTH_YEAR };
+  }
+  return { ok: true, value: `${match[2]}-${String(month).padStart(2, "0")}-01` };
+}
+
+/** Competência guardada (primeiro dia do mês, "aaaa-mm-01")? */
+export function isMonthStart(value: string): boolean {
+  return isIsoDate(value) && value.endsWith("-01");
+}
+
+/** "2026-09-01" → "09/2026". */
+export function formatMonthYear(iso: string): string {
+  if (!isMonthStart(iso)) {
+    throw new Error(`Competência inválida: ${iso}`);
+  }
+  const [y, m] = iso.split("-");
+  return `${m}/${y}`;
 }
