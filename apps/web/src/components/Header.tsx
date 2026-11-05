@@ -8,17 +8,20 @@ interface Props {
   onChoose: (id: string) => void;
 }
 
-/** Mesmo tamanho para o botão da pessoa e o "Nova compra", alinhados à direita. */
-const actionSize = "h-10 w-36 shrink-0 justify-center rounded-lg px-3 text-sm";
+/**
+ * Mesmo tamanho para o botão da pessoa e o "Nova compra", alinhados à direita. No celular
+ * ficam um pouco menores para "Início · Compras · Tributos" caberem em 360 px (spec 003).
+ */
+const actionSize = "h-10 w-32 sm:w-36 shrink-0 justify-center rounded-lg px-3 text-sm";
 
 function navClass({ isActive }: { isActive: boolean }): string {
-  return `shrink-0 rounded-lg px-3 py-2 ${
+  return `shrink-0 rounded-lg px-2 py-2 sm:px-3 ${
     isActive ? "bg-slate-100 font-medium text-slate-900" : "text-slate-600 hover:bg-slate-50"
   }`;
 }
 
 /**
- * Cabeçalho com a pessoa atual sempre visível (spec 001, R4) e a navegação (spec 002).
+ * Cabeçalho com a pessoa atual sempre visível (spec 001, R4) e a navegação (specs 002 e 003).
  * Tocar no nome abre a lista das outras pessoas; escolher troca na hora (CA-001-03).
  */
 export function Header({ person, people, onChoose }: Props) {
@@ -104,6 +107,9 @@ export function Header({ person, people, onChoose }: Props) {
         </NavLink>
         <NavLink to="/compras" end className={navClass}>
           Compras
+        </NavLink>
+        <NavLink to="/tributos" end className={navClass}>
+          Tributos
         </NavLink>
         <Link
           to="/compras/nova"

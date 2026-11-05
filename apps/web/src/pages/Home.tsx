@@ -44,6 +44,18 @@ export function Home() {
         >
           Ver compras
         </Link>
+        <Link
+          to="/tributos/novo"
+          className="rounded-xl bg-slate-900 px-6 py-4 text-center text-lg font-medium text-white hover:bg-slate-700"
+        >
+          Lançar tributo
+        </Link>
+        <Link
+          to="/tributos"
+          className="rounded-xl border border-slate-300 px-6 py-4 text-center text-lg text-slate-900 hover:bg-slate-50"
+        >
+          Ver tributos
+        </Link>
       </div>
       <p className="mt-6 text-sm text-slate-500" data-testid="status">
         {statusText}

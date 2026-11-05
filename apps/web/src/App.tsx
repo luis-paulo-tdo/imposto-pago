@@ -3,6 +3,8 @@ import { Header } from "./components/Header";
 import { CurrentPersonProvider } from "./lib/currentPerson";
 import { useCurrentPerson } from "./lib/useCurrentPerson";
 import { ChoosePerson } from "./pages/ChoosePerson";
+import { DirectTaxForm } from "./pages/DirectTaxForm";
+import { DirectTaxList } from "./pages/DirectTaxList";
 import { Home } from "./pages/Home";
 import { PurchaseForm } from "./pages/PurchaseForm";
 import { PurchaseList } from "./pages/PurchaseList";
@@ -41,6 +43,9 @@ export function App() {
         <Route path="/compras" element={<PurchaseList />} />
         <Route path="/compras/nova" element={<PurchaseForm />} />
         <Route path="/compras/:id" element={<PurchaseForm />} />
+        <Route path="/tributos" element={<DirectTaxList />} />
+        <Route path="/tributos/novo" element={<DirectTaxForm />} />
+        <Route path="/tributos/:id" element={<DirectTaxForm />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </CurrentPersonProvider>
