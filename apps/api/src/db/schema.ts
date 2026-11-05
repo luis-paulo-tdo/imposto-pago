@@ -1,5 +1,11 @@
 import { sql } from "drizzle-orm";
-import { DOCUMENT_TYPES, TAX_SOURCES } from "@imposto-pago/shared";
+import {
+  DIRECT_TAX_TYPES,
+  DOCUMENT_TYPES,
+  PAYMENT_DOCUMENTS,
+  TAX_SOURCES,
+  TAX_SPHERES,
+} from "@imposto-pago/shared";
 import {
   boolean,
   char,
@@ -143,5 +149,62 @@ export const purchases = pgTable(
     uniqueIndex("purchases_household_access_key_unique")
       .on(t.householdId, t.accessKey)
       .where(sql`${t.accessKey} is not null and ${t.deletedAt} is null`),
+  ],
+);
+
+/** Enums de tributos diretos (spec 003) — mesmos valores do `packages/shared`. */
+export const directTaxType = pgEnum("direct_tax_type", DIRECT_TAX_TYPES);
+export const taxSphere = pgEnum("tax_sphere", TAX_SPHERES);
+export const paymentDocument = pgEnum("payment_document", PAYMENT_DOCUMENTS);
+
+/**
+ * Tributos diretos (spec 003): guias pagas e retenções. Total = principal + multa + juros,
+ * calculado pelo próprio banco (coluna gerada — R3). Relatórios pela data de pagamento (R4);
+ * a competência é informativa e fica sempre no dia 1 do mês. Exclusão lógica (P7).
+ */
+export const directTaxes = pgTable(
+  "direct_taxes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    householdId: uuid("household_id")
+      .notNull()
+      .references(() => households.id),
+    paidByUserId: uuid("paid_by_user_id").references(() => users.id),
+    paidByJoint: boolean("paid_by_joint").notNull().default(false),
+    createdByUserId: uuid("created_by_user_id")
+      .notNull()
+      .references(() => users.id),
+    taxType: directTaxType("tax_type").notNull(),
+    sphere: taxSphere("sphere").notNull(),
+    paymentDocument: paymentDocument("payment_document").notNull(),
+    revenueCode: text("revenue_code"),
+    referencePeriod: date("reference_period", { mode: "string" }),
+    paymentDate: date("payment_date", { mode: "string" }).notNull(),
+    principalCents: integer("principal_cents").notNull(),
+    fineCents: integer("fine_cents").notNull().default(0),
+    interestCents: integer("interest_cents").notNull().default(0),
+    totalCents: integer("total_cents")
+      .notNull()
+      .generatedAlwaysAs(sql`principal_cents + fine_cents + interest_cents`),
+    description: text("description"),
+    notes: text("notes"),
+    ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "direct_taxes_paid_by_check",
+      sql`(${t.paidByJoint} and ${t.paidByUserId} is null) or (not ${t.paidByJoint} and ${t.paidByUserId} is not null)`,
+    ),
+    check("direct_taxes_principal_positive", sql`${t.principalCents} > 0`),
+    check("direct_taxes_fine_non_negative", sql`${t.fineCents} >= 0`),
+    check("direct_taxes_interest_non_negative", sql`${t.interestCents} >= 0`),
+    check(
+      "direct_taxes_reference_period_first_day",
+      sql`${t.referencePeriod} is null or extract(day from ${t.referencePeriod}) = 1`,
+    ),
+    index("direct_taxes_household_payment_date_idx")
+      .on(t.householdId, t.paymentDate)
+      .where(sql`${t.deletedAt} is null`),
   ],
 );

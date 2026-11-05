@@ -135,7 +135,7 @@ Nenhuma. Tudo cabe na stack atual (Drizzle já suporta coluna gerada com `genera
 | CA-003-06 (filtros período, pessoa, tipo, esfera e busca) | Integração: cada filtro isolado e combinados, `person=joint`, `q="ipva"` em descrição e em observações (maiúsculas ignoradas, `%` literal), ordem; filtro inválido → 400; e2e: filtros na URL | api, `apps/web/e2e/direct-tax-list.spec.ts` |
 | CA-003-07 (editar e excluir como nas compras) | Integração: PUT reflete na lista e no `summary`; DELETE → some da lista/totais e a linha segue com `deleted_at`; 404 depois; e2e: edição e diálogo de confirmação | `apps/api/test/direct-taxes-edit.test.ts`, `apps/web/e2e/direct-tax-edit.spec.ts` |
 
-Também: teste de schema da migração (colunas, CHECKs, coluna gerada, índice) em `apps/api/test/schema.test.ts`;
+Também: teste de schema da migração (colunas, CHECKs, coluna gerada, índice) em `apps/api/test/direct-taxes-schema.test.ts`;
 e2e em 360 px sem rolagem horizontal e com `inputmode` nos valores (padrão P9, como CA-002-11).
 
 - O e2e segue sem API real: `FakeApi` (`apps/web/e2e/fixtures.ts`) ganha tributos diretos em memória
