@@ -12,17 +12,19 @@ import {
   type PaymentDocument,
   type TaxSphere,
 } from "@imposto-pago/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Field, inputClass } from "../components/Field";
 import { PayerSelect } from "../components/PayerSelect";
-import { ApiError, saveDirectTax } from "../lib/api";
+import { ApiError, deleteDirectTax, fetchDirectTax, saveDirectTax } from "../lib/api";
 import { useCurrentPersonContext } from "../lib/currentPerson";
 import {
   buildDirectTaxBody,
   DIRECT_TAX_DETAIL_FIELDS,
   emptyDirectTaxForm,
+  formFromDirectTax,
   liveTotal,
   maskMonthYear,
   withTaxType,
@@ -30,18 +32,46 @@ import {
   type DirectTaxFormState,
 } from "../lib/directTaxForm";
 
-/** Rota `/tributos/novo`. */
+/** Rota `/tributos/novo` (formulário vazio) ou `/tributos/:id` (edição do lançamento salvo). */
 export function DirectTaxForm() {
+  const { id } = useParams();
   const { person } = useCurrentPersonContext();
-  return <DirectTaxFormView initial={emptyDirectTaxForm(todayInSaoPaulo(), person.id)} />;
+  const tax = useQuery({
+    queryKey: ["direct-tax", id],
+    queryFn: () => fetchDirectTax(id!),
+    enabled: id !== undefined,
+    retry: false,
+  });
+
+  if (id === undefined) {
+    return <DirectTaxFormView initial={emptyDirectTaxForm(todayInSaoPaulo(), person.id)} />;
+  }
+  if (tax.isPending) {
+    return <p className="p-6 text-slate-600">Carregando…</p>;
+  }
+  if (tax.isError) {
+    return (
+      <main className="mx-auto max-w-xl p-4">
+        <h1 className="text-xl font-bold text-slate-900">Tributo não encontrado</h1>
+        <p className="mt-2 text-slate-700">Ele pode ter sido excluído.</p>
+        <Link to="/tributos" className="mt-4 inline-block font-medium underline">
+          Voltar para os tributos
+        </Link>
+      </main>
+    );
+  }
+  // Abrir a edição não reaplica sugestões: o formulário vem como foi salvo.
+  return <DirectTaxFormView key={id} taxId={id} initial={formFromDirectTax(tax.data)} />;
 }
 
 interface ViewProps {
   initial: DirectTaxFormState;
+  /** Presente na edição. */
+  taxId?: string;
 }
 
 /** Formulário de tributo direto (spec 003): guia paga ou retenção, com multa e juros à parte. */
-function DirectTaxFormView({ initial }: ViewProps) {
+function DirectTaxFormView({ initial, taxId }: ViewProps) {
   const { person, people } = useCurrentPersonContext();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -49,16 +79,14 @@ function DirectTaxFormView({ initial }: ViewProps) {
   const [form, setForm] = useState<DirectTaxFormState>(initial);
   const [errors, setErrors] = useState<DirectTaxFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(() =>
     DIRECT_TAX_DETAIL_FIELDS.some((f) => initial[f].trim() !== ""),
   );
 
   const save = useMutation({
-    mutationFn: (body: DirectTaxInputRaw) => saveDirectTax(body),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["direct-taxes"] });
-      navigate("/tributos");
-    },
+    mutationFn: (body: DirectTaxInputRaw) => saveDirectTax(body, taxId),
+    onSuccess: afterChange,
     onError: (err) => {
       if (err instanceof ApiError && err.body.fields) {
         showErrors(err.body.fields as DirectTaxFormErrors);
@@ -67,6 +95,24 @@ function DirectTaxFormView({ initial }: ViewProps) {
       }
     },
   });
+
+  // Exclusão lógica com confirmação (CA-003-07, como CA-002-10).
+  const remove = useMutation({
+    mutationFn: () => deleteDirectTax(taxId!),
+    onSuccess: afterChange,
+    onError: () => {
+      setConfirmDelete(false);
+      setFormError("Não foi possível excluir. Tente de novo.");
+    },
+  });
+
+  async function afterChange() {
+    await queryClient.invalidateQueries({ queryKey: ["direct-taxes"] });
+    if (taxId) {
+      queryClient.removeQueries({ queryKey: ["direct-tax", taxId] });
+    }
+    navigate("/tributos");
+  }
 
   function showErrors(next: DirectTaxFormErrors) {
     setErrors(next);
@@ -118,7 +164,7 @@ function DirectTaxFormView({ initial }: ViewProps) {
 
   return (
     <main className="mx-auto max-w-xl p-4">
-      <h1 className="text-xl font-bold text-slate-900">Novo tributo</h1>
+      <h1 className="text-xl font-bold text-slate-900">{taxId ? "Editar tributo" : "Novo tributo"}</h1>
       <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
         <Field label="Tipo de tributo" error={errors.taxType}>
           {(a) => (
@@ -313,7 +359,27 @@ function DirectTaxFormView({ initial }: ViewProps) {
             Cancelar
           </button>
         </div>
+
+        {taxId && (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="self-start rounded-lg px-2 py-2 font-medium text-red-700 hover:bg-red-50"
+          >
+            Excluir tributo
+          </button>
+        )}
       </form>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Excluir este tributo?"
+        message="Ele some da lista e dos totais. O registro continua guardado no banco."
+        confirmLabel="Excluir"
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate()}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </main>
   );
 }
