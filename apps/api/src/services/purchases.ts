@@ -10,23 +10,12 @@ import {
 import { and, desc, eq, gte, ilike, isNull, lte, ne, or, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { categories, purchases, users } from "../db/schema.js";
-import { findHousehold } from "./household.js";
+import { DomainError, NOT_FOUND } from "./errors.js";
+import { requireHousehold } from "./household.js";
+import { likePattern } from "./search.js";
 
-/** Erro de negócio com o status e o corpo que a rota devolve. */
-export class PurchaseError extends Error {
-  constructor(
-    readonly status: number,
-    readonly body: Record<string, unknown>,
-  ) {
-    super(String(body.error));
-  }
-
-  static validation(fields: FieldErrors): PurchaseError {
-    return new PurchaseError(400, { error: "validation", fields });
-  }
-}
-
-export const NOT_FOUND = new PurchaseError(404, { error: "not_found" });
+/** Erros das compras: mesma classe dos demais lançamentos (`services/errors.ts`). */
+export { DomainError as PurchaseError, NOT_FOUND };
 
 type Row = typeof purchases.$inferSelect;
 
@@ -59,14 +48,6 @@ function toDto(row: Row, categoryName: string): Purchase {
   };
 }
 
-async function requireHousehold(db: Db): Promise<string> {
-  const house = await findHousehold(db);
-  if (!house) {
-    throw new PurchaseError(409, { error: "household_missing" });
-  }
-  return house.id;
-}
-
 /** Compra ativa (não excluída) da casa, ou `null`. */
 export async function getPurchase(db: Db, id: string): Promise<Purchase | null> {
   const householdId = await requireHousehold(db);
@@ -94,7 +75,7 @@ export async function preparePurchase(
 ): Promise<PurchaseInput> {
   const result = validatePurchaseInput(body);
   if (!result.ok) {
-    throw PurchaseError.validation(result.fields);
+    throw DomainError.validation(result.fields);
   }
   const input = result.value;
   const fields: FieldErrors = {};
@@ -119,13 +100,13 @@ export async function preparePurchase(
   }
 
   if (Object.keys(fields).length > 0) {
-    throw PurchaseError.validation(fields);
+    throw DomainError.validation(fields);
   }
 
   if (input.accessKey !== null) {
     const existingId = await findActiveByAccessKey(db, householdId, input.accessKey, currentId);
     if (existingId) {
-      throw new PurchaseError(409, { error: "duplicate_access_key", existingId });
+      throw new DomainError(409, { error: "duplicate_access_key", existingId });
     }
   }
   return input;
@@ -190,7 +171,7 @@ export async function rethrowDuplicate(
   if (code === UNIQUE_VIOLATION && accessKey !== null) {
     const existingId = await findActiveByAccessKey(db, householdId, accessKey, currentId);
     if (existingId) {
-      throw new PurchaseError(409, { error: "duplicate_access_key", existingId });
+      throw new DomainError(409, { error: "duplicate_access_key", existingId });
     }
   }
   throw err;
@@ -220,11 +201,6 @@ export interface PurchaseFilters {
   person?: string;
   category?: string;
   q?: string;
-}
-
-/** Escapa `%`, `_` e `\` para a busca por texto com ILIKE. */
-function likePattern(text: string): string {
-  return `%${text.replace(/[\%_]/g, (c) => `\${c}`)}%`;
 }
 
 /**

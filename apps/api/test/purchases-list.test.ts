@@ -113,6 +113,31 @@ describe("GET /api/purchases", () => {
     expect(names(await list("?q=%25"))).toEqual([]);
   });
 
+  it("CA-002-08: busca trata % e _ como texto, não como curinga", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/purchases",
+      headers: { "x-person-id": house.personA },
+      payload: {
+        purchaseDate: "2026-10-10",
+        merchantName: "Loja 50% off",
+        documentType: "recibo",
+        totalCents: 1000,
+        taxTotalCents: null,
+        taxFederalCents: null,
+        taxStateCents: null,
+        taxMunicipalCents: null,
+        taxSource: "desconhecido",
+        categoryId: house.categories["Outros"],
+        payer: house.personA,
+        notes: null,
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(names(await list("?q=50%25"))).toEqual(["Loja 50% off"]);
+    expect(names(await list("?q=50_"))).toEqual([]);
+  });
+
   it("CA-002-08: filtros combinados", async () => {
     expect(
       names(await list(`?from=2026-10-01&to=2026-11-30&person=${house.personA}&q=mercado`)),
