@@ -148,4 +148,67 @@ test.describe("painel na tela inicial", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test.describe("divisões", () => {
+    const rows = (page: Page, block: string) =>
+      page.getByRole("region", { name: block, exact: true }).getByTestId("breakdown-row");
+
+    test("CA-004-03: por esfera — federal 12,00, estadual 1.018,00, municipal e sem esfera zerados", async ({ page }) => {
+      await open(page);
+      await expect(rows(page, "Por esfera")).toHaveText([
+        "FederalR$ 12,00",
+        "EstadualR$ 1.018,00",
+        "MunicipalR$ 0,00",
+        "Embutido sem esferaR$ 0,00",
+      ]);
+    });
+
+    test("CA-004-08: compra só com o total de tributos aparece em \"Embutido sem esfera\"", async ({ page }) => {
+      await open(page, "/", (api) => {
+        massa(api);
+        api.add({ purchaseDate: dia1, totalCents: 2000, taxTotalCents: 400 });
+      });
+      await expect(rows(page, "Por esfera").last()).toHaveText("Embutido sem esferaR$ 4,00");
+    });
+
+    test("CA-004-10: por pessoa — A, B com compra sem tributo e Casa (conjunto) zerada", async ({ page }) => {
+      await open(page);
+      await expect(rows(page, "Por pessoa")).toHaveText([
+        "Usuário AImpostos R$ 1.030,00Gasto R$ 100,00",
+        "Usuário BImpostos R$ 0,00Gasto R$ 50,00 · 1 compra sem tributo informado",
+        "Casa (conjunto)Impostos R$ 0,00Gasto R$ 0,00",
+      ]);
+    });
+
+    test("CA-004-11: por categoria — Mercado 100/30; Restaurante não informado", async ({ page }) => {
+      await open(page);
+      await expect(rows(page, "Por categoria")).toHaveText([
+        "MercadoImpostos R$ 30,00Gasto R$ 100,00",
+        "RestauranteImpostos não informadoGasto R$ 50,00",
+      ]);
+    });
+
+    test("CA-004-12: por tipo de tributo — IPVA 1.000,00 e multas e juros à parte", async ({ page }) => {
+      await open(page);
+      await expect(rows(page, "Por tipo de tributo")).toHaveText([
+        "IPVAR$ 1.000,00",
+        "Multas e juros (à parte)R$ 25,00",
+      ]);
+    });
+
+    test("CA-004-07: compra excluída sai de todos os números do painel", async ({ page }) => {
+      const api = await open(page);
+      await expect(page.getByTestId("purchases")).toHaveText("R$ 150,00");
+      const mercado = api.active().find((p) => p.categoryName === "Mercado")!;
+      await page.goto(`/compras/${mercado.id}`);
+      await page.getByRole("button", { name: "Excluir compra" }).click();
+      await page.getByRole("dialog", { name: "Excluir esta compra?" }).getByRole("button", { name: "Excluir" }).click();
+      await expect(page).toHaveURL(/\/compras$/);
+      await page.getByRole("link", { name: "Início" }).click();
+      await expect(page.getByTestId("purchases")).toHaveText("R$ 50,00");
+      await expect(page.getByTestId("embedded-tax")).toHaveText("R$ 0,00");
+      await expect(rows(page, "Por esfera").first()).toHaveText("FederalR$ 0,00");
+      await expect(rows(page, "Por categoria")).toHaveText(["RestauranteImpostos não informadoGasto R$ 50,00"]);
+    });
+  });
 });

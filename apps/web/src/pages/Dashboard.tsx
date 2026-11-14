@@ -10,6 +10,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { DashboardBreakdowns } from "../components/DashboardBreakdowns";
 import { Field, inputClass } from "../components/Field";
 import { fetchDashboard } from "../lib/api";
 import { useCurrentPersonContext } from "../lib/currentPerson";
@@ -213,6 +214,8 @@ function DashboardBody({ data }: { data: DashboardData }) {
           hint={`${formatBRL(totals.totalTaxCents)} de ${formatBRL(totals.outOfPocketCents)} (compras, tributos, multas e juros)`}
         />
       </section>
+
+      <DashboardBreakdowns data={data} />
     </>
   );
 }
