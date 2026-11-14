@@ -11,3 +11,4 @@ export * from "./documents.js";
 export * from "./dates.js";
 export * from "./purchases.js";
 export * from "./directTaxes.js";
+export * from "./dashboard.js";
