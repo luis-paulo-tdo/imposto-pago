@@ -1,6 +1,8 @@
 import type { Page, Route } from "@playwright/test";
 import {
+  computeDashboard,
   directTaxSchema,
+  isIsoDate,
   directTaxTotal,
   JOINT_PAYER,
   purchaseSchema,
@@ -142,6 +144,9 @@ export class FakeApi {
     if (path === "/api/merchants") {
       return route.fulfill({ json: [...new Set(this.active().map((p) => p.merchantName))] });
     }
+    if (path === "/api/dashboard") {
+      return this.dashboard(route, url.searchParams);
+    }
     if (path === "/api/direct-taxes" || path.startsWith("/api/direct-taxes/")) {
       return this.handleDirectTaxes(route, url);
     }
@@ -168,6 +173,27 @@ export class FakeApi {
       return route.fulfill({ status: 204, body: "" });
     }
     return route.fulfill({ status: 404, json: { error: "not found" } });
+  }
+
+  /** Painel (spec 004): mesma função do shared que a API real usa, sobre os dados em memória. */
+  private dashboard(route: Route, params: URLSearchParams) {
+    const from = params.get("from") ?? "";
+    const to = params.get("to") ?? "";
+    const person = params.get("person");
+    if (!isIsoDate(from) || !isIsoDate(to) || from > to) {
+      return route.fulfill({ status: 400, json: { error: "invalid_filter" } });
+    }
+    const filter = { from, to, ...(person ? { person } : {}) };
+    return route.fulfill({
+      json: computeDashboard({
+        purchases: this.list(new URLSearchParams(filter)).items,
+        directTaxes: this.listTaxes(new URLSearchParams(filter)).items,
+        people: this.people.map((p) => ({ ...p, active: true })),
+        from,
+        to,
+        today: todayInSaoPaulo(),
+      }),
+    });
   }
 
   private list(params: URLSearchParams) {

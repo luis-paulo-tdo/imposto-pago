@@ -1,5 +1,6 @@
 import {
   categorySchema,
+  dashboardSchema,
   directTaxListSchema,
   directTaxSchema,
   merchantListSchema,
@@ -7,6 +8,7 @@ import {
   purchaseListSchema,
   purchaseSchema,
   type Category,
+  type Dashboard,
   type DirectTax,
   type DirectTaxInputRaw,
   type DirectTaxList,
@@ -136,4 +138,20 @@ export async function saveDirectTax(body: DirectTaxInputRaw, id?: string): Promi
 
 export async function deleteDirectTax(id: string): Promise<void> {
   await apiFetch(`/api/direct-taxes/${id}`, { method: "DELETE" });
+}
+
+export interface DashboardFilters {
+  from: string;
+  to: string;
+  person?: string;
+}
+
+/** Painel do período (spec 004). */
+export async function fetchDashboard(filters: DashboardFilters): Promise<Dashboard> {
+  const params = new URLSearchParams({ from: filters.from, to: filters.to });
+  if (filters.person) {
+    params.set("person", filters.person);
+  }
+  const res = await apiFetch(`/api/dashboard?${params.toString()}`);
+  return dashboardSchema.parse(await res.json());
 }

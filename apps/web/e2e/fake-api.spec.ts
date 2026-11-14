@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { categoriaId, mockApi, USUARIO_A } from "./fixtures";
+import { categoriaId, mockApi, USUARIO_A, USUARIO_B } from "./fixtures";
 
 /** Fumaça do simulador: garante que ele segue o contrato antes de as telas dependerem dele. */
 test("simulador da API de compras segue o contrato (criar, listar, duplicada, editar, excluir)", async ({
@@ -115,4 +115,28 @@ test("simulador da API de tributos diretos segue o contrato (criar, listar, filt
   expect((await call("GET", `/api/direct-taxes/${created.json.id}`)).status).toBe(404);
   expect(api.directTaxes).toHaveLength(1);
   expect(api.activeTaxes()).toHaveLength(0);
+});
+
+test("simulador do painel segue o contrato (filtros, excluídos, erro de filtro)", async ({ page }) => {
+  const api = await mockApi(page);
+  await page.goto("/");
+  const get = (url: string) =>
+    page.evaluate(async (u) => {
+      const res = await fetch(u);
+      return { status: res.status, json: await res.json() };
+    }, url);
+
+  api.add({ purchaseDate: "2026-10-05", totalCents: 10000, taxTotalCents: 3000 });
+  const excluida = api.add({ purchaseDate: "2026-10-06", totalCents: 9999, taxTotalCents: 999 });
+  api.purchases.find((p) => p.id === excluida.id)!.deleted = true;
+  api.addTax({ paymentDate: "2026-10-10", principalCents: 100000, fineCents: 2000, interestCents: 500, payer: USUARIO_B.id });
+
+  const all = await get("/api/dashboard?from=2026-10-01&to=2026-10-31");
+  expect(all.status).toBe(200);
+  expect(all.json.totals).toMatchObject({ purchasesCents: 10000, embeddedTaxCents: 3000, directTaxCents: 100000, finesInterestCents: 2500 });
+
+  const soA = await get(`/api/dashboard?from=2026-10-01&to=2026-10-31&person=${USUARIO_A.id}`);
+  expect(soA.json.totals).toMatchObject({ purchasesCents: 10000, directTaxCents: 0 });
+
+  expect((await get("/api/dashboard?from=2026-10-31&to=2026-10-01")).status).toBe(400);
 });
