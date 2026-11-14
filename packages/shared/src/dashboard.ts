@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { Payer } from "./payer.js";
-import type { DirectTaxType, TaxSphere } from "./directTaxes.js";
+import { JOINT_PAYER, JOINT_PAYER_LABEL, payerSchema, type Payer } from "./payer.js";
+import { DIRECT_TAX_TYPES, type DirectTaxType, type TaxSphere } from "./directTaxes.js";
 
 /**
  * Cálculos do painel (spec 004; fórmulas em `docs/modelo-de-dados.md`, "Cálculos do painel").
@@ -67,6 +67,45 @@ export const dashboardTotalsSchema = z.object({
 
 export type DashboardTotals = z.infer<typeof dashboardTotalsSchema>;
 
+export const dashboardSphereSchema = z.object({
+  /** Esferas informadas nas compras + principal dos tributos diretos da esfera. */
+  federalCents: cents,
+  estadualCents: cents,
+  municipalCents: cents,
+  /** Tributo de compras sem nenhuma esfera informada (CA-004-08). */
+  embeddedNoSphereCents: cents,
+});
+
+export const dashboardPersonSchema = z.object({
+  payer: payerSchema,
+  name: z.string(),
+  purchasesCents: cents,
+  /** Embutidos informados + principal dos tributos diretos. */
+  taxCents: cents,
+  untaxedCount: cents,
+});
+
+export const dashboardCategorySchema = z.object({
+  categoryId: z.string(),
+  name: z.string(),
+  purchasesCents: cents,
+  /** Soma só dos tributos informados. */
+  taxCents: cents,
+  taxedCount: cents,
+  untaxedCount: cents,
+});
+
+export const dashboardTaxTypeSchema = z.object({
+  taxType: z.enum(DIRECT_TAX_TYPES),
+  /** Só o principal; multas e juros ficam em `totals.finesInterestCents` (R3). */
+  principalCents: cents,
+});
+
+export type DashboardSphere = z.infer<typeof dashboardSphereSchema>;
+export type DashboardPerson = z.infer<typeof dashboardPersonSchema>;
+export type DashboardCategory = z.infer<typeof dashboardCategorySchema>;
+export type DashboardTaxType = z.infer<typeof dashboardTaxTypeSchema>;
+
 export const dashboardSchema = z.object({
   from: z.string(),
   to: z.string(),
@@ -75,6 +114,13 @@ export const dashboardSchema = z.object({
   consumptionLoad: z.number().nullable(),
   /** Total de impostos ÷ tudo o que saiu do bolso (R8), com 1 casa; `null` sem base. */
   outOfPocketShare: z.number().nullable(),
+  bySphere: dashboardSphereSchema,
+  /** Pessoas ativas sempre, inativas só com lançamento no período, e "Casa (conjunto)" por último. */
+  byPerson: z.array(dashboardPersonSchema),
+  /** Só compras (tributos diretos não têm categoria — R9), do maior gasto para o menor. */
+  byCategory: z.array(dashboardCategorySchema),
+  /** Só tributos diretos (R9), do maior principal para o menor. */
+  byTaxType: z.array(dashboardTaxTypeSchema),
 });
 
 export type Dashboard = z.infer<typeof dashboardSchema>;
@@ -118,6 +164,115 @@ function computeTotals(input: DashboardInput): { totals: DashboardTotals; taxedP
   };
 }
 
+function computeBySphere(input: DashboardInput): DashboardSphere {
+  const bySphere: Record<TaxSphere, number> = { federal: 0, estadual: 0, municipal: 0 };
+  let embeddedNoSphereCents = 0;
+  for (const p of input.purchases) {
+    if (p.taxTotalCents === null) {
+      continue;
+    }
+    const spheres = [p.taxFederalCents, p.taxStateCents, p.taxMunicipalCents];
+    if (spheres.every((v) => v === null)) {
+      embeddedNoSphereCents += p.taxTotalCents;
+      continue;
+    }
+    bySphere.federal += p.taxFederalCents ?? 0;
+    bySphere.estadual += p.taxStateCents ?? 0;
+    bySphere.municipal += p.taxMunicipalCents ?? 0;
+  }
+  for (const t of input.directTaxes) {
+    bySphere[t.sphere] += t.principalCents;
+  }
+  return {
+    federalCents: bySphere.federal,
+    estadualCents: bySphere.estadual,
+    municipalCents: bySphere.municipal,
+    embeddedNoSphereCents,
+  };
+}
+
+const byName = new Intl.Collator("pt-BR", { sensitivity: "base" });
+
+function computeByPerson(input: DashboardInput): DashboardPerson[] {
+  const rows = new Map<Payer, DashboardPerson>();
+  const row = (payer: Payer, name: string) => {
+    let r = rows.get(payer);
+    if (!r) {
+      r = { payer, name, purchasesCents: 0, taxCents: 0, untaxedCount: 0 };
+      rows.set(payer, r);
+    }
+    return r;
+  };
+  const nameOf = (payer: Payer) =>
+    payer === JOINT_PAYER
+      ? JOINT_PAYER_LABEL
+      : (input.people.find((p) => p.id === payer)?.name ?? "Pessoa removida");
+  for (const p of input.purchases) {
+    const r = row(p.payer, nameOf(p.payer));
+    r.purchasesCents += p.totalCents;
+    if (p.taxTotalCents === null) {
+      r.untaxedCount++;
+    } else {
+      r.taxCents += p.taxTotalCents;
+    }
+  }
+  for (const t of input.directTaxes) {
+    row(t.payer, nameOf(t.payer)).taxCents += t.principalCents;
+  }
+  for (const person of input.people) {
+    if (person.active) {
+      row(person.id, person.name);
+    }
+  }
+  const joint = row(JOINT_PAYER, JOINT_PAYER_LABEL);
+  const people = [...rows.values()]
+    .filter((r) => r.payer !== JOINT_PAYER)
+    .sort((a, b) => byName.compare(a.name, b.name));
+  return [...people, joint];
+}
+
+function computeByCategory(input: DashboardInput): DashboardCategory[] {
+  const rows = new Map<string, DashboardCategory>();
+  for (const p of input.purchases) {
+    let r = rows.get(p.categoryId);
+    if (!r) {
+      r = {
+        categoryId: p.categoryId,
+        name: p.categoryName,
+        purchasesCents: 0,
+        taxCents: 0,
+        taxedCount: 0,
+        untaxedCount: 0,
+      };
+      rows.set(p.categoryId, r);
+    }
+    r.purchasesCents += p.totalCents;
+    if (p.taxTotalCents === null) {
+      r.untaxedCount++;
+    } else {
+      r.taxCents += p.taxTotalCents;
+      r.taxedCount++;
+    }
+  }
+  return [...rows.values()].sort(
+    (a, b) => b.purchasesCents - a.purchasesCents || byName.compare(a.name, b.name),
+  );
+}
+
+function computeByTaxType(input: DashboardInput): DashboardTaxType[] {
+  const rows = new Map<DirectTaxType, DashboardTaxType>();
+  for (const t of input.directTaxes) {
+    const r = rows.get(t.taxType) ?? { taxType: t.taxType, principalCents: 0 };
+    r.principalCents += t.principalCents;
+    rows.set(t.taxType, r);
+  }
+  return [...rows.values()].sort(
+    (a, b) =>
+      b.principalCents - a.principalCents ||
+      DIRECT_TAX_TYPES.indexOf(a.taxType) - DIRECT_TAX_TYPES.indexOf(b.taxType),
+  );
+}
+
 /** Todos os números do painel para um período (e pessoa, já filtrados na entrada). */
 export function computeDashboard(input: DashboardInput): Dashboard {
   const { totals, taxedPurchasesCents } = computeTotals(input);
@@ -127,5 +282,9 @@ export function computeDashboard(input: DashboardInput): Dashboard {
     totals,
     consumptionLoad: percentOf(totals.embeddedTaxCents, taxedPurchasesCents),
     outOfPocketShare: percentOf(totals.totalTaxCents, totals.outOfPocketCents),
+    bySphere: computeBySphere(input),
+    byPerson: computeByPerson(input),
+    byCategory: computeByCategory(input),
+    byTaxType: computeByTaxType(input),
   };
 }

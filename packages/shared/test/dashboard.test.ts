@@ -113,6 +113,79 @@ describe("computeDashboard — totais e indicadores", () => {
   });
 });
 
+describe("computeDashboard — divisões", () => {
+  it("CA-004-03: por esfera — federal 12,00, estadual 1.018,00, municipal 0, sem esfera 0", () => {
+    expect(computeDashboard(input()).bySphere).toEqual({
+      federalCents: 1200,
+      estadualCents: 101800,
+      municipalCents: 0,
+      embeddedNoSphereCents: 0,
+    });
+  });
+
+  it("CA-004-08: compra só com o total de tributos vai para \"embutido sem esfera\"", () => {
+    const soTotal = purchase({ totalCents: 2000, taxTotalCents: 400 });
+    const d = computeDashboard(input({ purchases: [compraA, compraB, soTotal] }));
+    expect(d.bySphere).toEqual({
+      federalCents: 1200,
+      estadualCents: 101800,
+      municipalCents: 0,
+      embeddedNoSphereCents: 400,
+    });
+  });
+
+  it("CA-004-10: por pessoa — A 100/1.030; B 50/0 com 1 sem tributo; conjunto zerado", () => {
+    expect(computeDashboard(input()).byPerson).toEqual([
+      { payer: A, name: "Usuário A", purchasesCents: 10000, taxCents: 103000, untaxedCount: 0 },
+      { payer: B, name: "Usuário B", purchasesCents: 5000, taxCents: 0, untaxedCount: 1 },
+      { payer: "joint", name: "Casa (conjunto)", purchasesCents: 0, taxCents: 0, untaxedCount: 0 },
+    ]);
+  });
+
+  it("CA-004-13: compra D em \"Casa (conjunto)\" fica só no conjunto; A não muda", () => {
+    const compraD = purchase({ totalCents: 4000, taxTotalCents: 400, payer: "joint" });
+    const rows = computeDashboard(input({ purchases: [compraA, compraB, compraD] })).byPerson;
+    expect(rows.find((r) => r.payer === "joint")).toMatchObject({ purchasesCents: 4000, taxCents: 400 });
+    expect(rows.find((r) => r.payer === A)).toMatchObject({ purchasesCents: 10000, taxCents: 103000 });
+  });
+
+  it("pessoa inativa aparece só se tiver lançamento no período", () => {
+    const people = [
+      { id: A, name: "Usuário A", active: true },
+      { id: B, name: "Usuário B", active: false },
+    ];
+    const comB = computeDashboard(input({ people })).byPerson.map((r) => r.name);
+    expect(comB).toEqual(["Usuário A", "Usuário B", "Casa (conjunto)"]);
+    const semB = computeDashboard(input({ people, purchases: [compraA] })).byPerson.map((r) => r.name);
+    expect(semB).toEqual(["Usuário A", "Casa (conjunto)"]);
+  });
+
+  it("CA-004-11: por categoria — Mercado 100/30; Restaurante 50 sem tributo informado", () => {
+    expect(computeDashboard(input()).byCategory).toEqual([
+      { categoryId: MERCADO, name: "Mercado", purchasesCents: 10000, taxCents: 3000, taxedCount: 1, untaxedCount: 0 },
+      { categoryId: RESTAURANTE, name: "Restaurante", purchasesCents: 5000, taxCents: 0, taxedCount: 0, untaxedCount: 1 },
+    ]);
+  });
+
+  it("CA-004-12: por tipo de tributo — IPVA 1.000; multas e juros 25 à parte", () => {
+    const d = computeDashboard(input());
+    expect(d.byTaxType).toEqual([{ taxType: "ipva", principalCents: 100000 }]);
+    expect(d.totals.finesInterestCents).toBe(2500);
+  });
+
+  it("CA-004-06: período vazio — esferas zeradas, pessoas e conjunto com zero, sem categorias nem tipos", () => {
+    const d = computeDashboard(input({ purchases: [], directTaxes: [] }));
+    expect(d.bySphere).toEqual({ federalCents: 0, estadualCents: 0, municipalCents: 0, embeddedNoSphereCents: 0 });
+    expect(d.byPerson.map((r) => [r.name, r.purchasesCents, r.taxCents])).toEqual([
+      ["Usuário A", 0, 0],
+      ["Usuário B", 0, 0],
+      ["Casa (conjunto)", 0, 0],
+    ]);
+    expect(d.byCategory).toEqual([]);
+    expect(d.byTaxType).toEqual([]);
+  });
+});
+
 describe("percentOf", () => {
   it("arredonda para 1 casa e devolve nulo sem base", () => {
     expect(percentOf(3000, 10000)).toBe(30);
