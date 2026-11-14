@@ -79,3 +79,87 @@ export function formatMonthYear(iso: string): string {
   const [y, m] = iso.split("-");
   return `${m}/${y}`;
 }
+
+/** Períodos prontos do painel (spec 004, R4). */
+export const PERIOD_PRESETS = ["este_mes", "mes_anterior", "este_ano", "ano_anterior"] as const;
+export type PeriodPreset = (typeof PERIOD_PRESETS)[number];
+export const PERIOD_PRESET_LABELS: Record<PeriodPreset, string> = {
+  este_mes: "Este mês",
+  mes_anterior: "Mês anterior",
+  este_ano: "Este ano",
+  ano_anterior: "Ano anterior",
+};
+
+/** Intervalo `{ from, to }` de um período pronto, a partir de hoje ("aaaa-mm-dd", em São Paulo). */
+export function periodPreset(preset: PeriodPreset, today: string): { from: string; to: string } {
+  if (!isIsoDate(today)) {
+    throw new Error(`Data inválida: ${today}`);
+  }
+  const [y, m] = today.split("-").map(Number) as [number, number];
+  switch (preset) {
+    case "este_mes":
+      return monthRange(today);
+    case "mes_anterior":
+      return m === 1
+        ? monthRange(`${y - 1}-12-01`)
+        : monthRange(`${y}-${String(m - 1).padStart(2, "0")}-01`);
+    case "este_ano":
+      return { from: `${y}-01-01`, to: `${y}-12-31` };
+    case "ano_anterior":
+      return { from: `${y - 1}-01-01`, to: `${y - 1}-12-31` };
+  }
+}
+
+/**
+ * Meses ("aaaa-mm") de `from` até o menor entre `to` e o mês de hoje (o gráfico não mostra
+ * meses futuros — CA-004-05). Vazio se o período começa depois do mês atual.
+ */
+export function monthsInRange(from: string, to: string, today: string): string[] {
+  for (const d of [from, to, today]) {
+    if (!isIsoDate(d)) {
+      throw new Error(`Data inválida: ${d}`);
+    }
+  }
+  const last = to.slice(0, 7) < today.slice(0, 7) ? to.slice(0, 7) : today.slice(0, 7);
+  const months: string[] = [];
+  let [y, m] = from.split("-").map(Number) as [number, number];
+  for (;;) {
+    const key = `${y}-${String(m).padStart(2, "0")}`;
+    if (key > last) {
+      return months;
+    }
+    months.push(key);
+    m++;
+    if (m === 13) {
+      m = 1;
+      y++;
+    }
+  }
+}
+
+const MONTH_SHORT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MONTH_LONG = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+];
+
+function splitMonth(month: string): [number, number] {
+  const match = /^(\d{4})-(\d{2})$/.exec(month);
+  const m = match ? Number(match[2]) : 0;
+  if (!match || m < 1 || m > 12) {
+    throw new Error(`Mês inválido: ${month}`);
+  }
+  return [Number(match[1]), m];
+}
+
+/** "2026-10" → "out/2026". */
+export function formatMonthShort(month: string): string {
+  const [y, m] = splitMonth(month);
+  return `${MONTH_SHORT[m - 1]}/${y}`;
+}
+
+/** "2026-10" → "outubro/2026". */
+export function formatMonthLong(month: string): string {
+  const [y, m] = splitMonth(month);
+  return `${MONTH_LONG[m - 1]}/${y}`;
+}

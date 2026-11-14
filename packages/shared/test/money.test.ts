@@ -70,4 +70,10 @@ describe("formatPercent", () => {
     expect(formatPercent(0)).toBe("0,00%");
     expect(formatPercent(100)).toBe("100,00%");
   });
+
+  it("CA-004-02 / CA-004-09: com 1 casa, como no painel", () => {
+    expect(formatPercent(30, 1)).toBe("30,0%");
+    expect(formatPercent(87.7, 1)).toBe("87,7%");
+    expect(formatPercent(31.45)).toBe("31,45%");
+  });
 });

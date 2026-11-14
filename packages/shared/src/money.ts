@@ -10,10 +10,6 @@ const brl = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 });
 
-const percent = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 /** Formata um valor em centavos inteiros como moeda brasileira: 3145 → "R$ 31,45". */
 export function formatBRL(cents: number): string {
@@ -31,9 +27,13 @@ export function formatBRLInput(cents: number): string {
   return brl.format(cents / 100);
 }
 
-/** Porcentagem já calculada, com duas casas: 31.45 → "31,45%". */
-export function formatPercent(value: number): string {
-  return `${percent.format(value)}%`;
+/** Porcentagem já calculada, com `digits` casas (padrão 2): 31.45 → "31,45%"; (30, 1) → "30,0%". */
+export function formatPercent(value: number, digits = 2): string {
+  const format = new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return `${format.format(value)}%`;
 }
 
 // Formato brasileiro: milhares com ponto (opcional, em grupos de 3) e até 2 casas decimais com vírgula.

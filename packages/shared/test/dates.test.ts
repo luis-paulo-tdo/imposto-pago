@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDateBR,
+  formatMonthLong,
+  formatMonthShort,
   formatMonthYear,
   INVALID_MONTH_YEAR,
   isIsoDate,
   isMonthStart,
   monthRange,
+  monthsInRange,
   parseMonthYear,
+  PERIOD_PRESET_LABELS,
+  PERIOD_PRESETS,
+  periodPreset,
   todayInSaoPaulo,
 } from "../src/index.js";
 
@@ -65,5 +71,60 @@ describe("parseMonthYear / formatMonthYear (competência)", () => {
     expect(isMonthStart("2026-09-15")).toBe(false);
     expect(isMonthStart("2026-13-01")).toBe(false);
     expect(() => formatMonthYear("2026-09-15")).toThrow();
+  });
+});
+
+describe("periodPreset (spec 004, R4)", () => {
+  it("este mês e mês anterior", () => {
+    expect(periodPreset("este_mes", "2026-11-14")).toEqual({ from: "2026-11-01", to: "2026-11-30" });
+    expect(periodPreset("mes_anterior", "2026-11-14")).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+    expect(periodPreset("mes_anterior", "2026-03-31")).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+  });
+
+  it("mês anterior a janeiro é dezembro do ano anterior", () => {
+    expect(periodPreset("mes_anterior", "2027-01-05")).toEqual({ from: "2026-12-01", to: "2026-12-31" });
+  });
+
+  it("este ano e ano anterior", () => {
+    expect(periodPreset("este_ano", "2026-11-14")).toEqual({ from: "2026-01-01", to: "2026-12-31" });
+    expect(periodPreset("ano_anterior", "2027-01-05")).toEqual({ from: "2026-01-01", to: "2026-12-31" });
+  });
+
+  it("todos os períodos prontos têm rótulo em português", () => {
+    expect(PERIOD_PRESETS.map((p) => PERIOD_PRESET_LABELS[p])).toEqual([
+      "Este mês",
+      "Mês anterior",
+      "Este ano",
+      "Ano anterior",
+    ]);
+  });
+});
+
+describe("monthsInRange", () => {
+  it("CA-004-05: este ano vai de janeiro até o mês atual", () => {
+    expect(monthsInRange("2026-01-01", "2026-12-31", "2026-11-14")).toEqual([
+      "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+      "2026-07", "2026-08", "2026-09", "2026-10", "2026-11",
+    ]);
+  });
+
+  it("período passado inteiro, atravessando a virada do ano", () => {
+    expect(monthsInRange("2025-11-15", "2026-02-10", "2026-11-14")).toEqual([
+      "2025-11", "2025-12", "2026-01", "2026-02",
+    ]);
+  });
+
+  it("um mês só; e vazio se o período começa no futuro", () => {
+    expect(monthsInRange("2026-10-01", "2026-10-31", "2026-11-14")).toEqual(["2026-10"]);
+    expect(monthsInRange("2027-01-01", "2027-12-31", "2026-11-14")).toEqual([]);
+  });
+});
+
+describe("formatMonthShort / formatMonthLong", () => {
+  it("rótulos do gráfico", () => {
+    expect(formatMonthShort("2026-10")).toBe("out/2026");
+    expect(formatMonthShort("2027-01")).toBe("jan/2027");
+    expect(formatMonthLong("2026-03")).toBe("março/2026");
+    expect(() => formatMonthShort("2026-13")).toThrow();
   });
 });
