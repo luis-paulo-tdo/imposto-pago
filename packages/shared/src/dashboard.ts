@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { monthsInRange } from "./dates.js";
 import { JOINT_PAYER, JOINT_PAYER_LABEL, payerSchema, type Payer } from "./payer.js";
 import { DIRECT_TAX_TYPES, type DirectTaxType, type TaxSphere } from "./directTaxes.js";
 
@@ -101,6 +102,18 @@ export const dashboardTaxTypeSchema = z.object({
   principalCents: cents,
 });
 
+export const dashboardMonthSchema = z.object({
+  /** "aaaa-mm". */
+  month: z.string(),
+  purchasesCents: cents,
+  embeddedTaxCents: cents,
+  directTaxCents: cents,
+  finesInterestCents: cents,
+  /** Altura da coluna do gráfico: compras + principal + multas e juros (P-1 do plano). */
+  outOfPocketCents: cents,
+});
+
+export type DashboardMonth = z.infer<typeof dashboardMonthSchema>;
 export type DashboardSphere = z.infer<typeof dashboardSphereSchema>;
 export type DashboardPerson = z.infer<typeof dashboardPersonSchema>;
 export type DashboardCategory = z.infer<typeof dashboardCategorySchema>;
@@ -121,6 +134,8 @@ export const dashboardSchema = z.object({
   byCategory: z.array(dashboardCategorySchema),
   /** Só tributos diretos (R9), do maior principal para o menor. */
   byTaxType: z.array(dashboardTaxTypeSchema),
+  /** Uma linha por mês do período, até o mês atual (CA-004-05). */
+  monthly: z.array(dashboardMonthSchema),
 });
 
 export type Dashboard = z.infer<typeof dashboardSchema>;
@@ -273,6 +288,40 @@ function computeByTaxType(input: DashboardInput): DashboardTaxType[] {
   );
 }
 
+/** Série mensal em regime de caixa: compra pela data da compra, tributo pela data de pagamento. */
+function computeMonthly(input: DashboardInput): DashboardMonth[] {
+  const rows = new Map<string, DashboardMonth>(
+    monthsInRange(input.from, input.to, input.today).map((month) => [
+      month,
+      {
+        month,
+        purchasesCents: 0,
+        embeddedTaxCents: 0,
+        directTaxCents: 0,
+        finesInterestCents: 0,
+        outOfPocketCents: 0,
+      },
+    ]),
+  );
+  for (const p of input.purchases) {
+    const r = rows.get(p.purchaseDate.slice(0, 7));
+    if (r) {
+      r.purchasesCents += p.totalCents;
+      r.embeddedTaxCents += p.taxTotalCents ?? 0;
+      r.outOfPocketCents += p.totalCents;
+    }
+  }
+  for (const t of input.directTaxes) {
+    const r = rows.get(t.paymentDate.slice(0, 7));
+    if (r) {
+      r.directTaxCents += t.principalCents;
+      r.finesInterestCents += t.fineCents + t.interestCents;
+      r.outOfPocketCents += t.principalCents + t.fineCents + t.interestCents;
+    }
+  }
+  return [...rows.values()];
+}
+
 /** Todos os números do painel para um período (e pessoa, já filtrados na entrada). */
 export function computeDashboard(input: DashboardInput): Dashboard {
   const { totals, taxedPurchasesCents } = computeTotals(input);
@@ -286,5 +335,6 @@ export function computeDashboard(input: DashboardInput): Dashboard {
     byPerson: computeByPerson(input),
     byCategory: computeByCategory(input),
     byTaxType: computeByTaxType(input),
+    monthly: computeMonthly(input),
   };
 }

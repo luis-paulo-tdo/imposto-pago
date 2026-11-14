@@ -186,6 +186,51 @@ describe("computeDashboard — divisões", () => {
   });
 });
 
+describe("computeDashboard — série mensal", () => {
+  const esteAno = { from: "2026-01-01", to: "2026-12-31", today: "2026-11-14" };
+
+  it("CA-004-05: este ano tem um mês por linha até o mês atual; outubro com 1.175 = 30 + 1.000 + 145", () => {
+    const { monthly } = computeDashboard(input(esteAno));
+    expect(monthly.map((m) => m.month)).toEqual([
+      "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+      "2026-07", "2026-08", "2026-09", "2026-10", "2026-11",
+    ]);
+    const outubro = monthly.find((m) => m.month === "2026-10")!;
+    expect(outubro).toEqual({
+      month: "2026-10",
+      purchasesCents: 15000,
+      embeddedTaxCents: 3000,
+      directTaxCents: 100000,
+      finesInterestCents: 2500,
+      outOfPocketCents: 117500,
+    });
+    const restante = outubro.outOfPocketCents - outubro.embeddedTaxCents - outubro.directTaxCents;
+    expect(restante).toBe(14500);
+  });
+
+  it("CA-004-05: meses sem lançamento aparecem zerados", () => {
+    const { monthly } = computeDashboard(input(esteAno));
+    expect(monthly.find((m) => m.month === "2026-03")).toEqual({
+      month: "2026-03",
+      purchasesCents: 0,
+      embeddedTaxCents: 0,
+      directTaxCents: 0,
+      finesInterestCents: 0,
+      outOfPocketCents: 0,
+    });
+  });
+
+  it("regime de caixa: compra pela data da compra, tributo pela data de pagamento", () => {
+    const compraSet = purchase({ purchaseDate: "2026-09-30", totalCents: 1000, taxTotalCents: 100 });
+    const tributoNov = { ...tributoC, paymentDate: "2026-11-01", fineCents: 0, interestCents: 0 };
+    const { monthly } = computeDashboard(
+      input({ ...esteAno, purchases: [compraSet], directTaxes: [tributoNov] }),
+    );
+    expect(monthly.find((m) => m.month === "2026-09")).toMatchObject({ purchasesCents: 1000, embeddedTaxCents: 100 });
+    expect(monthly.find((m) => m.month === "2026-11")).toMatchObject({ directTaxCents: 100000 });
+  });
+});
+
 describe("percentOf", () => {
   it("arredonda para 1 casa e devolve nulo sem base", () => {
     expect(percentOf(3000, 10000)).toBe(30);
