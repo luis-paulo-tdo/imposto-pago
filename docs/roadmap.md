@@ -11,7 +11,7 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 | 3 | [001 — Pessoas da casa](../specs/archive/001-pessoas-da-casa/spec.md) | 000 | Concluída |
 | 4 | [002 — Compras](../specs/archive/002-compras/spec.md) | 001 | Concluída |
 | 5 | [003 — Tributos diretos](../specs/archive/003-tributos-diretos/spec.md) | 001 | Concluída |
-| 6 | [004 — Painel](../specs/changes/004-painel/spec.md) | 002, 003 | Planejada |
+| 6 | [004 — Painel](../specs/changes/004-painel/spec.md) | 002, 003 | Em implementação |
 | 7 | [005 — Categorias e exportação](../specs/changes/005-categorias-e-exportacao/spec.md) | 002, 003 | Rascunho |
 
 A spec 006 vem cedo de propósito: com acesso pela rede e backup prontos, os usuários testam desde as primeiras telas

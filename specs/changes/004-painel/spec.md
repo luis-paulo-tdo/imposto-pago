@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Planejada |
+| Status | Em implementação |
 | Depende de | 002, 003 |
 | Última atualização | 2026-11-14 |
 
@@ -87,3 +87,4 @@ Massa de teste (outubro/2026):
 | 2026-11-14 | Q2 ("saiu do bolso" = todo dinheiro lançado) e Q3 (gráfico com impostos empilhados) respondidas |
 | 2026-11-14 | Aprovada pelo usuário; status → Aprovada |
 | 2026-11-14 | Planejamento: gráfico mensal com coluna = tudo o que saiu do bolso e impostos empilhados na base (P-1 do plano, CA-004-05 detalhado); plano aprovado; status → Planejada |
+| 2026-11-14 | Tarefas (`tasks.md`, T1–T11) aprovadas pelo usuário; início da implementação; status → Em implementação |
