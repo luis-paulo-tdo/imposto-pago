@@ -5,7 +5,7 @@ import { useCurrentPerson } from "./lib/useCurrentPerson";
 import { ChoosePerson } from "./pages/ChoosePerson";
 import { DirectTaxForm } from "./pages/DirectTaxForm";
 import { DirectTaxList } from "./pages/DirectTaxList";
-import { Home } from "./pages/Home";
+import { Dashboard } from "./pages/Dashboard";
 import { PurchaseForm } from "./pages/PurchaseForm";
 import { PurchaseList } from "./pages/PurchaseList";
 
@@ -39,7 +39,7 @@ export function App() {
     <CurrentPersonProvider value={{ person: state.person, people: state.people }}>
       <Header person={state.person} people={state.people} onChoose={state.choose} />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Dashboard />} />
         <Route path="/compras" element={<PurchaseList />} />
         <Route path="/compras/nova" element={<PurchaseForm />} />
         <Route path="/compras/:id" element={<PurchaseForm />} />
