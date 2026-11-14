@@ -48,7 +48,7 @@ Rascunho ──► Aprovada ──► Planejada ──► Em implementação ─
 | [000 — Fundação](archive/000-fundacao/spec.md) | Concluída |
 | [001 — Pessoas da casa](archive/001-pessoas-da-casa/spec.md) | Concluída |
 | [002 — Compras](archive/002-compras/spec.md) | Concluída |
-| [003 — Tributos diretos](changes/003-tributos-diretos/spec.md) | Em implementação |
+| [003 — Tributos diretos](archive/003-tributos-diretos/spec.md) | Concluída |
 | [004 — Painel](changes/004-painel/spec.md) | Rascunho |
 | [005 — Categorias e exportação](changes/005-categorias-e-exportacao/spec.md) | Rascunho |
 | [006 — Operação no Windows](archive/006-operacao-no-windows/spec.md) | Concluída |

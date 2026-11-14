@@ -164,8 +164,8 @@ e2e em 360 px sem rolagem horizontal e com `inputmode` nos valores (padrão P9, 
   `integer` é recusada com "Valor muito alto" — confirmados pelo usuário.
 
 ## Atualizações de contexto ao fechar
-- [ ] docs/modelo-de-dados.md (`direct_taxes` como implementada, enums, CHECKs, coluna gerada, competência no dia 1)
-- [ ] docs/arquitetura.md (rotas de tributos na API e no web; filtros)
-- [ ] docs/decisoes.md (D-06 confirmada: DAS federal único; registrar "nenhuma dependência nova" na spec 003)
-- [ ] CLAUDE.md (e2e com tributos diretos em memória na `FakeApi`; lógica de tributos em `directTaxes.ts` do shared)
-- [ ] docs/roadmap.md (003 → Concluída)
+- [x] docs/modelo-de-dados.md (`direct_taxes` como implementada, enums, CHECKs, coluna gerada, competência no dia 1)
+- [x] docs/arquitetura.md (rotas de tributos na API e no web; filtros)
+- [x] docs/decisoes.md (D-06 confirmada: DAS federal único; registrar "nenhuma dependência nova" na spec 003)
+- [x] CLAUDE.md (e2e com tributos diretos em memória na `FakeApi`; lógica de tributos em `directTaxes.ts` do shared)
+- [x] docs/roadmap.md (003 → Concluída)

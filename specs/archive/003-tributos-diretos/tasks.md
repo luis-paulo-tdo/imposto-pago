@@ -18,22 +18,23 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T11.** Web — formulário novo (`lib/directTaxForm.ts` + `pages/DirectTaxForm.tsx`): tipo, data de pagamento (hoje), principal, `PayerSelect` (pessoa atual), esfera, forma, descrição; "Mais detalhes" com competência (`mm/aaaa`), código de receita, multa, juros e observações; sugestões ao trocar o tipo (esfera; IRRF/INSS → "Retido na fonte"), editáveis; total ao vivo somente leitura; `inputMode` decimal/numérico; erros por campo (cliente e API); salvar volta para a lista. e2e em `direct-tax-form.spec.ts`: IPVA → "Estadual" e dá para trocar; IRRF → "Retido na fonte"; "Total R$ 1.025,00"; multa/juros vazios enviados como 0; competência inválida mostra erro; 360 px sem rolagem e `inputmode`. — cobre: CA-003-01, CA-003-02, CA-003-03, CA-003-04
 - [x] **T12.** Web — lista (`pages/DirectTaxList.tsx`): filtros na URL (período com padrão no mês atual sobre a data de pagamento, pessoa com "Casa (conjunto)", tipo, esfera, busca), totais do topo (principal, multa + juros, total), itens com data, tipo, descrição, competência, quem pagou, principal e total; botão "Novo tributo". e2e em `direct-tax-list.spec.ts`: filtros e busca aplicados; lançamento com competência 09/2026 pago em 15/10/2026 aparece em outubro; 360 px sem rolagem. — cobre: CA-003-05, CA-003-06
 - [x] **T13.** Web — edição e exclusão: `/tributos/:id` com o formulário preenchido (sem reaplicar sugestões ao abrir); salvar atualiza lista e totais; "Excluir" com `ConfirmDialog`, cancelar não exclui, confirmar volta para a lista sem o lançamento. e2e em `direct-tax-edit.spec.ts`. — cobre: CA-003-07
-- [ ] **T14.** Verificação real no PC (roteiro manual): backup, `docker compose up -d --build`, conferir migração 0003 no boot; no celular, lançar um IRRF de holerite e uma parcela de IPVA (descrição "2ª parcela") com competência; conferir sugestões, total e lista do mês; editar; excluir com confirmação e conferir no banco a linha com `deleted_at`; lançar um em "Casa (conjunto)". — cobre: CA-003-01, CA-003-02, CA-003-04, CA-003-05, CA-003-07
+- [x] **T14.** Verificação real no PC (roteiro manual): backup, `docker compose up -d --build`, conferir migração 0003 no boot; no celular, lançar um IRRF de holerite e uma parcela de IPVA (descrição "2ª parcela") com competência; conferir sugestões, total e lista do mês; editar; excluir com confirmação e conferir no banco a linha com `deleted_at`; lançar um em "Casa (conjunto)". — cobre: CA-003-01, CA-003-02, CA-003-04, CA-003-05, CA-003-07
   - Progresso (05/11/2026): backup feito (`imposto-pago_2026-11-05_121121.dump` no OneDrive); imagem reconstruída; migração 0003 aplicada no boot (4 migrações); `direct_taxes` criada e vazia; 5 compras ativas preservadas; `/api/direct-taxes` e `/tributos/novo` respondendo ✔. **Falta:** teste no celular pelo usuário.
+  - Concluída (14/11/2026): usuário testou no celular; conferido no banco real: IRRF → federal + `retido_na_fonte`; IPVA → estadual; IPVA editado; IRRF excluído com `deleted_at`; IPVA com competência 09/2026 paga em 15/10/2026 em "Casa (conjunto)"; IPVA com multa e juros: 477,27 + 12,00 + 0,16 = total 489,43 gerado pelo banco. Os de teste foram excluídos (seguem no banco com `deleted_at`).
 - [x] **T15.** Contexto vivo: `docs/modelo-de-dados.md` (`direct_taxes` como implementada), `docs/arquitetura.md` (rotas da API e do web), `docs/decisoes.md` (D-06 confirmada; spec 003 sem dependência nova), `CLAUDE.md` (`directTaxes.ts` no shared; `FakeApi` com tributos). O roadmap muda no `/spec-fechar`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
-- [ ] Todos os critérios de aceite conferidos (lista abaixo)
-- [ ] `npm test` passando
-- [ ] `npm run test:e2e` passando
-- [ ] Testado no navegador do PC e no celular pela rede local
+- [x] Todos os critérios de aceite conferidos (lista abaixo)
+- [x] `npm test` passando (14/11/2026: 190 testes, 24 arquivos)
+- [x] `npm run test:e2e` passando (14/11/2026: 57 testes)
+- [x] Testado no navegador do PC e no celular pela rede local (05/11 no PC; 14/11/2026 no celular)
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-003-01 | [ ] | Unitário `suggestedSphere` — T2; e2e IPVA → "Estadual", editável — T11; manual — T14 |
-| CA-003-02 | [ ] | Unitário `directTaxTotal` — T3; coluna gerada — T4; integração `totalCents` 102500 — T6; e2e total ao vivo — T11; manual — T14 |
-| CA-003-03 | [ ] | Unitário schema (vazio → 0) — T3; integração gravado como 0 — T6; e2e envio — T11 |
-| CA-003-04 | [ ] | Unitário `suggestedPaymentDocument` — T2; e2e IRRF → "Retido na fonte" — T11; manual — T14 |
-| CA-003-05 | [ ] | Unitário `parseMonthYear` — T1; integração outubro sim / setembro não — T7; e2e lista do mês — T12; manual — T14 |
-| CA-003-06 | [ ] | Integração período, pessoa (incl. `joint`), tipo, esfera, busca, ordem — T7; e2e filtros na URL — T12 |
-| CA-003-07 | [ ] | Integração PUT + `summary` e DELETE lógico — T8; e2e edição e confirmação — T13; manual + conferência no banco — T14 |
+| CA-003-01 | [x] | Unitário `suggestedSphere` — T2; e2e IPVA → "Estadual", editável — T11; manual — T14; ✔ celular: IPVA gravado como estadual |
+| CA-003-02 | [x] | Unitário `directTaxTotal` — T3; coluna gerada — T4; integração `totalCents` 102500 — T6; e2e total ao vivo — T11; manual — T14; ✔ celular: 477,27 + 12,00 + 0,16 = 489,43 |
+| CA-003-03 | [x] | Unitário schema (vazio → 0) — T3; integração gravado como 0 — T6; e2e envio — T11; ✔ celular: multa e juros vazios gravados como 0 |
+| CA-003-04 | [x] | Unitário `suggestedPaymentDocument` — T2; e2e IRRF → "Retido na fonte" — T11; manual — T14; ✔ celular: IRRF gravado como `retido_na_fonte` |
+| CA-003-05 | [x] | Unitário `parseMonthYear` — T1; integração outubro sim / setembro não — T7; e2e lista do mês — T12; manual — T14; ✔ celular: competência 09/2026 paga em 15/10/2026 |
+| CA-003-06 | [x] | Integração período, pessoa (incl. `joint`), tipo, esfera, busca, ordem — T7; e2e filtros na URL — T12; ✔ celular: lançamento em "Casa (conjunto)" |
+| CA-003-07 | [x] | Integração PUT + `summary` e DELETE lógico — T8; e2e edição e confirmação — T13; manual + conferência no banco — T14; ✔ celular: edição e exclusão; linha com `deleted_at` no banco |

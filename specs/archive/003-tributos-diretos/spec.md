@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em implementação |
+| Status | Concluída |
 | Depende de | 001 |
-| Última atualização | 2026-11-05 |
+| Última atualização | 2026-11-14 |
 
 ## Contexto
 Parte relevante dos impostos não aparece em notas: IRPF, IRRF retido no salário, INSS, IPVA, IPTU,
@@ -46,6 +46,29 @@ Registrar manualmente cada pagamento ou retenção de tributo, separando princip
 - [x] **Q1.** Restituição de IR (dinheiro que volta) deve ser lançada como valor negativo para abater? **Resposta (2026-11-04): fora da v0.1**, conforme a proposta; valores continuam sempre ≥ 0.
 
 ## Notas de implementação
+**Onde está o código**
+- Shared (`packages/shared/src/`): `directTaxes.ts` (enums e rótulos, `suggestedSphere`, `suggestedPaymentDocument`,
+  `validateDirectTaxInput`, `directTaxTotal`, `summarizeDirectTaxes`), `dates.ts` (`parseMonthYear`/`formatMonthYear`),
+  `fields.ts` (campos comuns de centavos e texto opcional).
+- API: `apps/api/src/routes/directTaxes.ts` + `services/directTaxes.ts`; base comum extraída das compras em
+  `services/errors.ts` (`DomainError`/`sendDomainError`), `household.ts` e `services/search.ts` (`likePattern`);
+  migração `drizzle/0003_tributos_diretos.sql` (`total_cents` como coluna gerada).
+- Web: `pages/DirectTaxForm.tsx`, `pages/DirectTaxList.tsx`, `lib/directTaxForm.ts`; rotas `/tributos`, `/tributos/novo`,
+  `/tributos/:id` em `App.tsx`; "Tributos" no cabeçalho e atalhos no Início.
+- e2e: `direct-tax-form.spec.ts`, `direct-tax-list.spec.ts`, `direct-tax-edit.spec.ts`; tributos em memória na `FakeApi`.
+
+**O que mudou em relação ao plano**
+- T5: o `likePattern` antigo das compras não escapava `%` e `_`; corrigido no módulo comum, com testes (comportamento já
+  previsto no plano 002).
+- T10: com "Tributos" no menu, a barra passava 31 px em 360 px; no celular os links ficaram mais juntos e os botões da
+  pessoa e "Nova compra" com 128 px (D-27). Menu com ícones foi para o backlog.
+
+**Detalhes e limitações conhecidas**
+- Esfera e forma de pagamento são só sugestões do tipo; a API aceita qualquer combinação válida (D-26).
+- O total nunca é gravado pela aplicação: é coluna gerada no banco (principal + multa + juros).
+- A competência é opcional e só informativa; os relatórios usam a data de pagamento (regime de caixa).
+- Valores sempre ≥ 0; restituição de IR fica fora da v0.1 (Q1, backlog).
+- Limites: código de receita até 20 caracteres; descrição até 200; observações até 1000.
 
 ## Histórico
 | Data | Mudança |
@@ -55,3 +78,4 @@ Registrar manualmente cada pagamento ou retenção de tributo, separando princip
 | 2026-11-04 | Planejamento: busca por texto na lista (R8, CA-003-06) acrescentada a pedido do usuário; plano aprovado; status → Planejada |
 | 2026-11-05 | Tarefas (`tasks.md`, T1–T15) aprovadas pelo usuário |
 | 2026-11-05 | Início da implementação; status → Em implementação |
+| 2026-11-14 | Implementada (T1–T15), testada no celular pela rede local (competência, "Casa (conjunto)", multa e juros, edição e exclusão); status → Concluída |
