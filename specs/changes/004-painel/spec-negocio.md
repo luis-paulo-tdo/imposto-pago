@@ -23,6 +23,10 @@ divisão por esfera (federal, estadual, municipal), por pessoa e por categoria, 
 mês. E avisa, com honestidade, quantas compras ficaram sem o imposto informado — para o percentual
 não enganar.
 
+O painel fica na **tela inicial**: quem abre o app já vê os números do mês, com os atalhos para lançar
+logo à mão. Ao lado do peso do imposto sobre o consumo, mostra também quanto de **tudo o que saiu do
+bolso** virou imposto.
+
 ## Um exemplo do dia a dia
 No fim de outubro, os usuários abrem o painel no "este mês": gastaram R$ 150,00 em compras, R$ 30,00
 foram impostos embutidos, e ainda pagaram R$ 1.000,00 de IPVA. Total de imposto no mês: R$ 1.030,00.
