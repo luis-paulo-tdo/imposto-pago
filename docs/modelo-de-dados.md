@@ -130,17 +130,30 @@ Regras:
 - Na API trafega como `payerSchema` do shared: `"joint"` ou o uuid da pessoa; rótulo "Casa (conjunto)".
 - Nas visões por pessoa, "Casa (conjunto)" é uma linha/opção própria e **não é dividida** entre as pessoas.
 
-## Cálculos do painel (`packages/shared`, com testes unitários)
-Para um período [from, to], considerando apenas registros com `deleted_at` nulo:
+## Cálculos do painel (`packages/shared/src/dashboard.ts` — `computeDashboard`, spec 004, com testes unitários)
+Para um período [from, to] (e pessoa, se filtrada), considerando apenas registros com `deleted_at` nulo. A API
+(`GET /api/dashboard`) busca as compras e os tributos com as consultas das listas e entrega à função; o simulador do
+e2e chama a mesma função.
 - `gasto_compras` = Σ purchases.total_cents onde purchase_date no período
 - `impostos_embutidos` = Σ purchases.tax_total_cents (ignora nulos)
 - `compras_sem_tributo` = contagem de purchases com tax_total_cents nulo
 - `impostos_diretos` = Σ direct_taxes.principal_cents onde payment_date no período
-- `multas_juros` = Σ (fine_cents + interest_cents)
+- `multas_juros` = Σ (fine_cents + interest_cents) — à parte, **fora** do total de impostos
 - `total_impostos` = impostos_embutidos + impostos_diretos
+- `saiu_do_bolso` = gasto_compras (todas, inclusive sem tributo) + impostos_diretos + multas_juros
 - `carga_consumo` = impostos_embutidos ÷ Σ total_cents **apenas das compras com tributo informado**
   (para não diluir o percentual com compras sem informação)
-- Quebras: por esfera, por mês, por pessoa (`paid_by_user_id`, com `paid_by_joint` como "Casa (conjunto)" à parte), por categoria, por tax_type
+- `imposto_sobre_saiu_do_bolso` = total_impostos ÷ saiu_do_bolso
+- Percentuais com 1 casa, calculados sobre centavos inteiros; sem base (divisor 0) → nulo, exibido como "—".
+- Quebras:
+  - **esfera**: esferas informadas nas compras + principal dos tributos diretos da esfera; "embutido sem esfera" =
+    tributo das compras sem nenhuma esfera informada;
+  - **pessoa**: `paid_by_user_id` (pessoas ativas sempre; inativas só com lançamento), com `paid_by_joint` como
+    "Casa (conjunto)" à parte, sem dividir valores;
+  - **categoria**: só compras (impostos só dos informados, com contagem dos não informados);
+  - **tax_type**: só tributos diretos (principal; multas e juros à parte);
+  - **mês**: de `from` até o menor entre `to` e o mês atual (São Paulo); coluna do gráfico = saiu_do_bolso, com
+    embutidos e diretos empilhados na base.
 
 Critério de data: regime de caixa — compra pela data da compra, tributo pela data de pagamento.
 

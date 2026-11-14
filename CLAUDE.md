@@ -90,14 +90,17 @@ Como as peças se ligam (exige ler vários arquivos para ver):
   inclua-a no `truncate` de lá.
 - O e2e roda só com `vite preview` (sem API): as rotas são simuladas com `page.route` em
   `apps/web/e2e/fixtures.ts` (`mockApi`, `presetPerson`). `mockApi` devolve uma `FakeApi` com compras
-  (`add`, `active`, `purchases`) e tributos diretos (`addTax`, `activeTaxes`, `directTaxes`) em memória; ao criar
-  rota nova na API, simule-a lá. Nomes de pessoas em testes/docs:
+  (`add`, `active`, `purchases`) e tributos diretos (`addTax`, `activeTaxes`, `directTaxes`) em memória, e o
+  `/api/dashboard` calculado com o `computeDashboard` do shared; ao criar rota nova na API, simule-a lá. Nomes de pessoas em testes/docs:
   "Usuário A"/"Usuário B".
 - Compras: a lógica de valores fica no shared (`purchases.ts`: `validatePurchaseInput`, `normalizeTaxes`,
   `purchaseAmounts`, `summarizePurchases`; `documents.ts`: CNPJ/chave alfanuméricos). API e web só a chamam.
 - Tributos diretos: o mesmo, em `directTaxes.ts` do shared (`validateDirectTaxInput`, `suggestedSphere`,
   `suggestedPaymentDocument`, `directTaxTotal`, `summarizeDirectTaxes`); competência `mm/aaaa` em `dates.ts`.
   O `total_cents` é coluna gerada no banco — nunca grave o total pela aplicação.
+- Painel (tela inicial `/`): todos os números saem de `computeDashboard` (`dashboard.ts` do shared); a API
+  (`GET /api/dashboard`) só busca com `listPurchases`/`listDirectTaxes` e chama a função. Períodos prontos e meses
+  do gráfico em `dates.ts` (`periodPreset`, `monthsInRange`). Gráfico em SVG próprio (`MonthlyChart.tsx`), sem biblioteca.
 - Erros de negócio da API: `DomainError`/`sendDomainError` (`services/errors.ts`); busca por texto com
   `likePattern` (`services/search.ts`). Campos comuns do shared (centavos, texto opcional) em `fields.ts`.
 

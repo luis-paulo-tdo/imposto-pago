@@ -30,7 +30,7 @@ Um único contêiner `app` serve a API e o frontend compilado. O banco não é e
 | Estado de servidor | TanStack Query | MIT |
 | Formulários | Estado próprio em strings + validação Zod do shared (`apps/web/src/lib/purchaseForm.ts`) | — |
 | UI | Tailwind CSS (componentes próprios em `components/`) | MIT |
-| Gráficos | Apache ECharts (`echarts-for-react`) — previsto para a spec 004 | Apache-2.0 / MIT |
+| Gráficos | SVG próprio (`apps/web/src/components/MonthlyChart.tsx`), sem biblioteca (D-28) | — |
 | Datas | Funções próprias no shared (`dates.ts`, `Intl` com `America/Sao_Paulo`) | — |
 
 React Hook Form, shadcn/ui e date-fns ficaram **fora** por enquanto (spec 002): os formulários e telas atuais
@@ -82,7 +82,7 @@ imposto-pago/
 | GET | `/categories` (ativas) · `/merchants` (nomes já usados, para sugestão) | 002 |
 | GET | `/direct-taxes?from&to&person&type&sphere&q` (lista + `summary`) · GET `/direct-taxes/:id` | 003 |
 | POST | `/direct-taxes` · PUT/DELETE `/direct-taxes/:id` (exigem `X-Person-Id`) | 003 |
-| GET | `/dashboard/summary?from&to&person` · `/dashboard/monthly` | 004 |
+| GET | `/dashboard?from&to&person` (totais, indicadores, divisões e série mensal) | 004 |
 | POST/PUT | `/categories` (gestão) | 005 |
 | GET | `/export/purchases.csv` · `/export/direct-taxes.csv` | 005 |
 
@@ -94,13 +94,17 @@ Compras (`apps/api/src/routes/purchases.ts` → `services/purchases.ts`):
 Tributos diretos (`apps/api/src/routes/directTaxes.ts` → `services/directTaxes.ts`):
 - Período (`from`/`to`) sobre a **data de pagamento**; filtro inválido → 400 `invalid_filter`; corpo inválido → 400
   com `fields`; inexistente ou excluído → 404. `DELETE` lógico, 204. O total vem da coluna gerada do banco.
+Painel (`apps/api/src/routes/dashboard.ts` → `services/dashboard.ts`):
+- `from` e `to` obrigatórios (`from ≤ to`), `person` opcional (uuid ou `joint`); inválido → 400 `invalid_filter`.
+  Reaproveita `listPurchases`/`listDirectTaxes` e calcula com `computeDashboard` do shared; leitura não exige `X-Person-Id`.
+
 - Peças comuns às duas: `services/errors.ts` (`DomainError`, `NOT_FOUND`, `sendDomainError`),
   `requireHousehold` em `services/household.ts` e `likePattern` em `services/search.ts` (escapa `%`, `_` e `\`).
 
 ## Telas (web, React Router — `apps/web/src/App.tsx`)
 | Rota | Tela | Spec |
 |---|---|---|
-| `/` | Início (atalhos de compras e tributos) | 001/002/003 |
+| `/` | Painel (tela inicial): atalhos, filtros na URL (`periodo`, `from`/`to` no personalizado, `person`), números, indicadores, gráfico mensal e divisões | 004 |
 | `/compras` | Lista com filtros na URL (padrão: mês atual), três valores por compra e totais | 002 |
 | `/compras/nova` | Formulário de compra | 002 |
 | `/compras/:id` | Edição e exclusão (com confirmação) | 002 |
@@ -130,7 +134,8 @@ juntos e o botão da pessoa e o "Nova compra" têm 128 px (144 px no desktop), s
 - Os testes de integração sobem um **Postgres descartável via Testcontainers** (precisa do Docker no ar);
   não dependem do `docker-compose.yml` de produção, que mantém o banco fechado.
 - **e2e** do frontend com Playwright (`npm run test:e2e`), servindo o build com o preview do Vite, **sem API**:
-  `apps/web/e2e/fixtures.ts` simula as rotas com `page.route` e uma API de compras e de tributos diretos em memória (`FakeApi`).
+  `apps/web/e2e/fixtures.ts` simula as rotas com `page.route` e uma API de compras e de tributos diretos em memória (`FakeApi`);
+  o `/api/dashboard` simulado usa o mesmo `computeDashboard` do shared.
 
 ## Desenvolvimento no Windows
 - Node.js e Git instalados no Windows; Postgres de desenvolvimento roda no Docker.
