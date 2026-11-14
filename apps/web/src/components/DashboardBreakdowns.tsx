@@ -93,12 +93,15 @@ function Row({
   muted?: boolean;
 }) {
   return (
-    <li className="flex items-baseline justify-between gap-3 py-2" data-testid="breakdown-row">
-      <span className={`min-w-0 break-words ${muted ? "text-slate-500" : "text-slate-800"}`}>{label}</span>
-      <span className="shrink-0 text-right">
-        <span className={`block font-medium ${muted ? "text-slate-500" : "text-slate-900"}`}>{value}</span>
-        {detail && <span className="block text-xs text-slate-500">{detail}</span>}
+    <li className="py-2" data-testid="breakdown-row">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className={`min-w-0 flex-1 break-words ${muted ? "text-slate-500" : "text-slate-800"}`}>{label}</span>
+        <span className={`shrink-0 text-right font-medium ${muted ? "text-slate-500" : "text-slate-900"}`}>
+          {value}
+        </span>
       </span>
+      {/* Detalhe em linha própria: em 360 px não espreme o nome (achado na T9). */}
+      {detail && <span className="block text-right text-xs text-slate-500">{detail}</span>}
     </li>
   );
 }

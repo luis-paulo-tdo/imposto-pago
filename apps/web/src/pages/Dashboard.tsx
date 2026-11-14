@@ -12,6 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { DashboardBreakdowns } from "../components/DashboardBreakdowns";
 import { Field, inputClass } from "../components/Field";
+import { MonthlyChart } from "../components/MonthlyChart";
 import { fetchDashboard } from "../lib/api";
 import { useCurrentPersonContext } from "../lib/currentPerson";
 import { useDashboardFilters, type PeriodChoice } from "../lib/dashboardFilters";
@@ -215,6 +216,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
         />
       </section>
 
+      <MonthlyChart months={data.monthly} />
       <DashboardBreakdowns data={data} />
     </>
   );

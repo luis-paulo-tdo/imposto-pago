@@ -211,4 +211,49 @@ test.describe("painel na tela inicial", () => {
       await expect(rows(page, "Por categoria")).toHaveText(["RestauranteImpostos não informadoGasto R$ 50,00"]);
     });
   });
+
+  test.describe("gráfico mensal", () => {
+    const meses = (page: Page) => page.getByRole("region", { name: "Mês a mês" }).getByTestId("chart-month");
+
+    test("CA-004-05: \"Este ano\" mostra uma coluna por mês até o atual, com impostos empilhados", async ({ page }) => {
+      await open(page, "/?periodo=este_ano");
+      const mesAtual = Number(today.slice(5, 7));
+      await expect(meses(page)).toHaveCount(mesAtual);
+      const atual = meses(page).last();
+      await expect(atual).toHaveAttribute(
+        "aria-label",
+        /: saiu do bolso R\$ 1\.175,00; impostos embutidos R\$ 30,00; impostos diretos R\$ 1\.000,00; restante R\$ 145,00$/,
+      );
+      await expect(page.getByRole("list", { name: "Legenda" })).toContainText("Impostos embutidos");
+    });
+
+    test("CA-004-05: meses sem lançamento aparecem zerados", async ({ page }) => {
+      const anterior = periodPreset("mes_anterior", today);
+      await open(page, `/?periodo=personalizado&from=${anterior.from}&to=${monthRange(today).to}`);
+      await expect(meses(page)).toHaveCount(2);
+      await expect(meses(page).first()).toHaveAttribute("aria-label", /saiu do bolso R\$ 0,00/);
+    });
+
+    test("CA-004-14: em 360 px, o ano inteiro no gráfico cabe sem rolagem horizontal", async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await open(page, `/?periodo=ano_anterior`);
+      await expect(meses(page)).toHaveCount(12);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  });
+
+  test("CA-004-14: em 360 px, nome com detalhe longo nas divisões fica numa linha só", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await open(page, "/", (api) => {
+      massa(api);
+      api.add({ purchaseDate: dia1, totalCents: 365000, taxTotalCents: null, taxSource: "desconhecido", payer: USUARIO_B.id });
+    });
+    const nome = page
+      .getByRole("region", { name: "Por pessoa", exact: true })
+      .getByText("Usuário B", { exact: true });
+    const box = (await nome.boundingBox())!;
+    // Uma linha de texto (~24 px); antes do ajuste, o nome quebrava letra por letra.
+    expect(box.height).toBeLessThan(30);
+  });
 });
