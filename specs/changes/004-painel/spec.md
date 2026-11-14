@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovada |
+| Status | Planejada |
 | Depende de | 002, 003 |
 | Última atualização | 2026-11-14 |
 
@@ -43,8 +43,10 @@ Massa de teste (outubro/2026):
 - **CA-004-02** — Dado a massa acima, então a carga sobre consumo é 30,0% (30 ÷ 100) e aparece o aviso "1 compra sem tributo informado".
 - **CA-004-03** — Dado a massa acima, então a divisão por esfera mostra federal R$ 12,00, estadual R$ 1.018,00, municipal R$ 0,00 e "embutido sem esfera" R$ 0,00.
 - **CA-004-04** — Dado o filtro pessoa = Usuário A, então gasto R$ 100,00, impostos embutidos R$ 30,00, impostos diretos R$ 1.000,00.
-- **CA-004-05** — Dado o período "este ano", então o gráfico mensal mostra, por mês até o mês atual, o gasto e os impostos,
-  com os impostos empilhados em embutidos e diretos (com a massa: outubro com embutidos R$ 30,00 + diretos R$ 1.000,00 = R$ 1.030,00).
+- **CA-004-05** — Dado o período "este ano", então o gráfico mensal mostra uma coluna por mês até o mês atual, com altura
+  igual a tudo o que saiu do bolso no mês e os impostos empilhados na base em embutidos e diretos; o restante (parte sem
+  imposto das compras + multas e juros) aparece por cima, em cinza (com a massa: outubro com coluna de R$ 1.175,00,
+  embutidos R$ 30,00 + diretos R$ 1.000,00 = R$ 1.030,00 de impostos e R$ 145,00 de restante).
 - **CA-004-06** — Dado um período sem lançamentos, então todos os valores aparecem como R$ 0,00 e a carga como "—".
 - **CA-004-07** — Dado uma compra excluída, então ela não entra em nenhum número do painel.
 - **CA-004-08** — Dado uma compra com só o total de tributos (sem esferas), então esse valor aparece em "embutido sem esfera" na divisão por esfera.
@@ -84,3 +86,4 @@ Massa de teste (outubro/2026):
 | 2026-11-14 | Revisão com o usuário: Q1 (indicador secundário: sim), Q4 (só gráfico), Q5 (painel na tela inicial); R7–R9 e CA-004-09 a 14 incluídos |
 | 2026-11-14 | Q2 ("saiu do bolso" = todo dinheiro lançado) e Q3 (gráfico com impostos empilhados) respondidas |
 | 2026-11-14 | Aprovada pelo usuário; status → Aprovada |
+| 2026-11-14 | Planejamento: gráfico mensal com coluna = tudo o que saiu do bolso e impostos empilhados na base (P-1 do plano, CA-004-05 detalhado); plano aprovado; status → Planejada |
