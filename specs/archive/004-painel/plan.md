@@ -155,8 +155,8 @@ reavaliar numa spec.
   pessoas ativas aparecem sempre.
 
 ## Atualizações de contexto ao fechar
-- [ ] docs/modelo-de-dados.md (seção "Cálculos do painel": "saiu do bolso", sem esfera, função `computeDashboard`)
-- [ ] docs/arquitetura.md (rota `GET /api/dashboard` no lugar de `summary`/`monthly`; `/` = painel; gráfico SVG próprio na tabela da stack)
-- [ ] docs/decisoes.md (D-28: sem ECharts, gráfico SVG próprio; "Spec 004: nenhuma dependência nova")
-- [ ] CLAUDE.md (`dashboard.ts` no shared; `FakeApi` com `/api/dashboard`; `/` é o painel)
-- [ ] docs/roadmap.md (004 → Concluída)
+- [x] docs/modelo-de-dados.md (seção "Cálculos do painel": "saiu do bolso", sem esfera, função `computeDashboard`)
+- [x] docs/arquitetura.md (rota `GET /api/dashboard` no lugar de `summary`/`monthly`; `/` = painel; gráfico SVG próprio na tabela da stack)
+- [x] docs/decisoes.md (D-28: sem ECharts, gráfico SVG próprio; "Spec 004: nenhuma dependência nova")
+- [x] CLAUDE.md (`dashboard.ts` no shared; `FakeApi` com `/api/dashboard`; `/` é o painel)
+- [x] docs/roadmap.md (004 → Concluída)

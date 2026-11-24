@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em implementação |
+| Status | Concluída |
 | Depende de | 002, 003 |
 | Última atualização | 2026-11-14 |
 
@@ -78,6 +78,20 @@ Massa de teste (outubro/2026):
 - [x] **Q5.** Onde fica o painel? **Resposta (2026-11-14): na tela inicial, como um dashboard** (R7).
 
 ## Notas de implementação
+- **Onde está o código:** cálculos em `packages/shared/src/dashboard.ts` (`computeDashboard`, `dashboardSchema`), com
+  apoio de `dates.ts` (`periodPreset`, `monthsInRange`, `formatMonthShort`) e `money.ts` (`formatPercent`); API em
+  `apps/api/src/routes/dashboard.ts` + `services/dashboard.ts` (`GET /api/dashboard?from&to&person`); tela em
+  `apps/web/src/pages/Dashboard.tsx` (no lugar do antigo `Home.tsx`, em `/`), `components/DashboardBreakdowns.tsx`,
+  `components/MonthlyChart.tsx` e `lib/dashboardFilters.ts`; simulador do e2e em `apps/web/e2e/fixtures.ts`.
+- **Mudanças em relação ao plano:** nenhuma de comportamento. A API expõe uma rota única (`/api/dashboard`) no lugar
+  das rotas `summary`/`monthly` previstas na arquitetura antiga; o gráfico é SVG próprio, sem ECharts (D-28).
+- **Achado na T9 (14/11/2026):** em 360 px, nome com detalhe longo nas divisões quebrava letra por letra; o detalhe
+  passou para linha própria, com e2e de regressão. Sem mudança de spec.
+- **Verificação:** `npm test` (225 testes) e `npm run test:e2e` (78 testes) passando em 24/11/2026; conferência manual
+  no PC e no celular feita pelo usuário.
+- **Limitações conhecidas:** o painel calcula tudo a cada consulta sobre as listas do período (sem cache nem tabela
+  agregada) — suficiente para o volume doméstico; o gráfico só mostra colunas até o mês atual e não tem interação
+  (toque/zoom), com os valores de cada mês no `aria-label`.
 
 ## Histórico
 | Data | Mudança |
@@ -88,3 +102,4 @@ Massa de teste (outubro/2026):
 | 2026-11-14 | Aprovada pelo usuário; status → Aprovada |
 | 2026-11-14 | Planejamento: gráfico mensal com coluna = tudo o que saiu do bolso e impostos empilhados na base (P-1 do plano, CA-004-05 detalhado); plano aprovado; status → Planejada |
 | 2026-11-14 | Tarefas (`tasks.md`, T1–T11) aprovadas pelo usuário; início da implementação; status → Em implementação |
+| 2026-11-24 | Testes e conferência manual no PC e no celular ok; todos os CA verificados; status → Concluída (arquivada) |

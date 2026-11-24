@@ -13,29 +13,29 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T8.** Web — divisões: blocos "Por esfera", "Por pessoa", "Por categoria" e "Por tipo de tributo" (listas simples, sem rolagem lateral em 360 px; categoria só com compras sem tributo mostra "não informado"; multas e juros em linha à parte). e2e em `dashboard.spec.ts`: valores da massa em cada bloco; compra só com total em "Embutido sem esfera"; excluir uma compra na `FakeApi` e conferir que o painel muda. — cobre: CA-004-03, CA-004-07, CA-004-08, CA-004-10, CA-004-11, CA-004-12
 - [x] **T9.** Web — gráfico mensal: `components/MonthlyChart.tsx` em SVG próprio (`viewBox`, largura 100%, sem biblioteca): uma coluna por mês com altura = saiu do bolso, impostos embutidos e diretos empilhados na base em cores distintas e o restante em cinza por cima; legenda; rótulo abreviado do mês; cada mês com `role="img"` e `aria-label` com os valores em R$. e2e: "Este ano" mostra uma coluna por mês até o atual; `aria-label` do mês da massa com saiu do bolso, embutidos e diretos; 360 px sem rolagem lateral com o ano inteiro. — cobre: CA-004-05, CA-004-14
   - Achado (14/11/2026): na captura em 360 px, nome de pessoa/categoria com detalhe longo ("Gasto … · 1 compra sem tributo informado") quebrava letra por letra nas divisões (T8). Detalhe passou para linha própria; e2e de regressão em `dashboard.spec.ts`. Sem mudança de spec.
-- [ ] **T10.** Verificação real no PC (roteiro manual): backup, `docker compose up -d --build`; abrir o app no PC e no celular e conferir que a tela inicial é o painel do mês; trocar presets (este mês, mês anterior, este ano, personalizado) e "Quem pagou" (cada pessoa e Casa (conjunto)); conferir os números com as listas de Compras e Tributos do mesmo período; conferir o gráfico do ano e as quatro divisões; usar em 360 px (celular em pé). — cobre: CA-004-01, CA-004-04, CA-004-05, CA-004-13, CA-004-14
-  - Progresso (14/11/2026): backup feito (`imposto-pago_2026-11-14_102059.dump` no OneDrive); imagem reconstruída; app saudável; `GET /api/dashboard` respondendo com os dados reais (mês e ano) e `/` abrindo ✔. **Falta:** conferência no PC e no celular pelo usuário.
+- [x] **T10.** Verificação real no PC (roteiro manual): backup, `docker compose up -d --build`; abrir o app no PC e no celular e conferir que a tela inicial é o painel do mês; trocar presets (este mês, mês anterior, este ano, personalizado) e "Quem pagou" (cada pessoa e Casa (conjunto)); conferir os números com as listas de Compras e Tributos do mesmo período; conferir o gráfico do ano e as quatro divisões; usar em 360 px (celular em pé). — cobre: CA-004-01, CA-004-04, CA-004-05, CA-004-13, CA-004-14
+  - Progresso (14/11/2026): backup feito (`imposto-pago_2026-11-14_102059.dump` no OneDrive); imagem reconstruída; app saudável; `GET /api/dashboard` respondendo com os dados reais (mês e ano) e `/` abrindo ✔. Conferência no PC e no celular feita pelo usuário (confirmada em 24/11/2026).
 - [x] **T11.** Contexto vivo: `docs/modelo-de-dados.md` ("Cálculos do painel": saiu do bolso, sem esfera, `computeDashboard`), `docs/arquitetura.md` (`GET /api/dashboard`; `/` = painel; gráfico SVG próprio na stack), `docs/decisoes.md` (D-28: sem ECharts; "Spec 004: nenhuma dependência nova"), `CLAUDE.md` (`dashboard.ts` no shared; `FakeApi` com `/api/dashboard`). O roadmap muda no `/spec-fechar`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
 - [ ] Todos os critérios de aceite conferidos (lista abaixo)
-- [ ] `npm test` passando
-- [ ] `npm run test:e2e` passando
-- [ ] Testado no navegador do PC e no celular pela rede local
+- [x] `npm test` passando (24/11/2026: 26 arquivos, 225 testes)
+- [x] `npm run test:e2e` passando (24/11/2026: 78 testes)
+- [x] Testado no navegador do PC e no celular pela rede local
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-004-01 | [ ] | Unitário totais — T2; integração massa via POST — T5; e2e números — T7; manual — T10 |
-| CA-004-02 | [ ] | Unitário 30,0% e 1 sem tributo — T2; e2e aviso — T7 |
-| CA-004-03 | [ ] | Unitário `bySphere` — T3; e2e bloco "Por esfera" — T8 |
-| CA-004-04 | [ ] | Integração `person=<Usuário A>` — T5; e2e filtro na URL — T7; manual — T10 |
-| CA-004-05 | [ ] | Unitário `monthsInRange` — T1 e `monthly` — T4; e2e gráfico "Este ano" — T9; manual — T10 |
-| CA-004-06 | [ ] | Unitário listas vazias — T2; integração período vazio — T5; e2e zeros, "—" e mensagem — T7 |
-| CA-004-07 | [ ] | Integração excluídos — T5; e2e excluir e conferir — T8 |
-| CA-004-08 | [ ] | Unitário sem esfera — T3; integração — T5; e2e — T8 |
-| CA-004-09 | [ ] | Unitário 87,7% — T2; e2e indicador — T7 |
-| CA-004-10 | [ ] | Unitário `byPerson` — T3; integração pessoa inativa — T5; e2e bloco "Por pessoa" — T8 |
-| CA-004-11 | [ ] | Unitário `byCategory` — T3; e2e bloco "Por categoria" — T8 |
-| CA-004-12 | [ ] | Unitário `byTaxType` — T3; e2e bloco "Por tipo de tributo" — T8 |
-| CA-004-13 | [ ] | Unitário compra D — T3; integração `person=joint` — T5; e2e filtro Casa (conjunto) — T7; manual — T10 |
-| CA-004-14 | [ ] | e2e abrir `/` e 360 px — T7 e T9; manual no celular — T10 |
+| CA-004-01 | [x] | Unitário totais — T2; integração massa via POST — T5; e2e números — T7; manual — T10 — ok em 24/11/2026 |
+| CA-004-02 | [x] | Unitário 30,0% e 1 sem tributo — T2; e2e aviso — T7 — ok em 24/11/2026 |
+| CA-004-03 | [x] | Unitário `bySphere` — T3; e2e bloco "Por esfera" — T8 — ok em 24/11/2026 |
+| CA-004-04 | [x] | Integração `person=<Usuário A>` — T5; e2e filtro na URL — T7; manual — T10 — ok em 24/11/2026 |
+| CA-004-05 | [x] | Unitário `monthsInRange` — T1 e `monthly` — T4; e2e gráfico "Este ano" — T9; manual — T10 — ok em 24/11/2026 |
+| CA-004-06 | [x] | Unitário listas vazias — T2; integração período vazio — T5; e2e zeros, "—" e mensagem — T7 — ok em 24/11/2026 |
+| CA-004-07 | [x] | Integração excluídos — T5; e2e excluir e conferir — T8 — ok em 24/11/2026 |
+| CA-004-08 | [x] | Unitário sem esfera — T3; integração — T5; e2e — T8 — ok em 24/11/2026 |
+| CA-004-09 | [x] | Unitário 87,7% — T2; e2e indicador — T7 — ok em 24/11/2026 |
+| CA-004-10 | [x] | Unitário `byPerson` — T3; integração pessoa inativa — T5; e2e bloco "Por pessoa" — T8 — ok em 24/11/2026 |
+| CA-004-11 | [x] | Unitário `byCategory` — T3; e2e bloco "Por categoria" — T8 — ok em 24/11/2026 |
+| CA-004-12 | [x] | Unitário `byTaxType` — T3; e2e bloco "Por tipo de tributo" — T8 — ok em 24/11/2026 |
+| CA-004-13 | [x] | Unitário compra D — T3; integração `person=joint` — T5; e2e filtro Casa (conjunto) — T7; manual — T10 — ok em 24/11/2026 |
+| CA-004-14 | [x] | e2e abrir `/` e 360 px — T7 e T9; manual no celular — T10 — ok em 24/11/2026 |
