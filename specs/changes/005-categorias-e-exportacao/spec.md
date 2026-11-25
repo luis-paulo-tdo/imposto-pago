@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Rascunho |
+| Status | Aprovada |
 | Depende de | 002, 003 |
-| Última atualização | 2026-10-30 |
+| Última atualização | 2026-11-25 |
 
 ## Objetivo
 Ajustar as categorias ao jeito da casa e levar os dados para planilha ou para a declaração de IR.
@@ -29,7 +29,7 @@ Ajustar as categorias ao jeito da casa e levar os dados para planilha ou para a 
 - Importação de CSV, exportação em PDF ou Excel nativo.
 
 ## Perguntas em aberto
-- [ ] **Q1.** A lista inicial de categorias está boa? (Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros)
+- [x] **Q1.** A lista inicial de categorias está boa? (Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros) — **Resposta (25/11/2026):** sim, a lista fica como está.
 
 ## Notas de implementação
 
@@ -37,3 +37,4 @@ Ajustar as categorias ao jeito da casa e levar os dados para planilha ou para a 
 | Data | Mudança |
 |---|---|
 | 2026-10-30 | Criada no planejamento |
+| 2026-11-25 | Q1 respondida (lista de categorias mantida); aprovada pelo usuário; status → Aprovada |

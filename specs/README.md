@@ -50,6 +50,6 @@ Rascunho ──► Aprovada ──► Planejada ──► Em implementação ─
 | [002 — Compras](archive/002-compras/spec.md) | Concluída |
 | [003 — Tributos diretos](archive/003-tributos-diretos/spec.md) | Concluída |
 | [004 — Painel](archive/004-painel/spec.md) | Concluída |
-| [005 — Categorias e exportação](changes/005-categorias-e-exportacao/spec.md) | Rascunho |
+| [005 — Categorias e exportação](changes/005-categorias-e-exportacao/spec.md) | Aprovada |
 | [006 — Operação no Windows](archive/006-operacao-no-windows/spec.md) | Concluída |
 | [007 — Nome do app na rede de casa](changes/007-nome-na-rede/spec.md) | Rascunho |
