@@ -15,8 +15,9 @@ import {
 } from "@imposto-pago/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
+import { ExportCsvLink } from "../components/ExportCsvLink";
 import { Field, inputClass } from "../components/Field";
-import { fetchDirectTaxes, type DirectTaxFilters } from "../lib/api";
+import { exportUrl, fetchDirectTaxes, type DirectTaxFilters } from "../lib/api";
 import { useCurrentPersonContext } from "../lib/currentPerson";
 
 const FILTER_KEYS = ["from", "to", "person", "type", "sphere", "q"] as const;
@@ -64,12 +65,18 @@ export function DirectTaxList() {
     <main className="mx-auto max-w-3xl p-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-slate-900">Tributos</h1>
-        <Link
-          to="/tributos/novo"
-          className="inline-flex h-10 shrink-0 items-center rounded-lg border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          Novo tributo
-        </Link>
+        <div className="flex gap-2">
+          <ExportCsvLink
+            href={exportUrl("direct-taxes", filters)}
+            disabled={list.isError || !list.data || list.data.items.length === 0}
+          />
+          <Link
+            to="/tributos/novo"
+            className="inline-flex h-10 shrink-0 items-center rounded-lg border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700"
+          >
+            Novo tributo
+          </Link>
+        </div>
       </div>
 
       <section aria-label="Filtros" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">

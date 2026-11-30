@@ -12,8 +12,9 @@ import {
 } from "@imposto-pago/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
+import { ExportCsvLink } from "../components/ExportCsvLink";
 import { Field, inputClass } from "../components/Field";
-import { fetchCategories, fetchPurchases, type PurchaseFilters } from "../lib/api";
+import { exportUrl, fetchCategories, fetchPurchases, type PurchaseFilters } from "../lib/api";
 import { useCurrentPersonContext } from "../lib/currentPerson";
 
 const FILTER_KEYS = ["from", "to", "person", "category", "q"] as const;
@@ -57,7 +58,13 @@ export function PurchaseList() {
 
   return (
     <main className="mx-auto max-w-3xl p-4">
-      <h1 className="text-xl font-bold text-slate-900">Compras</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-slate-900">Compras</h1>
+        <ExportCsvLink
+          href={exportUrl("purchases", filters)}
+          disabled={list.isError || !list.data || list.data.items.length === 0}
+        />
+      </div>
 
       <section aria-label="Filtros" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label="De">
