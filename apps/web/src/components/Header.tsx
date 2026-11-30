@@ -94,6 +94,15 @@ export function Header({ person, people, onChoose }: Props) {
                   {p.name}
                 </button>
               ))}
+              <div className="my-1 border-t border-slate-200" />
+              <Link
+                to="/categorias"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="block px-4 py-3 text-slate-900 hover:bg-slate-50"
+              >
+                Categorias
+              </Link>
             </div>
           )}
         </div>

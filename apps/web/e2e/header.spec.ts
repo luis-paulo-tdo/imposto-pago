@@ -10,7 +10,7 @@ test.describe("cabeçalho", () => {
 
     await page.getByRole("button", { name: /Pessoa atual: Usuário A/ }).click();
     const menu = page.getByRole("menu", { name: "Trocar de pessoa" });
-    await expect(menu.getByRole("menuitem")).toHaveText(["Usuário B"]);
+    await expect(menu.getByRole("menuitem")).toHaveText(["Usuário B", "Categorias"]);
     await menu.getByRole("menuitem", { name: "Usuário B" }).click();
 
     await expect(page.getByTestId("current-person")).toHaveText("Usuário B");

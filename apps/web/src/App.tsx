@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router";
 import { Header } from "./components/Header";
 import { CurrentPersonProvider } from "./lib/currentPerson";
 import { useCurrentPerson } from "./lib/useCurrentPerson";
+import { Categories } from "./pages/Categories";
 import { ChoosePerson } from "./pages/ChoosePerson";
 import { DirectTaxForm } from "./pages/DirectTaxForm";
 import { DirectTaxList } from "./pages/DirectTaxList";
@@ -43,6 +44,7 @@ export function App() {
         <Route path="/compras" element={<PurchaseList />} />
         <Route path="/compras/nova" element={<PurchaseForm />} />
         <Route path="/compras/:id" element={<PurchaseForm />} />
+        <Route path="/categorias" element={<Categories />} />
         <Route path="/tributos" element={<DirectTaxList />} />
         <Route path="/tributos/novo" element={<DirectTaxForm />} />
         <Route path="/tributos/:id" element={<DirectTaxForm />} />

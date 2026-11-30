@@ -100,7 +100,14 @@ export function PurchaseList() {
             </select>
           )}
         </Field>
-        <Field label="Categoria">
+        <Field
+          label="Categoria"
+          hint={
+            <Link to="/categorias" className="text-slate-700 underline">
+              Categorias
+            </Link>
+          }
+        >
           {(a) => (
             <select
               {...a}
