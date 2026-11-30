@@ -1,11 +1,13 @@
 import {
   categoryInputSchema,
+  categoryInUseMessage,
   DUPLICATE_CATEGORY,
   FIXED_CATEGORY_MESSAGE,
   isFixedCategory,
   type Category,
+  type CategoryUsage,
 } from "@imposto-pago/shared";
-import { and, desc, eq, isNull, max } from "drizzle-orm";
+import { and, count, desc, eq, isNull, max } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { categories, purchases } from "../db/schema.js";
 import { DomainError, isUniqueViolation, NOT_FOUND } from "./errors.js";
@@ -102,6 +104,67 @@ export async function renameCategory(db: Db, id: string, body: unknown): Promise
     }
     throw err;
   }
+}
+
+/** Categorias com quantas compras não excluídas usam cada uma (tela de categorias; R5, R6). */
+export async function listCategoryUsage(db: Db): Promise<CategoryUsage[]> {
+  const house = await findHousehold(db);
+  if (!house) {
+    return [];
+  }
+  const rows = await db
+    .select({ id: categories.id, name: categories.name, purchaseCount: count(purchases.id) })
+    .from(categories)
+    .leftJoin(
+      purchases,
+      and(eq(purchases.categoryId, categories.id), isNull(purchases.deletedAt)),
+    )
+    .where(and(eq(categories.householdId, house.id), isNull(categories.deletedAt)))
+    .groupBy(categories.id);
+  return rows
+    .map((r) => ({ ...r, fixed: isFixedCategory(r.name) }))
+    .sort((a, b) => byName.compare(a.name, b.name));
+}
+
+/**
+ * Apaga (logicamente, P7) uma categoria sem compras não excluídas (R5, CA-005-02, CA-005-05).
+ * Trava a categoria (`for update`) antes de contar: uma compra sendo gravada nela ao mesmo tempo
+ * (que trava com `for share`) termina antes, e a contagem já a enxerga.
+ */
+export async function deleteCategory(db: Db, id: string): Promise<void> {
+  const householdId = await requireHousehold(db);
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ id: categories.id, name: categories.name })
+      .from(categories)
+      .where(
+        and(
+          eq(categories.id, id),
+          eq(categories.householdId, householdId),
+          isNull(categories.deletedAt),
+        ),
+      )
+      .for("update");
+    if (!row) {
+      throw NOT_FOUND;
+    }
+    if (isFixedCategory(row.name)) {
+      throw FIXED;
+    }
+    const [usage] = await tx
+      .select({ n: count() })
+      .from(purchases)
+      .where(and(eq(purchases.categoryId, id), isNull(purchases.deletedAt)));
+    const purchaseCount = usage?.n ?? 0;
+    if (purchaseCount > 0) {
+      throw new DomainError(409, {
+        error: "category_in_use",
+        message: categoryInUseMessage(purchaseCount),
+        purchaseCount,
+      });
+    }
+    await tx.update(categories).set({ deletedAt: new Date() }).where(eq(categories.id, id));
+  });
 }
 
 /** Estabelecimentos já usados em compras ativas, mais recentes primeiro (autocompletar — R8). */

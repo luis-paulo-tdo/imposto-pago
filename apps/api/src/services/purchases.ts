@@ -67,7 +67,7 @@ export async function getPurchase(db: Db, id: string): Promise<Purchase | null> 
  * `currentId` = compra sendo editada (a própria chave não conta como duplicada).
  */
 export async function preparePurchase(
-  db: Db,
+  db: Pick<Db, "select">,
   householdId: string,
   body: unknown,
   currentId: string | null,
@@ -81,6 +81,7 @@ export async function preparePurchase(
   const fields: FieldErrors = {};
 
   // Categoria apagada não vale (spec 005): compra ativa nunca fica com categoria apagada.
+  // `for share` trava a categoria até o fim da gravação: quem apaga espera (ver deleteCategory).
   const [category] = await db
     .select({ id: categories.id })
     .from(categories)
@@ -90,7 +91,8 @@ export async function preparePurchase(
         eq(categories.householdId, householdId),
         isNull(categories.deletedAt),
       ),
-    );
+    )
+    .for("share");
   if (!category) {
     fields.categoryId = "Escolha a categoria.";
   }
@@ -119,7 +121,7 @@ export async function preparePurchase(
 }
 
 async function findActiveByAccessKey(
-  db: Db,
+  db: Pick<Db, "select">,
   householdId: string,
   accessKey: string,
   exceptId: string | null,
@@ -182,16 +184,20 @@ export async function rethrowDuplicate(
 /** Cria a compra em nome da pessoa atual (`created_by_user_id`). */
 export async function createPurchase(db: Db, body: unknown, createdByUserId: string): Promise<Purchase> {
   const householdId = await requireHousehold(db);
-  const input = await preparePurchase(db, householdId, body, null);
+  const state: { input?: PurchaseInput } = {};
   let id: string;
   try {
-    const [row] = await db
-      .insert(purchases)
-      .values({ ...toColumns(input), householdId, createdByUserId })
-      .returning({ id: purchases.id });
-    id = row!.id;
+    id = await db.transaction(async (tx) => {
+      const input = await preparePurchase(tx, householdId, body, null);
+      state.input = input;
+      const [row] = await tx
+        .insert(purchases)
+        .values({ ...toColumns(input), householdId, createdByUserId })
+        .returning({ id: purchases.id });
+      return row!.id;
+    });
   } catch (err) {
-    return rethrowDuplicate(err, db, householdId, input.accessKey, null);
+    return rethrowDuplicate(err, db, householdId, state.input?.accessKey ?? null, null);
   }
   return (await getPurchase(db, id))!;
 }
@@ -247,17 +253,21 @@ export async function updatePurchase(db: Db, id: string, body: unknown): Promise
   if (!current) {
     throw NOT_FOUND;
   }
-  const input = await preparePurchase(db, householdId, body, id, {
-    categoryId: current.categoryId,
-    payer: current.payer,
-  });
+  const state: { input?: PurchaseInput } = {};
   try {
-    await db
-      .update(purchases)
-      .set(toColumns(input))
-      .where(and(eq(purchases.id, id), isNull(purchases.deletedAt)));
+    await db.transaction(async (tx) => {
+      const input = await preparePurchase(tx, householdId, body, id, {
+        categoryId: current.categoryId,
+        payer: current.payer,
+      });
+      state.input = input;
+      await tx
+        .update(purchases)
+        .set(toColumns(input))
+        .where(and(eq(purchases.id, id), isNull(purchases.deletedAt)));
+    });
   } catch (err) {
-    return rethrowDuplicate(err, db, householdId, input.accessKey, id);
+    return rethrowDuplicate(err, db, householdId, state.input?.accessKey ?? null, id);
   }
   const updated = await getPurchase(db, id);
   if (!updated) {

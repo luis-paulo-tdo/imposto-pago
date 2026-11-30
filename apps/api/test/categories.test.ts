@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from "vitest";
@@ -160,6 +161,126 @@ describe("gestão de categorias (spec 005)", () => {
         const res = await send("PUT", `/api/categories/${id}`, { name: "Pet" });
         expect(res.statusCode).toBe(404);
       }
+    });
+  });
+
+  describe("apagar", () => {
+    it("CA-005-02: categoria com 2 compras → 409 Categoria em uso em 2 compras e continua", async () => {
+      const restaurante = house.categories["Restaurante"]!;
+      await purchase(restaurante);
+      await purchase(restaurante, { totalCents: 5000 });
+
+      const res = await send("DELETE", `/api/categories/${restaurante}`);
+
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toEqual({
+        error: "category_in_use",
+        message: "Categoria em uso em 2 compras",
+        purchaseCount: 2,
+      });
+      expect(await categoryNames()).toContain("Restaurante");
+    });
+
+    it("CA-005-05: categoria sem compras → 204, some da lista e o nome pode ser criado de novo", async () => {
+      const res = await send("DELETE", `/api/categories/${house.categories["Vestuário"]}`);
+
+      expect(res.statusCode).toBe(204);
+      expect(await categoryNames()).not.toContain("Vestuário");
+
+      const again = await send("POST", "/api/categories", { name: "Vestuário" });
+      expect(again.statusCode).toBe(201);
+      expect(again.json().id).not.toBe(house.categories["Vestuário"]);
+    });
+
+    it("CA-005-05: só com compras excluídas → pode apagar", async () => {
+      const vestuario = house.categories["Vestuário"]!;
+      const { id } = (await purchase(vestuario)).json();
+      expect((await send("DELETE", `/api/purchases/${id}`)).statusCode).toBe(204);
+
+      const res = await send("DELETE", `/api/categories/${vestuario}`);
+
+      expect(res.statusCode).toBe(204);
+      const [row] = (
+        await db.execute(sql`select deleted_at from categories where id = ${vestuario}`)
+      ).rows;
+      expect(row?.deleted_at).not.toBeNull();
+    });
+
+    it("CA-005-06: apagar Outros → 409 A categoria Outros não pode ser alterada", async () => {
+      const res = await send("DELETE", `/api/categories/${house.categories["Outros"]}`);
+
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toEqual({
+        error: "fixed_category",
+        message: "A categoria Outros não pode ser alterada",
+      });
+      expect(await categoryNames()).toContain("Outros");
+    });
+
+    it("categoria inexistente, já apagada ou id inválido → 404; sem pessoa → 400", async () => {
+      const vestuario = house.categories["Vestuário"]!;
+      await send("DELETE", `/api/categories/${vestuario}`);
+      for (const id of [vestuario, "6f1c1f0e-8b7a-4c3d-9e2f-1a2b3c4d5e6f", "abc"]) {
+        expect((await send("DELETE", `/api/categories/${id}`)).statusCode).toBe(404);
+      }
+      expect((await send("PUT", `/api/categories/${vestuario}`, { name: "X" })).statusCode).toBe(404);
+
+      const res = await send("DELETE", `/api/categories/${house.categories["Farmácia"]}`, undefined, null);
+      expect(res.statusCode).toBe(400);
+    });
+
+    it("apagar e lançar compra ao mesmo tempo nunca deixa compra ativa em categoria apagada", async () => {
+      for (let i = 0; i < 5; i++) {
+        const created = await send("POST", "/api/categories", { name: `Corrida ${i}` });
+        const categoryId = created.json().id as string;
+
+        const [del, buy] = await Promise.all([
+          send("DELETE", `/api/categories/${categoryId}`),
+          purchase(categoryId),
+        ]);
+
+        // Ou a compra entrou e a categoria ficou (409), ou a categoria saiu e a compra foi recusada (400).
+        expect([del.statusCode, buy.statusCode].sort()).toEqual(
+          del.statusCode === 204 ? [204, 400] : [201, 409],
+        );
+      }
+      const orphans = await db.execute(sql`
+        select count(*)::int as n from purchases p join categories c on c.id = p.category_id
+        where p.deleted_at is null and c.deleted_at is not null`);
+      expect(orphans.rows[0]).toEqual({ n: 0 });
+    });
+  });
+
+  describe("uso", () => {
+    it("CA-005-02: GET /api/categories?usage=true conta só compras não excluídas e marca Outros", async () => {
+      await purchase(house.categories["Mercado"]!);
+      await purchase(house.categories["Mercado"]!);
+      const { id } = (await purchase(house.categories["Farmácia"]!)).json();
+      await send("DELETE", `/api/purchases/${id}`);
+
+      const res = await app.inject({ method: "GET", url: "/api/categories?usage=true" });
+
+      expect(res.statusCode).toBe(200);
+      const list = res.json() as { name: string; purchaseCount: number; fixed: boolean }[];
+      expect(list.map((c) => c.name)).toEqual([
+        "Combustível",
+        "Contas de consumo",
+        "Farmácia",
+        "Mercado",
+        "Outros",
+        "Restaurante",
+        "Serviços",
+        "Vestuário",
+      ]);
+      expect(list.find((c) => c.name === "Mercado")).toMatchObject({ purchaseCount: 2, fixed: false });
+      expect(list.find((c) => c.name === "Farmácia")).toMatchObject({ purchaseCount: 0 });
+      expect(list.filter((c) => c.fixed).map((c) => c.name)).toEqual(["Outros"]);
+    });
+
+    it("filtro inválido → 400 invalid_filter", async () => {
+      const res = await app.inject({ method: "GET", url: "/api/categories?usage=sim" });
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toEqual({ error: "invalid_filter" });
     });
   });
 });
