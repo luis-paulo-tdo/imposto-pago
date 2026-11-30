@@ -17,8 +17,9 @@ As categorias seriam fixas, forçando a família a se encaixar em nomes que não
 realidade dela. E, para usar os dados em outro lugar, só redigitando tudo à mão numa planilha.
 
 ## O que muda com esta funcionalidade
-A família cria, renomeia e arquiva categorias à vontade — uma categoria antiga que saiu de uso é
-arquivada, sem apagar o histórico. E qualquer lista, com os filtros aplicados, vira um arquivo CSV
+A família cria, renomeia e apaga categorias à vontade. Só some a categoria que não tem nenhuma compra:
+a que já foi usada fica, para não bagunçar o histórico. A categoria "Outros" é fixa, para sempre haver
+onde lançar uma compra. E qualquer lista, com os filtros aplicados, vira um arquivo CSV
 que abre certo no Excel, com acentos e valores no formato brasileiro.
 
 ## Um exemplo do dia a dia
