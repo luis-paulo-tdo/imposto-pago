@@ -1,6 +1,16 @@
 import type { Page, Route } from "@playwright/test";
 import {
+  categoryInputSchema,
+  categoryInUseMessage,
+  categoryNameKey,
   computeDashboard,
+  CSV_CONTENT_TYPE,
+  csvFileName,
+  directTaxesCsv,
+  DUPLICATE_CATEGORY,
+  FIXED_CATEGORY_MESSAGE,
+  isFixedCategory,
+  purchasesCsv,
   directTaxSchema,
   isIsoDate,
   directTaxTotal,
@@ -42,6 +52,8 @@ export const categoriaId = (name: string): string => CATEGORIAS.find((c) => c.na
  */
 export class FakeApi {
   readonly purchases: (Purchase & { deleted: boolean })[] = [];
+  /** Categorias não apagadas (começa com as padrão; a tela de categorias muda esta lista). */
+  readonly categories: { id: string; name: string }[] = CATEGORIAS.map((c) => ({ ...c }));
   readonly directTaxes: (DirectTax & { deleted: boolean })[] = [];
   private seq = 0;
 
@@ -80,7 +92,11 @@ export class FakeApi {
   active(): Purchase[] {
     return this.purchases
       .filter((p) => !p.deleted)
-      .map(({ deleted: _deleted, ...p }) => p)
+      .map(({ deleted: _deleted, ...p }) => ({
+        ...p,
+        // Nome atual da categoria, como o join da API real (renomear muda tudo — R7).
+        categoryName: this.categories.find((c) => c.id === p.categoryId)?.name ?? p.categoryName,
+      }))
       .sort(
         (a, b) =>
           b.purchaseDate.localeCompare(a.purchaseDate) || b.createdAt.localeCompare(a.createdAt),
@@ -138,8 +154,18 @@ export class FakeApi {
     if (path === "/api/health") {
       return route.fulfill({ json: { status: "ok", db: "ok", time: new Date().toISOString() } });
     }
-    if (path === "/api/categories") {
-      return route.fulfill({ json: CATEGORIAS });
+    if (path === "/api/categories" || path.startsWith("/api/categories/")) {
+      return this.handleCategories(route, url);
+    }
+    if (path === "/api/export/purchases.csv") {
+      return this.csv(route, "compras", url.searchParams, (params) =>
+        purchasesCsv(this.list(params).items, this.peopleNames()),
+      );
+    }
+    if (path === "/api/export/direct-taxes.csv") {
+      return this.csv(route, "tributos", url.searchParams, (params) =>
+        directTaxesCsv(this.listTaxes(params).items, this.peopleNames()),
+      );
     }
     if (path === "/api/merchants") {
       return route.fulfill({ json: [...new Set(this.active().map((p) => p.merchantName))] });
@@ -173,6 +199,97 @@ export class FakeApi {
       return route.fulfill({ status: 204, body: "" });
     }
     return route.fulfill({ status: 404, json: { error: "not found" } });
+  }
+
+  /** Categorias (spec 005): mesmas regras e mensagens da API real, vindas do shared. */
+  private async handleCategories(route: Route, url: URL): Promise<void> {
+    const req = route.request();
+    const method = req.method();
+    if (method === "GET") {
+      const sorted = [...this.categories].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+      if (url.searchParams.get("usage") !== "true") {
+        return route.fulfill({ json: sorted });
+      }
+      const usage = sorted.map((c) => ({
+        ...c,
+        purchaseCount: this.active().filter((p) => p.categoryId === c.id).length,
+        fixed: isFixedCategory(c.name),
+      }));
+      return route.fulfill({ json: usage });
+    }
+    if (!this.people.some((p) => p.id === req.headers()["x-person-id"])) {
+      return route.fulfill({ status: 400, json: { error: "person_required" } });
+    }
+    const id = url.pathname.slice("/api/categories/".length);
+    const current = id ? this.categories.find((c) => c.id === id) : undefined;
+    if (id && !current) {
+      return route.fulfill({ status: 404, json: { error: "not_found" } });
+    }
+    if (current && isFixedCategory(current.name)) {
+      return route.fulfill({
+        status: 409,
+        json: { error: "fixed_category", message: FIXED_CATEGORY_MESSAGE },
+      });
+    }
+    if (current && method === "DELETE") {
+      const used = this.active().filter((p) => p.categoryId === current.id).length;
+      if (used > 0) {
+        return route.fulfill({
+          status: 409,
+          json: { error: "category_in_use", message: categoryInUseMessage(used), purchaseCount: used },
+        });
+      }
+      this.categories.splice(this.categories.indexOf(current), 1);
+      return route.fulfill({ status: 204, body: "" });
+    }
+    const parsed = categoryInputSchema.safeParse(req.postDataJSON());
+    if (!parsed.success) {
+      return route.fulfill({
+        status: 400,
+        json: { error: "validation", fields: { name: parsed.error.issues[0]?.message } },
+      });
+    }
+    const { name } = parsed.data;
+    if (this.categories.some((c) => c !== current && categoryNameKey(c.name) === categoryNameKey(name))) {
+      return route.fulfill({
+        status: 409,
+        json: { error: "duplicate_category", fields: { name: DUPLICATE_CATEGORY } },
+      });
+    }
+    if (current) {
+      current.name = name;
+      return route.fulfill({ json: current });
+    }
+    this.seq++;
+    const created = { id: `40000000-0000-4000-8000-${String(this.seq).padStart(12, "0")}`, name };
+    this.categories.push(created);
+    return route.fulfill({ status: 201, json: created });
+  }
+
+  private peopleNames(): Map<string, string> {
+    return new Map(this.people.map((p) => [p.id, p.name]));
+  }
+
+  /** Exportação CSV (spec 005): o mesmo gerador do shared que a API real usa. */
+  private csv(
+    route: Route,
+    base: string,
+    params: URLSearchParams,
+    build: (params: URLSearchParams) => string,
+  ) {
+    const from = params.get("from") ?? undefined;
+    const to = params.get("to") ?? undefined;
+    if ((from && !isIsoDate(from)) || (to && !isIsoDate(to)) || (from && to && from > to)) {
+      return route.fulfill({ status: 400, json: { error: "invalid_filter" } });
+    }
+    return route.fulfill({
+      status: 200,
+      headers: {
+        "content-type": CSV_CONTENT_TYPE,
+        "content-disposition": `attachment; filename="${csvFileName(base, from, to)}"`,
+      },
+      body: build(params),
+    });
   }
 
   /** Painel (spec 004): mesma função do shared que a API real usa, sobre os dados em memória. */
@@ -235,7 +352,7 @@ export class FakeApi {
         });
       }
     }
-    const category = CATEGORIAS.find((c) => c.id === input.categoryId);
+    const category = this.categories.find((c) => c.id === input.categoryId);
     if (!category || (input.payer !== JOINT_PAYER && !this.people.some((p) => p.id === input.payer))) {
       return route.fulfill({ status: 400, json: { error: "validation", fields: { categoryId: "Escolha a categoria." } } });
     }

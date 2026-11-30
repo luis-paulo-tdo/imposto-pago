@@ -1,5 +1,6 @@
 import {
   categorySchema,
+  categoryUsageListSchema,
   dashboardSchema,
   directTaxListSchema,
   directTaxSchema,
@@ -8,6 +9,7 @@ import {
   purchaseListSchema,
   purchaseSchema,
   type Category,
+  type CategoryUsage,
   type Dashboard,
   type DirectTax,
   type DirectTaxInputRaw,
@@ -23,7 +25,13 @@ import { loadPersonId } from "./person";
 export class ApiError extends Error {
   constructor(
     readonly status: number,
-    readonly body: { error?: string; fields?: Record<string, string>; existingId?: string },
+    readonly body: {
+      error?: string;
+      fields?: Record<string, string>;
+      existingId?: string;
+      /** Mensagem pt-BR pronta para a tela (ex.: 409 `category_in_use`). */
+      message?: string;
+    },
   ) {
     super(`Erro ${status}: ${body.error ?? "desconhecido"}`);
   }
@@ -58,6 +66,26 @@ export async function fetchCategories(): Promise<Category[]> {
   return categorySchema.array().parse(await res.json());
 }
 
+/** Categorias com quantas compras usam cada uma (tela de categorias — spec 005). */
+export async function fetchCategoryUsage(): Promise<CategoryUsage[]> {
+  const res = await apiFetch("/api/categories?usage=true");
+  return categoryUsageListSchema.parse(await res.json());
+}
+
+export async function createCategory(name: string): Promise<Category> {
+  const res = await apiFetch("/api/categories", { method: "POST", body: JSON.stringify({ name }) });
+  return categorySchema.parse(await res.json());
+}
+
+export async function renameCategory(id: string, name: string): Promise<Category> {
+  const res = await apiFetch(`/api/categories/${id}`, { method: "PUT", body: JSON.stringify({ name }) });
+  return categorySchema.parse(await res.json());
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  await apiFetch(`/api/categories/${id}`, { method: "DELETE" });
+}
+
 export async function fetchMerchants(): Promise<string[]> {
   const res = await apiFetch("/api/merchants");
   return merchantListSchema.parse(await res.json());
@@ -71,15 +99,31 @@ export interface PurchaseFilters {
   q?: string;
 }
 
-export async function fetchPurchases(filters: PurchaseFilters): Promise<PurchaseList> {
+/** `?a=1&b=2` só com os filtros preenchidos (ou vazio). */
+function queryString(filters: object): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
-    if (value) {
+    if (typeof value === "string" && value) {
       params.set(key, value);
     }
   }
   const query = params.toString();
-  const res = await apiFetch(`/api/purchases${query ? `?${query}` : ""}`);
+  return query ? `?${query}` : "";
+}
+
+/**
+ * Endereço do CSV com os mesmos filtros da lista (spec 005, R4). É um link comum
+ * (`<a download>`): o navegador baixa o arquivo, sem JavaScript de arquivo.
+ */
+export function exportUrl(list: "purchases", filters: PurchaseFilters): string;
+export function exportUrl(list: "direct-taxes", filters: DirectTaxFilters): string;
+export function exportUrl(list: "purchases" | "direct-taxes", filters: object): string {
+  return `/api/export/${list}.csv${queryString(filters)}`;
+}
+
+export async function fetchPurchases(filters: PurchaseFilters): Promise<PurchaseList> {
+  const query = queryString(filters);
+  const res = await apiFetch(`/api/purchases${query}`);
   return purchaseListSchema.parse(await res.json());
 }
 
@@ -111,14 +155,7 @@ export interface DirectTaxFilters {
 }
 
 export async function fetchDirectTaxes(filters: DirectTaxFilters): Promise<DirectTaxList> {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) {
-    if (value) {
-      params.set(key, value);
-    }
-  }
-  const query = params.toString();
-  const res = await apiFetch(`/api/direct-taxes${query ? `?${query}` : ""}`);
+  const res = await apiFetch(`/api/direct-taxes${queryString(filters)}`);
   return directTaxListSchema.parse(await res.json());
 }
 

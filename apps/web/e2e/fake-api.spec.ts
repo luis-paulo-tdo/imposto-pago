@@ -140,3 +140,55 @@ test("simulador do painel segue o contrato (filtros, excluídos, erro de filtro)
 
   expect((await get("/api/dashboard?from=2026-10-31&to=2026-10-01")).status).toBe(400);
 });
+
+test("simulador segue o contrato de categorias e da exportação CSV (spec 005)", async ({ page }) => {
+  const api = await mockApi(page);
+  api.add({ categoryId: categoriaId("Restaurante"), purchaseDate: "2026-10-15", totalCents: 123456 });
+  await page.goto("/");
+
+  const call = (method: string, url: string, body?: unknown) =>
+    page.evaluate(
+      async ([m, u, b, person]) => {
+        const res = await fetch(u, {
+          method: m,
+          headers: { "content-type": "application/json", "x-person-id": person },
+          body: b === undefined ? undefined : JSON.stringify(b),
+        });
+        const text = await res.text();
+        return {
+          status: res.status,
+          text,
+          json: res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : null,
+          disposition: res.headers.get("content-disposition"),
+        };
+      },
+      [method, url, body, USUARIO_A.id] as const,
+    );
+
+  expect((await call("POST", "/api/categories", { name: "mercado" })).json).toEqual({
+    error: "duplicate_category",
+    fields: { name: "Categoria já existe" },
+  });
+  const pet = await call("POST", "/api/categories", { name: "Pet" });
+  expect(pet.status).toBe(201);
+  expect((await call("PUT", `/api/categories/${pet.json.id}`, { name: "Pet shop" })).json.name).toBe("Pet shop");
+  expect((await call("DELETE", `/api/categories/${pet.json.id}`)).status).toBe(204);
+
+  const inUse = await call("DELETE", `/api/categories/${categoriaId("Restaurante")}`);
+  expect(inUse.json).toMatchObject({ error: "category_in_use", message: "Categoria em uso em 1 compra" });
+  expect((await call("DELETE", `/api/categories/${categoriaId("Outros")}`)).json.error).toBe("fixed_category");
+
+  const usage = (await call("GET", "/api/categories?usage=true")).json as {
+    name: string;
+    purchaseCount: number;
+    fixed: boolean;
+  }[];
+  expect(usage.find((c) => c.name === "Restaurante")).toMatchObject({ purchaseCount: 1, fixed: false });
+  expect(usage.find((c) => c.name === "Outros")?.fixed).toBe(true);
+
+  const csv = await call("GET", "/api/export/purchases.csv?from=2026-10-01&to=2026-10-31");
+  expect(csv.status).toBe(200);
+  expect(csv.disposition).toBe('attachment; filename="compras_2026-10-01_a_2026-10-31.csv"');
+  expect(csv.text).toContain("Restaurante;Usuário A;1.234,56");
+  expect((await call("GET", "/api/export/direct-taxes.csv?from=2026-10-31&to=2026-10-01")).status).toBe(400);
+});
