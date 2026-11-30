@@ -10,7 +10,7 @@ import {
 import { and, desc, eq, gte, ilike, isNull, lte, ne, or, type SQL } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import { categories, purchases, users } from "../db/schema.js";
-import { DomainError, NOT_FOUND } from "./errors.js";
+import { DomainError, isUniqueViolation, NOT_FOUND } from "./errors.js";
 import { requireHousehold } from "./household.js";
 import { likePattern } from "./search.js";
 
@@ -162,8 +162,6 @@ export function toColumns(input: PurchaseInput) {
   };
 }
 
-const UNIQUE_VIOLATION = "23505";
-
 /** Duas gravações simultâneas com a mesma chave: o índice único decide; devolve 409 igual. */
 export async function rethrowDuplicate(
   err: unknown,
@@ -172,9 +170,7 @@ export async function rethrowDuplicate(
   accessKey: string | null,
   currentId: string | null,
 ): Promise<never> {
-  const code = (err as { code?: string; cause?: { code?: string } }).code ??
-    (err as { cause?: { code?: string } }).cause?.code;
-  if (code === UNIQUE_VIOLATION && accessKey !== null) {
+  if (isUniqueViolation(err) && accessKey !== null) {
     const existingId = await findActiveByAccessKey(db, householdId, accessKey, currentId);
     if (existingId) {
       throw new DomainError(409, { error: "duplicate_access_key", existingId });

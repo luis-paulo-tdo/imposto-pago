@@ -15,6 +15,12 @@ export class DomainError extends Error {
   }
 }
 
+/** Violação de índice único do Postgres (23505), direto ou embrulhada pelo Drizzle em `cause`. */
+export function isUniqueViolation(err: unknown): boolean {
+  const e = err as { code?: string; cause?: { code?: string } } | null;
+  return (e?.code ?? e?.cause?.code) === "23505";
+}
+
 export const NOT_FOUND = new DomainError(404, { error: "not_found" });
 
 /** Devolve o erro de negócio na resposta; qualquer outro erro segue para o Fastify (500). */
