@@ -1,9 +1,8 @@
 import { computeDashboard, todayInSaoPaulo, type Dashboard } from "@imposto-pago/shared";
-import { eq } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { users } from "../db/schema.js";
 import { listDirectTaxes } from "./directTaxes.js";
 import { requireHousehold } from "./household.js";
+import { listAllPeople } from "./people.js";
 import { listPurchases } from "./purchases.js";
 
 export interface DashboardFilters {
@@ -23,11 +22,7 @@ export async function getDashboard(db: Db, filters: DashboardFilters): Promise<D
   const [purchases, directTaxes, people] = await Promise.all([
     listPurchases(db, filters),
     listDirectTaxes(db, filters),
-    // Todas as pessoas, inclusive inativas: a divisão por pessoa não perde o nome (CA-004-10).
-    db
-      .select({ id: users.id, name: users.name, active: users.active })
-      .from(users)
-      .where(eq(users.householdId, householdId)),
+    listAllPeople(db, householdId),
   ]);
   return computeDashboard({
     purchases: purchases.items,

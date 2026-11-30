@@ -18,3 +18,17 @@ export async function listActivePeople(db: Db): Promise<Person[]> {
     .where(and(eq(users.householdId, house.id), eq(users.active, true)));
   return rows.sort((a, b) => byName.compare(a.name, b.name));
 }
+
+/**
+ * Todas as pessoas da casa, inclusive inativas: o painel e o CSV não perdem o nome de quem
+ * pagou um lançamento antigo (CA-004-10, spec 005).
+ */
+export async function listAllPeople(
+  db: Db,
+  householdId: string,
+): Promise<{ id: string; name: string; active: boolean }[]> {
+  return db
+    .select({ id: users.id, name: users.name, active: users.active })
+    .from(users)
+    .where(eq(users.householdId, householdId));
+}

@@ -15,7 +15,8 @@ import {
 const idParams = z.object({ id: z.uuid() });
 
 const isoDate = z.string().refine(isIsoDate);
-const listQuery = z
+/** Filtros da lista de compras (também os da exportação CSV — spec 005, R4). */
+export const purchaseListQuery = z
   .object({
     from: isoDate.optional(),
     to: isoDate.optional(),
@@ -37,7 +38,7 @@ export async function purchaseRoutes(app: FastifyInstance, opts: { db: Db }): Pr
   const { db } = opts;
 
   app.get("/api/purchases", async (req, reply) => {
-    const query = listQuery.safeParse(req.query);
+    const query = purchaseListQuery.safeParse(req.query);
     if (!query.success) {
       return reply.code(400).send({ error: "invalid_filter" });
     }

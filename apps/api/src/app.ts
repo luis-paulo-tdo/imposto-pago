@@ -5,6 +5,7 @@ import { registerPersonContext } from "./plugins/person.js";
 import { catalogRoutes } from "./routes/catalog.js";
 import { dashboardRoutes } from "./routes/dashboard.js";
 import { directTaxRoutes } from "./routes/directTaxes.js";
+import { exportRoutes } from "./routes/export.js";
 import { healthRoutes } from "./routes/health.js";
 import { peopleRoutes } from "./routes/people.js";
 import { purchaseRoutes } from "./routes/purchases.js";
@@ -25,6 +26,7 @@ export function buildApp(opts: BuildAppOptions): FastifyInstance {
   app.register(purchaseRoutes, { db: opts.db });
   app.register(directTaxRoutes, { db: opts.db });
   app.register(dashboardRoutes, { db: opts.db });
+  app.register(exportRoutes, { db: opts.db });
 
   if (opts.webRoot) {
     app.register(fastifyStatic, { root: opts.webRoot });

@@ -19,7 +19,8 @@ import { NOT_FOUND, sendDomainError } from "../services/errors.js";
 const idParams = z.object({ id: z.uuid() });
 
 const isoDate = z.string().refine(isIsoDate);
-const listQuery = z
+/** Filtros da lista de tributos (também os da exportação CSV — spec 005, R4). */
+export const directTaxListQuery = z
   .object({
     from: isoDate.optional(),
     to: isoDate.optional(),
@@ -35,7 +36,7 @@ export async function directTaxRoutes(app: FastifyInstance, opts: { db: Db }): P
   const { db } = opts;
 
   app.get("/api/direct-taxes", async (req, reply) => {
-    const query = listQuery.safeParse(req.query);
+    const query = directTaxListQuery.safeParse(req.query);
     if (!query.success) {
       return reply.code(400).send({ error: "invalid_filter" });
     }
