@@ -31,8 +31,9 @@ export async function resetWithHousehold(db: Db): Promise<TestHousehold> {
   };
 }
 
-export async function archiveCategory(db: Db, id: string): Promise<void> {
-  await db.update(categories).set({ archived: true }).where(eq(categories.id, id));
+/** Apaga (logicamente) uma categoria direto no banco, sem as regras da API. */
+export async function deleteCategory(db: Db, id: string): Promise<void> {
+  await db.update(categories).set({ deletedAt: new Date() }).where(eq(categories.id, id));
 }
 
 /** Chave de acesso numérica válida (exemplo do manual da NF-e). */

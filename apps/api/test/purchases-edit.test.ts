@@ -6,7 +6,7 @@ import { buildApp } from "../src/app.js";
 import { createDb, type Db } from "../src/db/client.js";
 import { purchases } from "../src/db/schema.js";
 import {
-  archiveCategory,
+  deleteCategory,
   resetWithHousehold,
   VALID_ACCESS_KEY,
   type TestHousehold,
@@ -138,13 +138,14 @@ describe("PUT e DELETE /api/purchases/:id", () => {
     await create({ accessKey: VALID_ACCESS_KEY });
   });
 
-  it("categoria arquivada continua valendo para a compra que já a usava", async () => {
-    const { id } = await create({ categoryId: house.categories["Outros"] });
-    await archiveCategory(db, house.categories["Outros"]!);
+  it("CA-005-05: recusa trocar a compra para uma categoria apagada", async () => {
+    const { id } = await create({ categoryId: house.categories["Mercado"] });
+    await deleteCategory(db, house.categories["Vestuário"]!);
 
-    const res = await put(id, body({ categoryId: house.categories["Outros"], totalCents: 9000 }));
+    const res = await put(id, body({ categoryId: house.categories["Vestuário"] }));
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(400);
+    expect(res.json().fields).toEqual({ categoryId: "Escolha a categoria." });
   });
 
   it("editar e excluir exigem a pessoa atual", async () => {

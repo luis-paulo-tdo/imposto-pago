@@ -7,7 +7,7 @@ const byName = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
 export const MERCHANT_SUGGESTIONS_LIMIT = 200;
 
-/** Categorias não arquivadas da casa, em ordem alfabética (formulário de compra). */
+/** Categorias não apagadas da casa, em ordem alfabética (formulário e filtro de compra). */
 export async function listActiveCategories(db: Db): Promise<{ id: string; name: string }[]> {
   const house = await findHousehold(db);
   if (!house) {
@@ -16,7 +16,7 @@ export async function listActiveCategories(db: Db): Promise<{ id: string; name: 
   const rows = await db
     .select({ id: categories.id, name: categories.name })
     .from(categories)
-    .where(and(eq(categories.householdId, house.id), eq(categories.archived, false)));
+    .where(and(eq(categories.householdId, house.id), isNull(categories.deletedAt)));
   return rows.sort((a, b) => byName.compare(a.name, b.name));
 }
 

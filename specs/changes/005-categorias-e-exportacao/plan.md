@@ -19,7 +19,8 @@ Duas partes independentes, sem dependência nova:
    com os filtros atuais da própria URL. O download é um `<a href download>` comum — sem JavaScript de arquivo.
 
 ## Impacto no banco
-Migração `0004_categorias` (gerada pelo `db:generate`):
+Migrações `0004_categorias_apagar` (coluna e índice) e `0005_categorias_sem_arquivar` (remove `archived`), geradas
+pelo `db:generate` em dois passos — num passo só o `drizzle-kit` pergunta no terminal se é renomeação:
 - `categories.deleted_at timestamptz null` (exclusão lógica, P7).
 - `drop column archived` — sem uso fora da validação de compra; nenhuma tela arquivava. Se houver alguma
   arquivada no banco real (só possível por SQL manual), ela volta a aparecer — conferido no backup da verificação.

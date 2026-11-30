@@ -80,12 +80,18 @@ export async function preparePurchase(
   const input = result.value;
   const fields: FieldErrors = {};
 
-  // Categoria arquivada só continua valendo para a compra que já a usava.
+  // Categoria apagada não vale (spec 005): compra ativa nunca fica com categoria apagada.
   const [category] = await db
-    .select({ archived: categories.archived })
+    .select({ id: categories.id })
     .from(categories)
-    .where(and(eq(categories.id, input.categoryId), eq(categories.householdId, householdId)));
-  if (!category || (category.archived && current?.categoryId !== input.categoryId)) {
+    .where(
+      and(
+        eq(categories.id, input.categoryId),
+        eq(categories.householdId, householdId),
+        isNull(categories.deletedAt),
+      ),
+    );
+  if (!category) {
     fields.categoryId = "Escolha a categoria.";
   }
 

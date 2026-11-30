@@ -1,5 +1,5 @@
-import { DEFAULT_CATEGORIES, validatePersonNames } from "@imposto-pago/shared";
-import { asc, eq } from "drizzle-orm";
+import { DEFAULT_CATEGORIES, FIXED_CATEGORY, validatePersonNames } from "@imposto-pago/shared";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Db } from "./client.js";
 import { findHousehold } from "../services/household.js";
 import { categories, households, users } from "./schema.js";
@@ -37,7 +37,8 @@ export async function seedNeedsPeople(db: Db): Promise<boolean> {
 
 /**
  * Configuração inicial (spec 001, CA-001-04): garante a casa, as duas pessoas e as
- * categorias padrão. Pode rodar de novo: não duplica nada e não renomeia pessoas.
+ * categorias padrão. Pode rodar de novo: não duplica nada, não renomeia pessoas e não
+ * recria categorias apagadas ou renomeadas (só garante "Outros").
  * Tudo numa transação — se algo falhar, nada é gravado.
  */
 export async function seed(db: Db, names?: readonly string[]): Promise<SeedSummary> {
@@ -76,9 +77,16 @@ export async function seed(db: Db, names?: readonly string[]): Promise<SeedSumma
       peopleCreated = result.value;
     }
 
+    // A lista padrão só entra numa casa sem categorias: rodar de novo não traz de volta uma
+    // categoria apagada ou renomeada (spec 005). "Outros" é fixa (R6) e sempre fica garantida.
+    const current = await tx
+      .select({ id: categories.id })
+      .from(categories)
+      .where(and(eq(categories.householdId, householdId), isNull(categories.deletedAt)));
+    const toCreate = current.length === 0 ? DEFAULT_CATEGORIES : [FIXED_CATEGORY];
     const inserted = await tx
       .insert(categories)
-      .values(DEFAULT_CATEGORIES.map((name) => ({ householdId, name })))
+      .values(toCreate.map((name) => ({ householdId, name })))
       .onConflictDoNothing()
       .returning({ id: categories.id });
 
@@ -87,7 +95,7 @@ export async function seed(db: Db, names?: readonly string[]): Promise<SeedSumma
       peopleCreated,
       peopleExisting: existing.map((p) => p.name),
       categoriesCreated: inserted.length,
-      categoriesExisting: DEFAULT_CATEGORIES.length - inserted.length,
+      categoriesExisting: current.length,
     };
   });
 }

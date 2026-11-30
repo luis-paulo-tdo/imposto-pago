@@ -51,6 +51,17 @@ describe("tabelas da spec 001", () => {
     ).rejects.toThrow();
   });
 
+  it("CA-005-05: nome de categoria apagada pode ser usado de novo", async () => {
+    const [house] = await db.insert(households).values({ name: "Casa" }).returning();
+    await db
+      .insert(categories)
+      .values({ householdId: house!.id, name: "Vestuário", deletedAt: new Date() });
+
+    await expect(
+      db.insert(categories).values({ householdId: house!.id, name: "vestuário" }),
+    ).resolves.toBeDefined();
+  });
+
   it("não aceita pessoa de uma casa inexistente", async () => {
     await expect(
       db.insert(users).values({

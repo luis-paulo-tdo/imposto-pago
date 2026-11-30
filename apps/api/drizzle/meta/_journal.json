@@ -29,6 +29,20 @@
       "when": 1793884469270,
       "tag": "0003_tributos_diretos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796023512145,
+      "tag": "0004_categorias_apagar",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796023516564,
+      "tag": "0005_categorias_sem_arquivar",
+      "breakpoints": true
     }
   ]
 }

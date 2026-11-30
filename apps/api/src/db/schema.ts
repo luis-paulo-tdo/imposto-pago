@@ -61,7 +61,10 @@ export const users = pgTable(
   (t) => [uniqueIndex("users_household_name_unique").on(t.householdId, sql`lower(${t.name})`)],
 );
 
-/** Categorias de compra (seed na spec 001; gestão na spec 005). */
+/**
+ * Categorias de compra (seed na spec 001; gestão na spec 005). Apagar é lógico (`deleted_at`, P7)
+ * e só vale para categoria sem compras não excluídas; o nome é único só entre as não apagadas.
+ */
 export const categories = pgTable(
   "categories",
   {
@@ -70,11 +73,13 @@ export const categories = pgTable(
       .notNull()
       .references(() => households.id),
     name: text("name").notNull(),
-    archived: boolean("archived").notNull().default(false),
     ...timestamps,
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
-    uniqueIndex("categories_household_name_unique").on(t.householdId, sql`lower(${t.name})`),
+    uniqueIndex("categories_household_name_unique")
+      .on(t.householdId, sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} is null`),
   ],
 );
 

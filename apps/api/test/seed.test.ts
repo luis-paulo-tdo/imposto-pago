@@ -64,14 +64,33 @@ describe("seed", () => {
     expect(await counts(db)).toEqual({ households: 1, users: 2, categories: 8 });
   });
 
-  it("CA-001-04: completa só as categorias que faltam", async () => {
+  it("CA-005-05: rodar de novo não recria categoria apagada nem renomeada", async () => {
     await seed(db, ["Usuário A", "Usuário B"]);
-    await db.execute(sql`delete from categories where name = 'Farmácia'`);
+    await db.execute(sql`update categories set deleted_at = now() where name = 'Farmácia'`);
+    await db.execute(sql`update categories set name = 'Supermercado' where name = 'Mercado'`);
+
+    const summary = await seed(db);
+
+    expect(summary).toMatchObject({ categoriesCreated: 0, categoriesExisting: 7 });
+    const names = await db.execute(
+      sql`select name from categories where deleted_at is null order by name`,
+    );
+    expect(names.rows.map((r) => r.name)).not.toContain("Farmácia");
+    expect(names.rows.map((r) => r.name)).not.toContain("Mercado");
+    expect(names.rows.map((r) => r.name)).toContain("Supermercado");
+  });
+
+  it("CA-005-06: rodar de novo garante a categoria fixa Outros", async () => {
+    await seed(db, ["Usuário A", "Usuário B"]);
+    await db.execute(sql`update categories set deleted_at = now() where name = 'Outros'`);
 
     const summary = await seed(db);
 
     expect(summary.categoriesCreated).toBe(1);
-    expect(await counts(db)).toEqual({ households: 1, users: 2, categories: 8 });
+    const outros = await db.execute(
+      sql`select count(*)::int as n from categories where name = 'Outros' and deleted_at is null`,
+    );
+    expect(outros.rows[0]).toEqual({ n: 1 });
   });
 
   it("CA-001-04: nomes repetidos são recusados e nada é gravado", async () => {

@@ -28,9 +28,9 @@ describe("categorias e estabelecimentos", () => {
     await pool.end();
   });
 
-  it("GET /api/categories: não arquivadas, em ordem alfabética", async () => {
+  it("CA-005-05: GET /api/categories lista as não apagadas, em ordem alfabética", async () => {
     await seed(db, ["Usuário A", "Usuário B"]);
-    await db.update(categories).set({ archived: true }).where(eq(categories.name, "Outros"));
+    await db.update(categories).set({ deletedAt: new Date() }).where(eq(categories.name, "Outros"));
 
     const res = await app.inject({ method: "GET", url: "/api/categories" });
 

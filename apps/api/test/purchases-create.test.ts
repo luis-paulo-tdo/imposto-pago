@@ -6,7 +6,7 @@ import { buildApp } from "../src/app.js";
 import { createDb, type Db } from "../src/db/client.js";
 import { purchases } from "../src/db/schema.js";
 import {
-  archiveCategory,
+  deleteCategory,
   resetWithHousehold,
   VALID_ACCESS_KEY,
   type TestHousehold,
@@ -153,8 +153,8 @@ describe("POST e GET /api/purchases/:id", () => {
     expect(res.json()).toMatchObject({ merchantCnpj: null, accessKey: null });
   });
 
-  it("recusa categoria arquivada ou de fora e pessoa desconhecida em 'quem pagou'", async () => {
-    await archiveCategory(db, house.categories["Outros"]!);
+  it("CA-005-05: recusa categoria apagada ou de fora e pessoa desconhecida em 'quem pagou'", async () => {
+    await deleteCategory(db, house.categories["Outros"]!);
     const res = await post(
       body({ categoryId: house.categories["Outros"], payer: "6f1c1f0e-8b7a-4c3d-9e2f-1a2b3c4d5e6f" }),
     );
