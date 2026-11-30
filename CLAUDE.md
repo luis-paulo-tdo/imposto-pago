@@ -90,7 +90,7 @@ Como as peças se ligam (exige ler vários arquivos para ver):
   inclua-a no `truncate` de lá.
 - O e2e roda só com `vite preview` (sem API): as rotas são simuladas com `page.route` em
   `apps/web/e2e/fixtures.ts` (`mockApi`, `presetPerson`). `mockApi` devolve uma `FakeApi` com compras
-  (`add`, `active`, `purchases`) e tributos diretos (`addTax`, `activeTaxes`, `directTaxes`) em memória, e o
+  (`add`, `active`, `purchases`), tributos diretos (`addTax`, `activeTaxes`, `directTaxes`) e `categories` em memória, e o
   `/api/dashboard` calculado com o `computeDashboard` do shared; ao criar rota nova na API, simule-a lá. Nomes de pessoas em testes/docs:
   "Usuário A"/"Usuário B".
 - Compras: a lógica de valores fica no shared (`purchases.ts`: `validatePurchaseInput`, `normalizeTaxes`,
@@ -101,7 +101,14 @@ Como as peças se ligam (exige ler vários arquivos para ver):
 - Painel (tela inicial `/`): todos os números saem de `computeDashboard` (`dashboard.ts` do shared); a API
   (`GET /api/dashboard`) só busca com `listPurchases`/`listDirectTaxes` e chama a função. Períodos prontos e meses
   do gráfico em `dates.ts` (`periodPreset`, `monthsInRange`). Gráfico em SVG próprio (`MonthlyChart.tsx`), sem biblioteca.
-- Erros de negócio da API: `DomainError`/`sendDomainError` (`services/errors.ts`); busca por texto com
+- Categorias (spec 005): sem "arquivar"; apagar é lógico (`deleted_at`) e só sem compras não excluídas; "Outros" é fixa
+  (`FIXED_CATEGORY`/`isFixedCategory` em `categories.ts` do shared). Gravar compra lê a categoria com `for share` dentro
+  da transação; apagar trava com `for update`. O seed só cria a lista padrão numa casa sem categorias.
+- Exportação CSV: `csv.ts` do shared (`toCsv`, `csvMoney`, `purchasesCsv`, `directTaxesCsv`, `csvFileName`); a API
+  (`routes/export.ts`) reaproveita os esquemas de filtro das listas e `listPurchases`/`listDirectTaxes`. No e2e, a `FakeApi`
+  simula categorias e exportação; o Chromium cancela download respondido por `page.route`, então o teste lê o arquivo
+  pelo `href` do link.
+- Erros de negócio da API: `DomainError`/`sendDomainError`/`isUniqueViolation` (`services/errors.ts`); busca por texto com
   `likePattern` (`services/search.ts`). Campos comuns do shared (centavos, texto opcional) em `fields.ts`.
 
 ## Ambiente
@@ -126,6 +133,7 @@ Pré-requisitos: copiar `.env.example` para `.env`; Docker Desktop no ar. `npm i
   (o Playwright compila o web e sobe `vite preview` na porta 4173; testes em `apps/web/e2e/`)
 - Não há script de lint; a checagem de tipos acontece no `npm run build` (`tsc` em cada workspace).
 - Migrações: `npm run db:migrate` · gerar nova: `npm run db:generate -w @imposto-pago/api -- --name <nome>`
+  (não interativo: se trocar uma coluna por outra, gere em dois passos — o `drizzle-kit` pergunta se é renomeação e falha sem TTY)
 - Cadastro inicial (seed): em produção `docker compose exec app node dist/db/seed-cli.js` (pergunta os nomes;
   ou `-T ... --pessoa "X" --pessoa "Y"`); em dev `npm run db:seed` (exige `DATABASE_URL` acessível). Repetível.
 - Testes dos scripts de operação: `npm run test:ops` — lentos, só Windows + Docker; ficam **fora** do `npm test`

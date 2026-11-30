@@ -79,12 +79,12 @@ imposto-pago/
 | GET | `/people` | 001 |
 | GET | `/purchases?from&to&person&category&q` (lista + `summary`) · GET `/purchases/:id` | 002 |
 | POST | `/purchases` · PUT/DELETE `/purchases/:id` (exigem `X-Person-Id`) | 002 |
-| GET | `/categories` (ativas) · `/merchants` (nomes já usados, para sugestão) | 002 |
+| GET | `/categories` (não apagadas) · `/categories?usage=true` (com `purchaseCount` e `fixed`) · `/merchants` (nomes já usados) | 002, 005 |
 | GET | `/direct-taxes?from&to&person&type&sphere&q` (lista + `summary`) · GET `/direct-taxes/:id` | 003 |
 | POST | `/direct-taxes` · PUT/DELETE `/direct-taxes/:id` (exigem `X-Person-Id`) | 003 |
 | GET | `/dashboard?from&to&person` (totais, indicadores, divisões e série mensal) | 004 |
-| POST/PUT | `/categories` (gestão) | 005 |
-| GET | `/export/purchases.csv` · `/export/direct-taxes.csv` | 005 |
+| POST | `/categories` · PUT/DELETE `/categories/:id` (exigem `X-Person-Id`) | 005 |
+| GET | `/export/purchases.csv` · `/export/direct-taxes.csv` (mesmos filtros das listas) | 005 |
 
 Compras (`apps/api/src/routes/purchases.ts` → `services/purchases.ts`):
 - Filtro inválido → 400 `invalid_filter`; corpo inválido → 400 com `fields` (mensagens pt-BR do shared);
@@ -98,23 +98,38 @@ Painel (`apps/api/src/routes/dashboard.ts` → `services/dashboard.ts`):
 - `from` e `to` obrigatórios (`from ≤ to`), `person` opcional (uuid ou `joint`); inválido → 400 `invalid_filter`.
   Reaproveita `listPurchases`/`listDirectTaxes` e calcula com `computeDashboard` do shared; leitura não exige `X-Person-Id`.
 
-- Peças comuns às duas: `services/errors.ts` (`DomainError`, `NOT_FOUND`, `sendDomainError`),
+Categorias (`apps/api/src/routes/catalog.ts` → `services/catalog.ts`):
+- Nome inválido → 400 `fields.name`; repetido → 409 `duplicate_category` (pelo índice único, 23505); "Outros" → 409
+  `fixed_category` com `message`; em uso → 409 `category_in_use` com `message` e `purchaseCount`; `DELETE` lógico, 204.
+
+Exportação (`apps/api/src/routes/export.ts` → `services/export.ts`):
+- Valida com os mesmos esquemas das listas (`purchaseListQuery`, `directTaxListQuery`), reaproveita
+  `listPurchases`/`listDirectTaxes`, gera com `purchasesCsv`/`directTaxesCsv` do shared; `text/csv; charset=utf-8` e
+  `Content-Disposition: attachment; filename="compras_<from>_a_<to>.csv"`. Leitura: não exige `X-Person-Id`.
+- Nomes de quem pagou (inclusive pessoas inativas) por `listAllPeople` (`services/people.ts`), também usada no painel.
+
+- Peças comuns às duas: `services/errors.ts` (`DomainError`, `NOT_FOUND`, `sendDomainError`, `isUniqueViolation`),
   `requireHousehold` em `services/household.ts` e `likePattern` em `services/search.ts` (escapa `%`, `_` e `\`).
 
 ## Telas (web, React Router — `apps/web/src/App.tsx`)
 | Rota | Tela | Spec |
 |---|---|---|
 | `/` | Painel (tela inicial): atalhos, filtros na URL (`periodo`, `from`/`to` no personalizado, `person`), números, indicadores, gráfico mensal e divisões | 004 |
-| `/compras` | Lista com filtros na URL (padrão: mês atual), três valores por compra e totais | 002 |
+| `/compras` | Lista com filtros na URL (padrão: mês atual), três valores por compra, totais e "Exportar CSV" | 002, 005 |
 | `/compras/nova` | Formulário de compra | 002 |
 | `/compras/:id` | Edição e exclusão (com confirmação) | 002 |
-| `/tributos` | Lista com filtros na URL (padrão: mês atual pela data de pagamento; pessoa, tipo, esfera, busca) e totais (principal, multa + juros, total) | 003 |
+| `/tributos` | Lista com filtros na URL (padrão: mês atual pela data de pagamento; pessoa, tipo, esfera, busca), totais (principal, multa + juros, total) e "Exportar CSV" | 003, 005 |
 | `/tributos/novo` | Formulário de tributo direto: sugestões pelo tipo, total ao vivo, "Mais detalhes" | 003 |
 | `/tributos/:id` | Edição e exclusão (com confirmação) | 003 |
+| `/categorias` | Criar, renomear e apagar (só sem compras, com confirmação); "Outros" fixa. Aberta pelo link ao lado do filtro de categoria em Compras e pelo menu da pessoa | 005 |
+| `*` | Volta para `/` | 002 |
 
 Cabeçalho: navegação "Início · Compras · Tributos" e botão "Nova compra". No celular (< 640 px) os links ficam mais
 juntos e o botão da pessoa e o "Nova compra" têm 128 px (144 px no desktop), sempre iguais entre si, para caber em 360 px (D-27).
-| `*` | Volta para `/` | 002 |
+O menu da pessoa traz, abaixo das outras pessoas, o link "Categorias" (o menu principal não ganha item — spec 005).
+
+"Exportar CSV" é um `<a download>` comum para `/api/export/...csv` com os filtros da URL (`exportUrl` em `lib/api.ts`);
+fica desabilitado com a lista vazia ou o filtro inválido.
 
 ## Rede local no Windows
 - O contêiner publica a porta `8080`.

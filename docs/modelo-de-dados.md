@@ -34,16 +34,22 @@ Tabela **não** de domínio, criada na fundação para dar um alvo verificável 
 Sem e-mail nem senha na v0.1 (D-04). Se o login entrar no futuro, as colunas chegam por migração.
 Criadas pelo seed (`seed-cli`), com os nomes digitados na hora; os nomes reais nunca entram no repositório.
 
-## categories (spec 001; gestão na 005)
+## categories (spec 001; gestão na 005, migrações `0004_categorias_apagar` e `0005_categorias_sem_arquivar`)
 | coluna | tipo | |
 |---|---|---|
 | id | uuid PK | default `gen_random_uuid()` |
 | household_id | uuid FK households | not null |
-| name | text | único por household sem diferenciar maiúsculas (índice `lower(name)`) |
-| archived | boolean | default false |
+| name | text | único por household sem diferenciar maiúsculas **entre as não apagadas** (índice parcial `lower(name)`) |
 | created_at, updated_at | timestamptz | default now() |
+| deleted_at | timestamptz null | exclusão lógica (P7) |
 
-Seed: Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros.
+Seed: Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros — só numa casa sem
+categorias; rodar de novo não recria apagada nem renomeada, só garante "Outros".
+
+Regras (spec 005): não existe arquivar; apagar só categoria **sem compras não excluídas** (as excluídas continuam
+apontando para ela); "Outros" (`FIXED_CATEGORY`, reconhecida pelo nome) não pode ser apagada nem renomeada.
+Apagar trava a categoria (`for update`) e gravar compra a lê com `for share`, então nunca sobra compra ativa numa
+categoria apagada. Renomear muda o nome em todo lugar (as compras guardam só o `category_id`).
 
 ## purchases (compras — spec 002, migração `0002_compras`)
 | coluna | tipo | regra |
@@ -79,8 +85,8 @@ Regras:
 - `tax_total_cents` nulo significa "não informado" — **diferente de zero**. O painel conta essas compras à parte.
 - Valores mostrados na lista (`purchaseAmounts`, no shared): **sem imposto** = `total_cents − tax_total_cents`;
   **imposto (%)** = `tax_total_cents ÷ total_cents` (percentual sobre o total pago); **total** = `total_cents`.
-- Categoria arquivada e pessoa inativa não são aceitas em compra nova; na edição, continuam válidas só se já
-  eram as da própria compra.
+- Categoria apagada nunca é aceita (compra ativa nunca fica com categoria apagada). Pessoa inativa não é aceita
+  em compra nova; na edição, continua válida só se já era a da própria compra.
 
 ## direct_taxes (tributos diretos — spec 003, migração `0003_tributos_diretos`)
 | coluna | tipo | regra |
@@ -157,8 +163,15 @@ e2e chama a mesma função.
 
 Critério de data: regime de caixa — compra pela data da compra, tributo pela data de pagamento.
 
+## Exportação CSV (spec 005 — `csv.ts` do shared)
+- Formato do Excel em pt-BR: BOM UTF-8, separador `;`, linhas `\r\n`, valores `1.234,56` sem "R$", datas
+  `dd/mm/aaaa`, competência `mm/aaaa`; aspas quando o texto tem `;`, `"`, quebra de linha ou começa com espaço;
+  `'` na frente de texto que começa com `=`, `+`, `-` ou `@` (evita fórmula).
+- Nulo vira célula **vazia**, nunca 0 (tributo não informado; "Sem imposto" também fica vazio).
+- Colunas e ordem na spec 005 (R9); linhas na ordem da lista; sem linha de totais.
+
 ## Índices
-- unique users (household_id, lower(name)) · unique categories (household_id, lower(name))
+- unique users (household_id, lower(name)) · unique categories (household_id, lower(name)) where deleted_at is null
 - purchases (household_id, purchase_date) where deleted_at is null
 - direct_taxes (household_id, payment_date) where deleted_at is null
 - unique purchases (household_id, access_key) where access_key is not null and deleted_at is null
