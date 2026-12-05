@@ -12,22 +12,22 @@ Marque `[x]` ao concluir. Cite os critérios cobertos.
 - [x] **T7.** e2e — simulador e cliente: `FakeApi` (`apps/web/e2e/fixtures.ts`) ganha categorias em memória (listar, `usage=true`, criar, renomear, apagar, com as mesmas regras e mensagens do shared) e as duas rotas de exportação geradas com `purchasesCsv`/`directTaxesCsv`; `lib/api.ts` com `createCategory`, `renameCategory`, `deleteCategory`, `fetchCategoryUsage` e `exportUrl(...)`. Teste de fumaça em `fake-api.spec.ts`. — apoio a CA-005-01 a CA-005-07
 - [x] **T8.** Web — tela de categorias: `pages/Categories.tsx` em `/categorias` (lista com "N compras", "Adicionar", "Renomear" na linha, "Apagar" com confirmação só nas sem uso, "em uso" nas demais, "Outros" sem botões com a nota "fixa"); links "Categorias" na lista de Compras e no menu da pessoa (R8); invalidar o cache das categorias após cada mudança. e2e em `categories.spec.ts`: "mercado" → "Categoria já existe"; "Restaurante" com 2 compras sem "Apagar"; apagar "Vestuário" → some da tela e do formulário de compra nova e pode ser criada de novo; "Outros" sem botões; renomear "Mercado" → "Supermercado" aparece na lista de compras; 360 px sem rolagem lateral. — cobre: CA-005-01, CA-005-02, CA-005-05, CA-005-06, CA-005-07
 - [x] **T9.** Web — botões "Exportar CSV" nas listas de Compras e de Tributos (`<a download>` com os filtros da URL; desabilitado com lista vazia ou filtro inválido). e2e em `export.spec.ts`: compras de outubro/2026 → link com `download` e os filtros da URL, arquivo lido pelo mesmo endereço (o Chromium cancela download respondido por `page.route`; o download real fica na T10) com BOM, acentos e `1.234,56`; tributos filtrados por IPVA → só IPVA; 360 px. — cobre: CA-005-03, CA-005-04
-- [ ] **T10.** Verificação real no PC (roteiro manual): backup; conferir se há categoria arquivada no banco real antes da migração; `docker compose up -d --build`; abrir os dois CSVs no Excel do PC (acentos, colunas separadas, valores somáveis); no celular, criar, renomear e apagar uma categoria de teste e conferir "Outros" fixa e uma categoria em uso. — cobre: CA-005-02, CA-005-03, CA-005-04, CA-005-05, CA-005-06
-  - Progresso (30/11/2026): backup feito (`imposto-pago_2026-11-30_045253.dump` no OneDrive); nenhuma categoria arquivada no banco real; imagem reconstruída e migrações 0004/0005 aplicadas (`deleted_at`, sem `archived`, índice parcial); app saudável; `GET /api/categories?usage=true` com as contagens reais e "Outros" fixa; `GET /api/export/purchases.csv` de novembro com BOM, `text/csv` e nome `compras_2026-11-01_a_2026-11-30.csv` ✔. Falta o usuário: abrir os CSVs no Excel e testar a tela de categorias no celular.
+- [x] **T10.** Verificação real no PC (roteiro manual): backup; conferir se há categoria arquivada no banco real antes da migração; `docker compose up -d --build`; abrir os dois CSVs no Excel do PC (acentos, colunas separadas, valores somáveis); no celular, criar, renomear e apagar uma categoria de teste e conferir "Outros" fixa e uma categoria em uso. — cobre: CA-005-02, CA-005-03, CA-005-04, CA-005-05, CA-005-06
+  - Progresso (30/11/2026): backup feito (`imposto-pago_2026-11-30_045253.dump` no OneDrive); nenhuma categoria arquivada no banco real; imagem reconstruída e migrações 0004/0005 aplicadas (`deleted_at`, sem `archived`, índice parcial); app saudável; `GET /api/categories?usage=true` com as contagens reais e "Outros" fixa; `GET /api/export/purchases.csv` de novembro com BOM, `text/csv` e nome `compras_2026-11-01_a_2026-11-30.csv` ✔. Em 05/12/2026 o usuário conferiu os dois CSVs no Excel do PC e a tela de categorias no celular: tudo certo ✔.
 - [x] **T11.** Contexto vivo: `docs/modelo-de-dados.md`, `docs/arquitetura.md`, `docs/decisoes.md` (D-29), `docs/escopo.md`, `CLAUDE.md` conforme "Atualizações de contexto ao fechar" do plano. O roadmap muda no `/spec-fechar`. — apoio ao fechamento (sem CA próprio)
 
 ## Verificação final
-- [ ] Todos os critérios de aceite conferidos (lista abaixo)
-- [ ] `npm test` passando
-- [ ] `npm run test:e2e` passando
-- [ ] Testado no navegador do PC e no celular pela rede local
+- [x] Todos os critérios de aceite conferidos (lista abaixo)
+- [x] `npm test` passando (265 testes, 05/12/2026)
+- [x] `npm run test:e2e` passando (91 testes, 05/12/2026)
+- [x] Testado no navegador do PC e no celular pela rede local
 
 | Critério | Verificado | Como |
 |---|---|---|
-| CA-005-01 | [ ] | Unitário nome — T1; integração 409 no criar e no renomear — T3; e2e mensagem — T8 |
-| CA-005-02 | [ ] | Unitário mensagem — T1; integração 409 com 2 compras — T4; e2e "em uso" — T8; manual — T10 |
-| CA-005-03 | [ ] | Unitário CSV — T5; integração outubro/2026 — T6; e2e download — T9; manual no Excel — T10 |
-| CA-005-04 | [ ] | Unitário `directTaxesCsv` — T5; integração `type=ipva` — T6; e2e — T9; manual no Excel — T10 |
-| CA-005-05 | [ ] | Integração apagar, só excluídas e recriar — T2 e T4; e2e apagar com confirmação — T8; manual — T10 |
-| CA-005-06 | [ ] | Unitário `isFixedCategory` — T1; integração PUT/DELETE 409 — T3 e T4; e2e sem botões — T8; manual — T10 |
-| CA-005-07 | [ ] | Integração lista e painel com "Supermercado" — T3; e2e renomear — T8 |
+| CA-005-01 | [x] | Automatizado: unitário do nome (T1), integração 409 `duplicate_category` no criar e no renomear (T3), e2e da mensagem (T8) |
+| CA-005-02 | [x] | Automatizado: unitário da mensagem (T1), integração 409 com 2 compras e categoria intacta (T4), e2e sem "Apagar" e "em uso" (T8); manual no celular (T10) |
+| CA-005-03 | [x] | Automatizado: unitário do CSV (T5), integração outubro/2026 com BOM e `1.234,56` (T6), e2e do link e do arquivo (T9); manual: CSV aberto no Excel do PC com acentos e valores somáveis (T10) |
+| CA-005-04 | [x] | Automatizado: unitário `directTaxesCsv` (T5), integração `type=ipva` com principal/multa/juros/total (T6), e2e (T9); manual no Excel do PC (T10) |
+| CA-005-05 | [x] | Automatizado: integração apagar, só excluídas e recriar (T2, T4), e2e apagar com confirmação e recriar (T8); manual no celular (T10) |
+| CA-005-06 | [x] | Automatizado: unitário `isFixedCategory` (T1), integração PUT/DELETE 409 (T3, T4), e2e sem botões (T8); manual no celular (T10) |
+| CA-005-07 | [x] | Automatizado: integração lista de compras e painel de outubro/2026 com "Supermercado" e 150,00 (T3), e2e renomear (T8) |

@@ -136,9 +136,9 @@ ou renomeada. Passa a criar a lista padrão **só se a casa não tiver nenhuma c
 - **Tamanho:** volume doméstico (centenas de linhas por ano); gerar em memória, sem streaming.
 
 ## Atualizações de contexto ao fechar
-- [ ] docs/modelo-de-dados.md (categories: `deleted_at`, sem `archived`, índice parcial, "Outros" fixa, seed; seção "Exportação CSV" com o formato)
-- [ ] docs/arquitetura.md (rotas de categorias e de exportação; tela `/categorias`; links de exportar nas listas)
-- [ ] docs/decisoes.md (D-29: CSV próprio, formato Excel pt-BR; "Spec 005: nenhuma dependência nova")
-- [ ] docs/escopo.md (categoria "editável" → criar, renomear, apagar sem uso; "Outros" fixa)
-- [ ] CLAUDE.md (`csv.ts` no shared; rotas novas simuladas na `FakeApi`; categoria apagada = `deleted_at`)
-- [ ] docs/roadmap.md (005 → Concluída)
+- [x] docs/modelo-de-dados.md (categories: `deleted_at`, sem `archived`, índice parcial, "Outros" fixa, seed; seção "Exportação CSV" com o formato)
+- [x] docs/arquitetura.md (rotas de categorias e de exportação; tela `/categorias`; links de exportar nas listas)
+- [x] docs/decisoes.md (D-29: CSV próprio, formato Excel pt-BR; "Spec 005: nenhuma dependência nova")
+- [x] docs/escopo.md (categoria "editável" → criar, renomear, apagar sem uso; "Outros" fixa)
+- [x] CLAUDE.md (`csv.ts` no shared; rotas novas simuladas na `FakeApi`; categoria apagada = `deleted_at`)
+- [x] docs/roadmap.md (005 → Concluída)

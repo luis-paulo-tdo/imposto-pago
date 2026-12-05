@@ -28,7 +28,7 @@ Campos:
 | Tributos totais informados | não | o "Valor aprox. dos tributos" da nota |
 | Tributos federais / estaduais / municipais | não | muitas notas trazem essa divisão |
 | Origem do valor de tributos | sim | "informado na nota", "consultado por mim", "não sei" |
-| Categoria | sim | Mercado, Farmácia, Combustível, Restaurante, Serviços, Contas de consumo, Outros (criar, renomear e apagar sem uso; "Outros" fixa — spec 005) |
+| Categoria | sim | Mercado, Farmácia, Combustível, Restaurante, Vestuário, Serviços, Contas de consumo, Outros (criar, renomear e apagar sem uso; "Outros" fixa — spec 005) |
 | Quem pagou | sim | |
 | Observações | não | |
 

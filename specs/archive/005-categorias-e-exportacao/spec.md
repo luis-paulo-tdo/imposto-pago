@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em implementação |
+| Status | Concluída |
 | Depende de | 002, 003 |
-| Última atualização | 2026-11-29 |
+| Última atualização | 2026-12-05 |
 
 ## Objetivo
 Ajustar as categorias ao jeito da casa e levar os dados para planilha ou para a declaração de IR.
@@ -64,6 +64,26 @@ Ajustar as categorias ao jeito da casa e levar os dados para planilha ou para a 
 - [x] **Q8.** "Outros" pode ser renomeada? — **Resposta (29/11/2026):** não, o nome é fixo (R6).
 
 ## Notas de implementação
+- **Onde está o código:** regras de nome e de "Outros" em `packages/shared/src/categories.ts` (`categoryNameSchema`,
+  `FIXED_CATEGORY`, `isFixedCategory`, `categoryInUseMessage`, `categoryUsageSchema`); CSV em `packages/shared/src/csv.ts`
+  (`toCsv`, `csvMoney`, `purchasesCsv`, `directTaxesCsv`, `csvFileName`). API em `apps/api/src/routes/catalog.ts` +
+  `services/catalog.ts` (criar, renomear, apagar, `?usage=true`) e `routes/export.ts` + `services/export.ts`
+  (`/api/export/purchases.csv` e `/direct-taxes.csv`, com os esquemas de filtro das listas); nomes de pessoas em
+  `services/people.ts` (`listAllPeople`). Tela em `apps/web/src/pages/Categories.tsx` (`/categorias`) e botão
+  `components/ExportCsvLink.tsx` nas listas; simulador do e2e em `apps/web/e2e/fixtures.ts`.
+- **Mudanças em relação ao plano:** nenhuma de comportamento. A troca de `archived` por `deleted_at` virou **duas**
+  migrações (`0004_categorias_apagar` e `0005_categorias_sem_arquivar`), porque o `drizzle-kit` pergunta se é renomeação
+  e falha sem terminal; o resultado no banco é o mesmo. O seed passou a criar a lista padrão só numa casa sem
+  categorias (e sempre garante "Outros"), para não recriar categoria apagada ou renomeada.
+- **Concorrência:** gravar compra lê a categoria com `for share` dentro da transação e apagar trava com `for update`
+  antes de contar as compras — uma compra lançada no mesmo instante não deixa a categoria apagada com uso.
+- **Verificação:** `npm test` (265 testes) e `npm run test:e2e` (91 testes) passando em 05/12/2026; migrações aplicadas
+  no app real em 30/11/2026 (com backup antes); CSVs abertos no Excel do PC e tela de categorias testada no celular
+  pelo usuário em 05/12/2026.
+- **Limitações conhecidas:** o e2e não testa o download de verdade (o Chromium cancela download respondido por
+  `page.route`); ele confere o link e lê o arquivo pelo mesmo endereço — o download real foi conferido à mão.
+  "Outros" é reconhecida pelo nome (sem coluna própria). Não há como mover as compras de uma categoria antes de
+  apagá-la (fora de escopo).
 
 ## Histórico
 | Data | Mudança |
@@ -72,3 +92,4 @@ Ajustar as categorias ao jeito da casa e levar os dados para planilha ou para a 
 | 2026-11-25 | Q1 respondida (lista de categorias mantida); aprovada pelo usuário; status → Aprovada |
 | 2026-11-29 | Q2–Q8 respondidas no planejamento: sem arquivar; apagar categoria sem uso; "Outros" fixa. H1, R2 e CA-005-02 reescritos; R5–R9 e CA-005-05 a 07 novos |
 | 2026-11-30 | Plano e tarefas aprovados; status → Em implementação |
+| 2026-12-05 | Verificação manual (Excel e celular) feita pelo usuário; todos os critérios atendidos; status → Concluída |

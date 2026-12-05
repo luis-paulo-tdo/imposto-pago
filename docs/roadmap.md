@@ -12,7 +12,7 @@ Atualizado pelo `/spec-fechar` ao concluir cada spec.
 | 4 | [002 — Compras](../specs/archive/002-compras/spec.md) | 001 | Concluída |
 | 5 | [003 — Tributos diretos](../specs/archive/003-tributos-diretos/spec.md) | 001 | Concluída |
 | 6 | [004 — Painel](../specs/archive/004-painel/spec.md) | 002, 003 | Concluída |
-| 7 | [005 — Categorias e exportação](../specs/changes/005-categorias-e-exportacao/spec.md) | 002, 003 | Em implementação |
+| 7 | [005 — Categorias e exportação](../specs/archive/005-categorias-e-exportacao/spec.md) | 002, 003 | Concluída |
 | 8 | [007 — Nome do app na rede de casa](../specs/changes/007-nome-na-rede/spec.md) | 006 | Rascunho |
 
 A spec 006 vem cedo de propósito: com acesso pela rede e backup prontos, os usuários testam desde as primeiras telas
