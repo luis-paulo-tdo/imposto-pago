@@ -53,17 +53,21 @@ expor nada fora de casa.
 - Mudar o plano de energia do PC (spec 006, Q2).
 
 ## Perguntas em aberto
-- [ ] **Q1.** Que nome vocês querem digitar? Opções que mudam o caminho técnico:
+- [x] **Q1.** Que nome vocês querem digitar? → **`impostopago.local`** (2026-12-08), anunciado por mDNS pelo
+  `C:\Aplicativos\portal-local`, que dá nome a todos os apps da casa. Pergunta original: Opções que mudam o caminho técnico:
   (a) o nome do próprio PC com `.local` (ex.: `http://pc-da-sala.local:8080`) — não depende do roteador, mas
   alguns celulares Android antigos não reconhecem nomes `.local`;
   (b) um nome escolhido, como `http://imposto.casa` — exige configurar o roteador (Q3) ou um serviço de nomes
   no próprio PC (Q4).
-- [ ] **Q2.** Pode continuar com `:8080` no fim do endereço, ou o nome deve abrir sem porta
+- [x] **Q2.** → **Sem porta:** `http://impostopago.local`. A porta 80 é do `portal-local`, que encaminha
+  para a 8080; o app não muda e `http://<IP-do-PC>:8080` continua valendo (R2). Pergunta original:
+  Pode continuar com `:8080` no fim do endereço, ou o nome deve abrir sem porta
   (ex.: `http://imposto.casa`)? Sem porta, o app passa a usar a porta padrão da web (80) no PC, o que exige
   uma nova regra de firewall e conferir se nenhum outro programa do PC já usa essa porta.
-- [ ] **Q3.** Qual é o modelo do roteador e vocês têm acesso à página de configuração dele? Muitos roteadores
+- [x] **Q3.** → **Não se aplica:** nomes `.local` (mDNS) não usam o roteador. Pergunta original: Qual é o modelo do roteador e vocês têm acesso à página de configuração dele? Muitos roteadores
   permitem cadastrar um nome para um aparelho; outros (principalmente os das operadoras) não.
-- [ ] **Q4.** Se o roteador não permitir, aceitam que o **PC vire o "catálogo de nomes" da casa**? Nesse caso,
+- [x] **Q4.** → **Não se aplica:** o `portal-local` só responde pelos próprios nomes e não é o DNS da casa;
+  CA-007-07 fica atendido. Pergunta original: Se o roteador não permitir, aceitam que o **PC vire o "catálogo de nomes" da casa**? Nesse caso,
   com o PC desligado, a internet dos outros aparelhos pode parar de funcionar — a não ser que o roteador
   aceite um segundo catálogo de reserva. Proposta: **não aceitar** essa dependência (por isso o CA-007-07).
 - [ ] **Q5.** Que aparelhos precisam abrir pelo nome (Android, iPhone, notebook Windows/Mac)? E qual versão do
@@ -75,3 +79,4 @@ expor nada fora de casa.
 | Data | Mudança |
 |---|---|
 | 2026-11-02 | Criada a partir do pedido de um nome amigável na rede de casa |
+| 2026-12-08 | Q1–Q4 resolvidas: `impostopago.local` sem porta, via `portal-local` (mDNS + porta 80); Q5 em aberto |
